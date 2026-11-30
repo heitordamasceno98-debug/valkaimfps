@@ -1,6 +1,6 @@
 # ValkAim
 
-Painel de rotina e treino de mira para Valorant: diário (sono, água, cardio, alongamento), aquecimento RAMP, importação do KovaaK's, teste de reação, diário de mentalidade, treino de força e um sistema de nível/XP que premia a constância.
+Painel de rotina e treino de mira para Valorant: diário (sono, água, cardio, alongamento), aquecimento RAMP, importação do KovaaK's e do Aim Lab, teste de reação, diário de mentalidade, treino de força e um sistema de nível/XP que premia a constância.
 
 **Seus dados ficam no seu navegador.** O ValkAim é um site estático: não tem servidor, login nem banco de dados online. Você baixa seus dados quando quiser num arquivo JSON aberto (ou CSV para Excel/Google Sheets) e carrega de volta em qualquer computador.
 
@@ -16,6 +16,14 @@ Limpar os dados do navegador apaga o que está nele. O backup é a sua cópia.
 ### KovaaK's
 
 Em **Dados e ajustes → Importar do KovaaK's**, escolha a pasta `FPSAimTrainer\stats` (Steam → KovaaK's → Gerenciar → Ver arquivos locais). No Chrome/Edge o app lembra a pasta e basta clicar em "Sincronizar agora". Nos outros navegadores, selecione os arquivos `.csv`. Os arquivos são lidos no seu PC e não são enviados para lugar nenhum.
+
+### Aim Lab
+
+Em **Dados e ajustes → Importar do Aim Lab**, escolha a pasta `aimlab_tb` (cole `%USERPROFILE%\AppData\LocalLow\Statespace` na barra do seletor). O app acha o banco do jogo (`Klutch.bytes`) e lê as runs no navegador. Sincronize com o Aim Lab fechado. Em qualquer navegador também dá para selecionar o `Klutch.bytes` direto.
+
+### Sincronização automática
+
+No Chrome/Edge, com as pastas escolhidas, o app lê de novo o KovaaK's e o Aim Lab ao abrir o site e ao voltar para a aba. Para funcionar sem clique, escolha "Permitir em todas as visitas" quando o navegador pedir acesso à pasta.
 
 ## Rodar no seu computador
 
