@@ -112,9 +112,15 @@ export async function importarArquivos(arquivos: File[]): Promise<ResultadoImpor
 
 /* ─── Pasta lembrada (Chrome/Edge) ───────────────────── */
 
-interface DirHandle {
+export interface EntradaPasta {
+  kind: string;
   name: string;
-  values(): AsyncIterable<{ kind: string; name: string; getFile(): Promise<File> }>;
+  getFile(): Promise<File>;
+}
+
+export interface DirHandle {
+  name: string;
+  values(): AsyncIterable<EntradaPasta>;
   queryPermission?(o: { mode: "read" }): Promise<PermissionState>;
   requestPermission?(o: { mode: "read" }): Promise<PermissionState>;
 }
@@ -132,27 +138,43 @@ async function abrirDB(): Promise<IDBDatabase> {
   });
 }
 
-async function guardarPasta(h: DirHandle | null) {
+/** Guarda (ou apaga, com null) uma pasta escolhida, para lembrar entre visitas. */
+export async function guardarHandle(chave: string, h: DirHandle | null) {
   const db = await abrirDB();
   await new Promise<void>((resolve, reject) => {
     const tx = db.transaction("kv", "readwrite");
-    if (h) tx.objectStore("kv").put(h, "pasta-kovaaks");
-    else tx.objectStore("kv").delete("pasta-kovaaks");
+    if (h) tx.objectStore("kv").put(h, chave);
+    else tx.objectStore("kv").delete(chave);
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
   });
 }
 
-export async function pastaLembrada(): Promise<DirHandle | null> {
+export async function lerHandle(chave: string): Promise<DirHandle | null> {
   try {
     const db = await abrirDB();
     return await new Promise((resolve) => {
-      const req = db.transaction("kv", "readonly").objectStore("kv").get("pasta-kovaaks");
+      const req = db.transaction("kv", "readonly").objectStore("kv").get(chave);
       req.onsuccess = () => resolve((req.result as DirHandle) ?? null);
       req.onerror = () => resolve(null);
     });
   } catch {
     return null;
+  }
+}
+
+const guardarPasta = (h: DirHandle | null) => guardarHandle("pasta-kovaaks", h);
+
+export async function pastaLembrada(): Promise<DirHandle | null> {
+  return lerHandle("pasta-kovaaks");
+}
+
+/** true se o navegador já deixa ler a pasta sem perguntar (ex.: "permitir sempre" no Chrome). */
+export async function permissaoJaDada(h: DirHandle): Promise<boolean> {
+  try {
+    return !h.queryPermission || (await h.queryPermission({ mode: "read" })) === "granted";
+  } catch {
+    return false;
   }
 }
 

@@ -57,6 +57,15 @@ import {
   suportaPasta,
   type ResultadoImportacao,
 } from "@/data/kovaaks";
+import {
+  escolherPastaAimlab,
+  esquecerPastaAimlab,
+  importarArquivoAimlab,
+  pastaAimlabLembrada,
+  sincronizarPastaAimlab,
+  type ResultadoAimlab,
+} from "@/data/aimlab";
+import { ultimaAutoSync } from "@/data/autosync";
 import { REPO_URL } from "@/lib/site";
 
 type Aviso = { tipo: "ok" | "erro"; texto: string } | null;
@@ -97,6 +106,10 @@ export default function Settings() {
   const [novoCenario, setNovoCenario] = useState("");
   const [pasta, setPasta] = useState<string | null>(null);
   const [kovaaksOcupado, setKovaaksOcupado] = useState(false);
+  const [pastaAimlab, setPastaAimlab] = useState<string | null>(null);
+  const [aimlabOcupado, setAimlabOcupado] = useState(false);
+  const [resultadoAimlab, setResultadoAimlab] = useState<ResultadoAimlab | null>(null);
+  const aimlabInput = useRef<HTMLInputElement>(null);
   const [resultado, setResultado] = useState<ResultadoImportacao | null>(null);
   const [importando, setImportando] = useState<ValkData | null>(null);
   const backupInput = useRef<HTMLInputElement>(null);
@@ -110,6 +123,7 @@ export default function Settings() {
   useEffect(() => {
     recarregar();
     pastaLembrada().then((h) => setPasta(h?.name ?? null));
+    pastaAimlabLembrada().then((h) => setPastaAimlab(h?.name ?? null));
   }, []);
 
   const avisar = (tipo: "ok" | "erro", texto: string) => {
@@ -204,6 +218,34 @@ export default function Settings() {
     }
   };
 
+  /* ─── Aim Lab ─── */
+
+  const rodarAimlab = async (fn: () => Promise<ResultadoAimlab>) => {
+    try {
+      setAimlabOcupado(true);
+      const r = await fn();
+      setResultadoAimlab(r);
+      avisar("ok", `Aim Lab: ${r.novos} run(s) nova(s), ${r.repetidos} já estavam salvas.`);
+    } catch (e) {
+      if (!cancelado(e)) avisar("erro", msgErro(e));
+    } finally {
+      setAimlabOcupado(false);
+    }
+  };
+
+  const handleEscolherPastaAimlab = () =>
+    rodarAimlab(async () => {
+      const h = await escolherPastaAimlab();
+      setPastaAimlab(h.name);
+      return sincronizarPastaAimlab(h);
+    });
+
+  const handleSincronizarAimlab = async () => {
+    const h = await pastaAimlabLembrada();
+    if (!h) return handleEscolherPastaAimlab();
+    return rodarAimlab(() => sincronizarPastaAimlab(h));
+  };
+
   /* ─── Metas e aquecimento ─── */
 
   const salvarMetas = async () => {
@@ -231,7 +273,7 @@ export default function Settings() {
 
   return (
     <div className="flex flex-col h-full overflow-y-auto">
-      <Header title="Dados e ajustes" subtitle="Backup, importação do KovaaK's, metas e aquecimento" />
+      <Header title="Dados e ajustes" subtitle="Backup, importação do KovaaK's e do Aim Lab, metas e aquecimento" />
 
       <div className="p-6 max-w-4xl space-y-6">
         {aviso && (
@@ -490,6 +532,134 @@ export default function Settings() {
           )}
         </section>
 
+        {/* ── Aim Lab ── */}
+        <section className={cartao}>
+          <div className={titulo}>
+            <FolderOpen className="w-5 h-5 text-rose-400" />
+            <div>
+              <h3 className="font-bold text-foreground">Importar do Aim Lab</h3>
+              <p className="text-xs text-muted-foreground">
+                Lê o banco do jogo (<code className="text-rose-300">Klutch.bytes</code>) no seu PC. Nada é enviado.
+              </p>
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Onde fica: no seletor de pasta, cole <code>%USERPROFILE%\AppData\LocalLow\Statespace</code> na barra de
+            endereço, aperte Enter e escolha a pasta <code>aimlab_tb</code>. Sincronize com o Aim Lab fechado para pegar
+            as últimas runs.
+          </p>
+
+          {suportaPasta() ? (
+            <div className="flex flex-wrap items-center gap-2">
+              {pastaAimlab ? (
+                <>
+                  <button
+                    onClick={handleSincronizarAimlab}
+                    disabled={aimlabOcupado}
+                    className={`${botao} bg-primary text-primary-foreground hover:bg-primary/90`}
+                  >
+                    {aimlabOcupado ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
+                    Sincronizar agora
+                  </button>
+                  <span className="text-xs text-muted-foreground">Pasta: {pastaAimlab}</span>
+                  <button
+                    onClick={async () => {
+                      await esquecerPastaAimlab();
+                      setPastaAimlab(null);
+                    }}
+                    className={`${botao} bg-secondary border border-border`}
+                  >
+                    Trocar pasta
+                  </button>
+                </>
+              ) : (
+                <button
+                  onClick={handleEscolherPastaAimlab}
+                  disabled={aimlabOcupado}
+                  className={`${botao} bg-primary text-primary-foreground hover:bg-primary/90`}
+                >
+                  {aimlabOcupado ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FolderOpen className="w-3.5 h-3.5" />}
+                  Escolher a pasta aimlab_tb
+                </button>
+              )}
+            </div>
+          ) : (
+            <p className="text-xs text-muted-foreground">
+              No Chrome ou Edge dá pra escolher a pasta uma vez e só clicar em sincronizar. Aqui, selecione o arquivo
+              Klutch.bytes (fica em aimlab_tb\Users\&lt;número&gt;\LocalDB).
+            </p>
+          )}
+
+          <div>
+            <button
+              onClick={() => aimlabInput.current?.click()}
+              disabled={aimlabOcupado}
+              className={`${botao} bg-secondary hover:bg-secondary/80 border border-border`}
+            >
+              <Upload className="w-3.5 h-3.5" /> Selecionar o Klutch.bytes
+            </button>
+            <input
+              ref={aimlabInput}
+              type="file"
+              accept=".bytes"
+              className="hidden"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) rodarAimlab(() => importarArquivoAimlab(f));
+                e.target.value = "";
+              }}
+            />
+          </div>
+
+          {resultadoAimlab && (
+            <div className="text-xs rounded-xl border border-border bg-secondary/20 p-3 space-y-1">
+              <div>
+                {resultadoAimlab.lidos} run(s) no banco: <strong>{resultadoAimlab.novos} nova(s)</strong>,{" "}
+                {resultadoAimlab.repetidos} já salvas.
+              </div>
+              {resultadoAimlab.recordes.length > 0 && (
+                <div className="text-emerald-400">
+                  Recordes: {resultadoAimlab.recordes.slice(0, 8).map((r) => `${r.task_name} (${r.score})`).join(", ")}
+                  {resultadoAimlab.recordes.length > 8 ? ` e mais ${resultadoAimlab.recordes.length - 8}` : ""}
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+
+        {/* ── Sincronização automática ── */}
+        {suportaPasta() && (
+          <section className={cartao}>
+            <div className={titulo}>
+              <RefreshCw className="w-5 h-5 text-rose-400" />
+              <div>
+                <h3 className="font-bold text-foreground">Sincronização automática</h3>
+                <p className="text-xs text-muted-foreground">
+                  Com as pastas escolhidas, o ValkAim lê de novo o KovaaK's e o Aim Lab sempre que você abre o site ou
+                  volta para a aba.
+                </p>
+              </div>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Para não precisar clicar: na primeira vez que o navegador perguntar se libera a pasta, escolha{" "}
+              <strong>"Permitir em todas as visitas"</strong>. Se ele só oferecer "Permitir desta vez", a sincronização
+              automática fica parada até você clicar em "Sincronizar agora".
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Última automática:{" "}
+              {(() => {
+                const u = ultimaAutoSync();
+                if (!u) return "ainda não rodou";
+                const partes = [
+                  u.kovaaks !== null ? `KovaaK's +${u.kovaaks}` : null,
+                  u.aimlab !== null ? `Aim Lab +${u.aimlab}` : null,
+                ].filter(Boolean);
+                return `${dataHora(u.quando)} (${partes.join(", ")})`;
+              })()}
+            </p>
+          </section>
+        )}
+
         {/* ── Perfil e metas ── */}
         {metas && (
           <section className={cartao}>
@@ -611,7 +781,7 @@ export default function Settings() {
           <ul className="text-xs text-muted-foreground space-y-1.5 list-disc pl-4">
             <li>O ValkAim é um site estático: não tem servidor, login nem banco de dados online.</li>
             <li>Seus dados ficam no armazenamento deste navegador e nos arquivos que você baixar.</li>
-            <li>Os arquivos do KovaaK's são lidos no seu PC e nunca são enviados.</li>
+            <li>Os arquivos do KovaaK's e do Aim Lab são lidos no seu PC e nunca são enviados.</li>
             <li>
               O código é aberto
               {REPO_URL ? (

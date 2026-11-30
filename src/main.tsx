@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import { iniciarStore } from "@/data/store";
+import { ligarSincronizacaoAutomatica } from "@/data/autosync";
 import "./index.css";
 
 // Carrega os dados do navegador antes de desenhar as telas.
@@ -11,4 +12,6 @@ iniciarStore().finally(() => {
       <App />
     </StrictMode>,
   );
+  // Lê de novo as pastas do KovaaK's e do Aim Lab, se o navegador já liberou.
+  ligarSincronizacaoAutomatica();
 });
