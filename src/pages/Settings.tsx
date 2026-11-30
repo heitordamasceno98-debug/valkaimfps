@@ -59,8 +59,12 @@ import {
 } from "@/data/kovaaks";
 import {
   escolherPastaAimlab,
+  escolherPastaWorkshop,
   esquecerPastaAimlab,
+  esquecerPastaWorkshop,
   importarArquivoAimlab,
+  importarWorkshopArquivos,
+  mapaNomesSalvo,
   pastaAimlabLembrada,
   sincronizarPastaAimlab,
   type ResultadoAimlab,
@@ -119,6 +123,8 @@ export default function Settings() {
   const [aimlabOcupado, setAimlabOcupado] = useState(false);
   const [resultadoAimlab, setResultadoAimlab] = useState<ResultadoAimlab | null>(null);
   const aimlabInput = useRef<HTMLInputElement>(null);
+  const [nomesWorkshop, setNomesWorkshop] = useState(0);
+  const workshopInput = useRef<HTMLInputElement | null>(null);
   const [pastaAimbeast, setPastaAimbeast] = useState<string | null>(null);
   const [aimbeastOcupado, setAimbeastOcupado] = useState(false);
   const [resultadoAimbeast, setResultadoAimbeast] = useState<ResultadoAimbeast | null>(null);
@@ -137,6 +143,7 @@ export default function Settings() {
     recarregar();
     pastaLembrada().then((h) => setPasta(h?.name ?? null));
     pastaAimlabLembrada().then((h) => setPastaAimlab(h?.name ?? null));
+    mapaNomesSalvo().then((m) => setNomesWorkshop(Object.keys(m ?? {}).length));
     pastaAimbeastLembrada().then((h) => setPastaAimbeast(h?.name ?? null));
   }, []);
 
@@ -239,7 +246,11 @@ export default function Settings() {
       setAimlabOcupado(true);
       const r = await fn();
       setResultadoAimlab(r);
-      avisar("ok", `Aim Lab: ${r.novos} run(s) nova(s), ${r.repetidos} já estavam salvas.`);
+      avisar(
+        "ok",
+        `Aim Lab: ${r.novos} run(s) nova(s), ${r.repetidos} já estavam salvas` +
+          (r.renomeados ? `, ${r.renomeados} ganharam o nome completo.` : "."),
+      );
     } catch (e) {
       if (!cancelado(e)) avisar("erro", msgErro(e));
     } finally {
@@ -253,6 +264,30 @@ export default function Settings() {
       setPastaAimlab(h.name);
       return sincronizarPastaAimlab(h);
     });
+
+  /** Depois de carregar os nomes da Workshop, relê o Aim Lab para renomear as runs já salvas. */
+  const aplicarNomes = async (n: number) => {
+    setNomesWorkshop(n);
+    const h = await pastaAimlabLembrada();
+    if (h) {
+      await rodarAimlab(() => sincronizarPastaAimlab(h));
+    } else {
+      avisar("ok", `${n} nomes completos carregados. Sincronize o Aim Lab para aplicar.`);
+    }
+  };
+
+  const handleEscolherWorkshop = async () => {
+    try {
+      setAimlabOcupado(true);
+      const n = await escolherPastaWorkshop();
+      setAimlabOcupado(false);
+      await aplicarNomes(n);
+    } catch (e) {
+      if (!cancelado(e)) avisar("erro", msgErro(e));
+    } finally {
+      setAimlabOcupado(false);
+    }
+  };
 
   const handleSincronizarAimlab = async () => {
     const h = await pastaAimlabLembrada();
@@ -653,11 +688,75 @@ export default function Settings() {
             />
           </div>
 
+
+          <div className="rounded-xl border border-border bg-secondary/20 p-3 space-y-2">
+            <p className="text-xs text-muted-foreground">
+              <strong className="text-foreground">Nomes completos (opcional).</strong> O Aim Lab guarda o nome dos cenários
+              da Workshop cortado ("VT Float"). Escolha a pasta{" "}
+              <code>steamapps\workshop\content\714010</code> da sua biblioteca Steam para trocar pelo nome inteiro ("VT
+              Floatshot VALORANT"). Cenários nativos (Gridshot, Sixshot...) já vêm certos.
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              {suportaPasta() && (
+                <button
+                  onClick={handleEscolherWorkshop}
+                  disabled={aimlabOcupado}
+                  className={`${botao} bg-secondary hover:bg-secondary/80 border border-border`}
+                >
+                  <FolderOpen className="w-3.5 h-3.5" /> {nomesWorkshop ? "Trocar a pasta 714010" : "Escolher a pasta 714010"}
+                </button>
+              )}
+              <button
+                onClick={() => workshopInput.current?.click()}
+                disabled={aimlabOcupado}
+                className={`${botao} bg-secondary hover:bg-secondary/80 border border-border`}
+              >
+                <Upload className="w-3.5 h-3.5" /> {suportaPasta() ? "Ou enviar a pasta uma vez" : "Selecionar a pasta 714010"}
+              </button>
+              <input
+                ref={(el) => {
+                  workshopInput.current = el;
+                  if (el) el.setAttribute("webkitdirectory", "");
+                }}
+                type="file"
+                multiple
+                className="hidden"
+                onChange={async (e) => {
+                  const files = e.target.files ? [...e.target.files] : [];
+                  e.target.value = "";
+                  if (!files.length) return;
+                  try {
+                    const n = await importarWorkshopArquivos(files);
+                    if (!n) return avisar("erro", "Não achei cenários nessa pasta. Escolha a 714010.");
+                    await aplicarNomes(n);
+                  } catch (err) {
+                    avisar("erro", msgErro(err));
+                  }
+                }}
+              />
+              {nomesWorkshop > 0 && (
+                <>
+                  <span className="text-xs text-emerald-400">{nomesWorkshop} nomes conhecidos</span>
+                  <button
+                    onClick={async () => {
+                      await esquecerPastaWorkshop();
+                      setNomesWorkshop(0);
+                    }}
+                    className="text-xs text-muted-foreground underline"
+                  >
+                    esquecer
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+
           {resultadoAimlab && (
             <div className="text-xs rounded-xl border border-border bg-secondary/20 p-3 space-y-1">
               <div>
                 {resultadoAimlab.lidos} run(s) no banco: <strong>{resultadoAimlab.novos} nova(s)</strong>,{" "}
-                {resultadoAimlab.repetidos} já salvas.
+                {resultadoAimlab.repetidos} já salvas
+                {resultadoAimlab.renomeados ? `, ${resultadoAimlab.renomeados} renomeada(s)` : ""}.
               </div>
               {resultadoAimlab.recordes.length > 0 && (
                 <div className="text-emerald-400">

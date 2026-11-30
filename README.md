@@ -21,6 +21,8 @@ Em **Dados e ajustes → Importar do KovaaK's**, escolha a pasta `FPSAimTrainer\
 
 Em **Dados e ajustes → Importar do Aim Lab**, escolha a pasta `aimlab_tb` (cole `%USERPROFILE%\AppData\LocalLow\Statespace` na barra do seletor). O app acha o banco do jogo (`Klutch.bytes`) e lê as runs no navegador. Sincronize com o Aim Lab fechado. Em qualquer navegador também dá para selecionar o `Klutch.bytes` direto.
 
+O banco do Aim Lab guarda o nome dos cenários da Workshop cortado ("VT Float"). Para ver o nome completo ("VT Floatshot VALORANT"), escolha também a pasta `steamapps\workshop\content\714010` da biblioteca Steam, na mesma seção. As runs já importadas são renomeadas.
+
 ### Aimbeast
 
 Em **Dados e ajustes → Importar do Aimbeast**, escolha a pasta `Aimbeast\Trainer` (Steam → Aimbeast → Gerenciar → Ver arquivos locais). Entram as runs de Normal, Ranked e Custom com score e precisão, e o tempo jogado por dia. Nos navegadores sem pasta lembrada, dá para enviar a pasta `Trainer` pelo seletor.
