@@ -1,0 +1,176 @@
+{
+  "Gekko": {
+    "role": "Initiator",
+    "local_file": "/agents/gekko.png",
+    "clean_key": "gekko",
+    "icon_url": "https://media.valorant-api.com/agents/e370fa57-4757-3604-3648-499e1f642d3f/displayicon.png"
+  },
+  "Fade": {
+    "role": "Initiator",
+    "local_file": "/agents/fade.png",
+    "clean_key": "fade",
+    "icon_url": "https://media.valorant-api.com/agents/dade69b4-4f5a-8528-247b-219e5a1facd6/displayicon.png"
+  },
+  "Breach": {
+    "role": "Initiator",
+    "local_file": "/agents/breach.png",
+    "clean_key": "breach",
+    "icon_url": "https://media.valorant-api.com/agents/5f8d3a7f-467b-97f3-062c-13acf203c006/displayicon.png"
+  },
+  "Deadlock": {
+    "role": "Sentinel",
+    "local_file": "/agents/deadlock.png",
+    "clean_key": "deadlock",
+    "icon_url": "https://media.valorant-api.com/agents/cc8b64c8-4b25-4ff9-6e7f-37b4da43d235/displayicon.png"
+  },
+  "Tejo": {
+    "role": "Initiator",
+    "local_file": "/agents/tejo.png",
+    "clean_key": "tejo",
+    "icon_url": "https://media.valorant-api.com/agents/b444168c-4e35-8076-db47-ef9bf368f384/displayicon.png"
+  },
+  "Raze": {
+    "role": "Duelist",
+    "local_file": "/agents/raze.png",
+    "clean_key": "raze",
+    "icon_url": "https://media.valorant-api.com/agents/f94c3b30-42be-e959-889c-5aa313dba261/displayicon.png"
+  },
+  "Chamber": {
+    "role": "Sentinel",
+    "local_file": "/agents/chamber.png",
+    "clean_key": "chamber",
+    "icon_url": "https://media.valorant-api.com/agents/22697a3d-45bf-8dd7-4fec-84a9e28c69d7/displayicon.png"
+  },
+  "KAY/O": {
+    "role": "Initiator",
+    "local_file": "/agents/kayo.png",
+    "clean_key": "kayo",
+    "icon_url": "https://media.valorant-api.com/agents/601dbbe7-43ce-be57-2a40-4abd24953621/displayicon.png"
+  },
+  "Skye": {
+    "role": "Initiator",
+    "local_file": "/agents/skye.png",
+    "clean_key": "skye",
+    "icon_url": "https://media.valorant-api.com/agents/6f2a04ca-43e0-be17-7f36-b3908627744d/displayicon.png"
+  },
+  "Cypher": {
+    "role": "Sentinel",
+    "local_file": "/agents/cypher.png",
+    "clean_key": "cypher",
+    "icon_url": "https://media.valorant-api.com/agents/117ed9e3-49f3-6512-3ccf-0cada7e3823b/displayicon.png"
+  },
+  "Sova": {
+    "role": "Initiator",
+    "local_file": "/agents/sova.png",
+    "clean_key": "sova",
+    "icon_url": "https://media.valorant-api.com/agents/320b2a48-4d9b-a075-30f1-1f93a9b638fa/displayicon.png"
+  },
+  "Miks": {
+    "role": "Controller",
+    "local_file": "/agents/miks.png",
+    "clean_key": "miks",
+    "icon_url": "https://media.valorant-api.com/agents/7c8a4701-4de6-9355-b254-e09bc2a34b72/displayicon.png"
+  },
+  "Killjoy": {
+    "role": "Sentinel",
+    "local_file": "/agents/killjoy.png",
+    "clean_key": "killjoy",
+    "icon_url": "https://media.valorant-api.com/agents/1e58de9c-4950-5125-93e9-a0aee9f98746/displayicon.png"
+  },
+  "Harbor": {
+    "role": "Controller",
+    "local_file": "/agents/harbor.png",
+    "clean_key": "harbor",
+    "icon_url": "https://media.valorant-api.com/agents/95b78ed7-4637-86d9-7e41-71ba8c293152/displayicon.png"
+  },
+  "Vyse": {
+    "role": "Sentinel",
+    "local_file": "/agents/vyse.png",
+    "clean_key": "vyse",
+    "icon_url": "https://media.valorant-api.com/agents/efba5359-4016-a1e5-7626-b1ae76895940/displayicon.png"
+  },
+  "Viper": {
+    "role": "Controller",
+    "local_file": "/agents/viper.png",
+    "clean_key": "viper",
+    "icon_url": "https://media.valorant-api.com/agents/707eab51-4836-f488-046a-cda6bf494859/displayicon.png"
+  },
+  "Phoenix": {
+    "role": "Duelist",
+    "local_file": "/agents/phoenix.png",
+    "clean_key": "phoenix",
+    "icon_url": "https://media.valorant-api.com/agents/eb93336a-449b-9c1b-0a54-a891f7921d69/displayicon.png"
+  },
+  "Veto": {
+    "role": "Sentinel",
+    "local_file": "/agents/veto.png",
+    "clean_key": "veto",
+    "icon_url": "https://media.valorant-api.com/agents/92eeef5d-43b5-1d4a-8d03-b3927a09034b/displayicon.png"
+  },
+  "Astra": {
+    "role": "Controller",
+    "local_file": "/agents/astra.png",
+    "clean_key": "astra",
+    "icon_url": "https://media.valorant-api.com/agents/41fb69c1-4189-7b37-f117-bcaf1e96f1bf/displayicon.png"
+  },
+  "Brimstone": {
+    "role": "Controller",
+    "local_file": "/agents/brimstone.png",
+    "clean_key": "brimstone",
+    "icon_url": "https://media.valorant-api.com/agents/9f0d8ba9-4140-b941-57d3-a7ad57c6b417/displayicon.png"
+  },
+  "Iso": {
+    "role": "Duelist",
+    "local_file": "/agents/iso.png",
+    "clean_key": "iso",
+    "icon_url": "https://media.valorant-api.com/agents/0e38b510-41a8-5780-5e8f-568b2a4f2d6c/displayicon.png"
+  },
+  "Clove": {
+    "role": "Controller",
+    "local_file": "/agents/clove.png",
+    "clean_key": "clove",
+    "icon_url": "https://media.valorant-api.com/agents/1dbf2edd-4729-0984-3115-daa5eed44993/displayicon.png"
+  },
+  "Neon": {
+    "role": "Duelist",
+    "local_file": "/agents/neon.png",
+    "clean_key": "neon",
+    "icon_url": "https://media.valorant-api.com/agents/bb2a4828-46eb-8cd1-e765-15848195d751/displayicon.png"
+  },
+  "Yoru": {
+    "role": "Duelist",
+    "local_file": "/agents/yoru.png",
+    "clean_key": "yoru",
+    "icon_url": "https://media.valorant-api.com/agents/7f94d92c-4234-0a36-9646-3a87eb8b5c89/displayicon.png"
+  },
+  "Waylay": {
+    "role": "Duelist",
+    "local_file": "/agents/waylay.png",
+    "clean_key": "waylay",
+    "icon_url": "https://media.valorant-api.com/agents/df1cb487-4902-002e-5c17-d28e83e78588/displayicon.png"
+  },
+  "Sage": {
+    "role": "Sentinel",
+    "local_file": "/agents/sage.png",
+    "clean_key": "sage",
+    "icon_url": "https://media.valorant-api.com/agents/569fdd95-4d10-43ab-ca70-79becc718b46/displayicon.png"
+  },
+  "Reyna": {
+    "role": "Duelist",
+    "local_file": "/agents/reyna.png",
+    "clean_key": "reyna",
+    "icon_url": "https://media.valorant-api.com/agents/a3bfb853-43b2-7238-a4f1-ad90e9e46bcc/displayicon.png"
+  },
+  "Omen": {
+    "role": "Controller",
+    "local_file": "/agents/omen.png",
+    "clean_key": "omen",
+    "icon_url": "https://media.valorant-api.com/agents/8e253930-4c05-31dd-1b6c-968525494517/displayicon.png"
+  },
+  "Jett": {
+    "role": "Duelist",
+    "local_file": "/agents/jett.png",
+    "clean_key": "jett",
+    "icon_url": "https://media.valorant-api.com/agents/add6443a-41bd-e414-f6ad-e58d267f4e95/displayicon.png"
+  }
+}

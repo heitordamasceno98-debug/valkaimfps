@@ -1,0 +1,193 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@import "tailwindcss";
+
+/* ═══════════════════════════════════════════════════════
+   ValkAim — Crimson, Wine & Burgundy Athletic Theme
+   ═══════════════════════════════════════════════════════ */
+
+:root {
+  /* Core backgrounds — deep dark with subtle wine undertones */
+  --background: 350 18% 5.5%;
+  --foreground: 30 15% 92%;
+
+  /* Card */
+  --card: 350 16% 7.8%;
+  --card-foreground: 30 15% 92%;
+
+  /* Primary — Rich Wine / Crimson / Bordô */
+  --primary: 348 83% 49%;
+  --primary-foreground: 0 0% 100%;
+
+  /* Secondary */
+  --secondary: 350 15% 12%;
+  --secondary-foreground: 30 15% 82%;
+
+  /* Accent — Warm Earthy Red / Deep Amber Brown */
+  --accent: 14 78% 46%;
+  --accent-foreground: 0 0% 100%;
+
+  /* Muted */
+  --muted: 350 15% 12%;
+  --muted-foreground: 350 10% 55%;
+
+  /* Border & ring */
+  --border: 350 18% 15%;
+  --ring: 348 83% 49%;
+
+  /* Sidebar */
+  --sidebar-background: 350 20% 6%;
+  --sidebar-foreground: 30 12% 75%;
+
+  /* Chart palette */
+  --chart-1: 348 83% 49%;
+  --chart-2: 14 78% 46%;
+  --chart-3: 142 72% 49%;
+  --chart-4: 38 92% 58%;
+  --chart-5: 350 70% 32%;
+
+  /* Radius */
+  --radius: 0.75rem;
+}
+
+/* Tailwind v4: expõe as variáveis do tema como cores utilitárias (bg-primary, text-muted-foreground, border-border...) */
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-border: hsl(var(--border));
+  --color-ring: hsl(var(--ring));
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Subtle animated gradient overlay on the body */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(
+      ellipse 80% 50% at 20% 30%,
+      hsla(var(--primary) / 0.09) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 65% 60% at 85% 65%,
+      hsla(var(--accent) / 0.06) 0%,
+      transparent 70%
+    );
+  animation: ambientShift 20s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes ambientShift {
+  0% {
+    opacity: 0.6;
+    transform: scale(1) translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05) translateY(-10px);
+  }
+  100% {
+    opacity: 0.7;
+    transform: scale(1) translateY(5px);
+  }
+}
+
+/* Pulse animation for status dots */
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 hsla(142 72% 49% / 0.5);
+  }
+  70% {
+    box-shadow: 0 0 0 6px hsla(142 72% 49% / 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 hsla(142 72% 49% / 0);
+  }
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 2s ease-out infinite;
+}
+
+/* Glow effect for cards on hover */
+@keyframes glow {
+  0%, 100% {
+    box-shadow: 0 0 8px hsla(var(--primary) / 0.15);
+  }
+  50% {
+    box-shadow: 0 0 20px hsla(var(--primary) / 0.25);
+  }
+}
+
+/* Skeleton loading animation */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    hsl(var(--muted)) 25%,
+    hsl(var(--secondary)) 50%,
+    hsl(var(--muted)) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+  border-radius: var(--radius);
+}
+
+/* Custom scrollbar for dark theme */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(var(--background));
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground));
+}
+
+/* Selection color */
+::selection {
+  background: hsla(var(--primary) / 0.3);
+  color: hsl(var(--foreground));
+}

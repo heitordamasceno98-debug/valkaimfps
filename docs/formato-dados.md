@@ -1,0 +1,98 @@
+# Formato do arquivo de dados (versão 1)
+
+O backup do ValkAim é um arquivo JSON em UTF-8, normalmente chamado `valkaim-AAAA-MM-DD.json`. É o mesmo objeto que o app guarda no navegador, então o que está no arquivo é tudo o que existe.
+
+Datas são texto `AAAA-MM-DD` no horário local de quem registrou. Horários completos (`created_at`, `updated_at`, `exportado_em`) são ISO 8601 em UTC. Os `id` são números inteiros únicos no arquivo inteiro.
+
+## Raiz
+
+| Campo | Tipo | Descrição |
+| --- | --- | --- |
+| `formato` | `"valkaim"` | Identifica o arquivo. Obrigatório. |
+| `versao` | número | Versão do formato. Hoje `1`. O app recusa arquivos de versão maior que a sua. |
+| `exportado_em` | texto ISO | Quando o arquivo foi gerado. Opcional. |
+| `metas` | objeto | Perfil e metas diárias. |
+| `diario` | lista | Um registro por dia. |
+| `kovaaks` | lista | Runs do KovaaK's. |
+| `aimlab` | lista | Runs do Aim Lab. |
+| `partidas` | lista | Partidas de Valorant registradas. |
+| `reacao` | lista | Sessões do teste de reação. |
+| `mentalidade` | lista | Diário de mentalidade em 3 colunas. |
+| `treino_forca` | lista | Treinos de musculação. |
+| `aquecimento` | lista | Cenários do aquecimento. |
+| `proximo_id` | número | Próximo id livre. |
+
+Campos que faltarem são preenchidos com o padrão na importação; campos desconhecidos são ignorados.
+
+## `metas`
+
+| Campo | Tipo | Padrão |
+| --- | --- | --- |
+| `target_water_ml` | número | 3000 |
+| `target_aim_minutes` | número | 60 |
+| `target_dms` | número | 4 |
+| `target_comp_matches` | número | 3 |
+| `target_vod_minutes` | número | 30 |
+| `target_cardio_minutes` | número | 30 |
+| `system_start_date` | data | dia do primeiro uso; o XP conta a partir dela |
+| `rpg_player_name` | texto | "Atleta" |
+| `rpg_hunter_title` | texto | "Atleta de Alto Rendimento" |
+
+## `diario[]`
+
+| Campo | Tipo | Descrição |
+| --- | --- | --- |
+| `date` | data | Dia (único na lista). |
+| `water_ml` | número | Água bebida. |
+| `sleep_hours` | número ou null | Horas dormidas. |
+| `energy_level` | 1 a 5 ou null | Disposição. |
+| `warmup_done`, `stretching_done`, `the_range_done` | booleano | Marcados à mão. O aquecimento também conta como feito quando todos os cenários de `aquecimento` aparecem nas runs do dia. |
+| `cardio_done`, `cardio_minutes`, `cardio_type` | booleano, número, texto | Cardio. |
+| `workout_done`, `workout_notes` | booleano, texto | Musculação. |
+| `aimlab_time_minutes`, `aimbeast_time_minutes` | número | Minutos de mira lançados à mão. |
+| `vod_review_minutes`, `vod_notes` | número, texto | Revisão de VOD / estudo. |
+| `wasted_time_minutes`, `wasted_time_notes` | número, texto | Tempo perdido com distrações. |
+
+## `kovaaks[]` e `aimlab[]`
+
+| Campo | Tipo | Descrição |
+| --- | --- | --- |
+| `id` | número | |
+| `date` | data | |
+| `scenario_name` (KovaaK's) / `task_name` (Aim Lab) | texto | Nome do cenário. |
+| `score` | número | Pontuação. |
+| `play_time_minutes` | número | Duração (o KovaaK's conta 1 min por run). |
+| `arquivo` (KovaaK's) | texto | Nome do arquivo de stats de origem; evita importar duas vezes. |
+| `accuracy`, `task_id` (Aim Lab) | número ou null | |
+
+## `partidas[]`
+
+`id`, `date`, `match_type` (`"DM"` ou `"Comp"`) e, opcionais, `map`, `agent`, `kda`, `hs_percent`, `score`. Na meta diária, 1 ranqueada vale meia DM.
+
+## `reacao[]`
+
+`id`, `date`, `attempts_ms` (lista de tempos em ms), `avg_ms`, `best_ms`, `false_starts` (cliques antes do alvo), `created_at`.
+
+## `mentalidade[]`
+
+`id`, `date`, `negative_thought`, `evidence_text`, `evidence_image_url` (imagem embutida como `data:image/jpeg;base64,...` ou null), `useful_thought`, `created_at`, `updated_at`.
+
+## `treino_forca[]`
+
+`id`, `date`, `workout_type` (ex.: "Superior A"), `notes`, `created_at`, `updated_at` e `exercises`: lista com `exercise_name`, `order_index`, `set1_weight_kg`, `set1_reps`, `set1_rpe`, `set2_weight_kg`, `set2_reps`, `set2_rpe`, `target_next_session`, `notes`.
+
+## `aquecimento[]`
+
+`id`, `scenario_name`. Os nomes são comparados sem diferenciar maiúsculas e ignorando marcas de versão (VT, Valorant, Easy...), então "VT BerryTS Valorant" bate com "VT berryTS Valorant" do Aim Lab.
+
+## Exemplo mínimo
+
+```json
+{
+  "formato": "valkaim",
+  "versao": 1,
+  "metas": { "target_water_ml": 3000 },
+  "diario": [{ "date": "2026-12-01", "water_ml": 1500, "sleep_hours": 7.5 }],
+  "kovaaks": [{ "id": 1, "date": "2026-12-01", "scenario_name": "VT BerryTS Valorant", "score": 2850, "play_time_minutes": 1 }]
+}
+```

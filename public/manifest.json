@@ -1,0 +1,25 @@
+{
+  "short_name": "ValkAim",
+  "name": "ValkAim — Protocolo de Performance & Rotina Atleta",
+  "description": "Sistema de Auditoria de Rotina, Evolução Contínua e Dashboard de Performance",
+  "icons": [
+    {
+      "src": "/pwa-icon.svg",
+      "type": "image/svg+xml",
+      "sizes": "192x192 512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-icon.svg",
+      "type": "image/svg+xml",
+      "sizes": "192x192 512x512",
+      "purpose": "maskable"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#0b0e14",
+  "theme_color": "#00f0ff",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "categories": ["games", "productivity", "utilities"]
+}

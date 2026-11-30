@@ -1,0 +1,584 @@
+/**
+ * Armazenamento local do ValkAim.
+ *
+ * Todos os dados ficam num único objeto (`ValkData`), que é exatamente o formato do arquivo
+ * de backup (`valkaim-AAAA-MM-DD.json`). Ele é guardado no IndexedDB do navegador e, quando a
+ * pessoa liga um arquivo de backup (Chrome/Edge), também é gravado nesse arquivo a cada mudança.
+ * Nada é enviado para servidor nenhum.
+ */
+
+export const FORMATO = "valkaim";
+export const VERSAO = 1;
+
+export interface Metas {
+  target_water_ml: number;
+  target_aim_minutes: number;
+  target_dms: number;
+  target_comp_matches: number;
+  target_vod_minutes: number;
+  target_cardio_minutes: number;
+  system_start_date: string;
+  rpg_player_name: string;
+  rpg_hunter_title: string;
+}
+
+export interface DiaRegistro {
+  date: string;
+  warmup_done: boolean;
+  stretching_done: boolean;
+  water_ml: number;
+  sleep_hours: number | null;
+  energy_level: number | null;
+  cardio_done: boolean;
+  cardio_minutes: number;
+  cardio_type: string;
+  workout_done: boolean;
+  workout_notes: string | null;
+  aimlab_time_minutes: number;
+  aimbeast_time_minutes: number;
+  the_range_done: boolean;
+  vod_review_minutes: number;
+  vod_notes: string | null;
+  wasted_time_minutes: number;
+  wasted_time_notes: string | null;
+}
+
+export interface KovaaksRun {
+  id: number;
+  date: string;
+  scenario_name: string;
+  score: number;
+  play_time_minutes: number;
+  /** Nome do arquivo de stats de origem, usado para não importar a mesma run duas vezes. */
+  arquivo?: string | null;
+}
+
+export interface AimlabRun {
+  id: number;
+  task_id?: number | null;
+  date: string;
+  task_name: string;
+  score: number;
+  accuracy?: number | null;
+  play_time_minutes: number;
+}
+
+export interface Partida {
+  id: number;
+  date: string;
+  match_type: string; // "DM" ou "Comp"
+  map?: string;
+  kda?: string;
+  hs_percent?: number;
+  agent?: string;
+  score?: string | number;
+}
+
+export interface SessaoReacao {
+  id: number;
+  date: string;
+  attempts_ms: number[];
+  avg_ms: number;
+  best_ms: number;
+  false_starts: number;
+  created_at: string;
+}
+
+export interface RegistroMentalidade {
+  id: number;
+  date: string;
+  negative_thought: string;
+  evidence_text: string | null;
+  /** Print da prova, guardado como imagem embutida (data URL JPEG) para viajar junto no backup. */
+  evidence_image_url: string | null;
+  useful_thought: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ExercicioForca {
+  exercise_name: string;
+  order_index?: number;
+  set1_weight_kg?: number | null;
+  set1_reps?: number | null;
+  set1_rpe?: number | null;
+  set2_weight_kg?: number | null;
+  set2_reps?: number | null;
+  set2_rpe?: number | null;
+  target_next_session?: string | null;
+  notes?: string | null;
+}
+
+export interface TreinoForca {
+  id: number;
+  date: string;
+  workout_type: string;
+  notes?: string | null;
+  exercises: ExercicioForca[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CenarioAquecimento {
+  id: number;
+  scenario_name: string;
+}
+
+export interface ValkData {
+  formato: typeof FORMATO;
+  versao: number;
+  exportado_em?: string;
+  metas: Metas;
+  diario: DiaRegistro[];
+  kovaaks: KovaaksRun[];
+  aimlab: AimlabRun[];
+  partidas: Partida[];
+  reacao: SessaoReacao[];
+  mentalidade: RegistroMentalidade[];
+  treino_forca: TreinoForca[];
+  aquecimento: CenarioAquecimento[];
+  /** Próximo id livre (ids são únicos no arquivo inteiro). */
+  proximo_id: number;
+}
+
+export const CENARIOS_RAMP_PADRAO = [
+  "VT BerryTS Valorant",
+  "VT SmallFlicks Valorant",
+  "VT MicroShot Valorant",
+  "VT VarClick Valorant",
+  "VT PeekShot Valorant",
+  "VT AntiCentering Valorant",
+  "VT ControlStrafes Valorant",
+  "VT SiniClick Valorant",
+  "VT Miniphase Valorant",
+  "VT FloatingDots Valorant",
+  "VT AngleShot Micro Valorant",
+  "VT PulseShot Valorant",
+];
+
+export function hojeISO(d: Date = new Date()): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+export function metasPadrao(): Metas {
+  return {
+    target_water_ml: 3000,
+    target_aim_minutes: 60,
+    target_dms: 4,
+    target_comp_matches: 3,
+    target_vod_minutes: 30,
+    target_cardio_minutes: 30,
+    system_start_date: hojeISO(),
+    rpg_player_name: "Atleta",
+    rpg_hunter_title: "Atleta de Alto Rendimento",
+  };
+}
+
+/** Dia sem nada registrado (todos os campos do diário com valor padrão). */
+export function diaPadrao(date: string): DiaRegistro {
+  return {
+    date,
+    warmup_done: false,
+    stretching_done: false,
+    water_ml: 0,
+    sleep_hours: null,
+    energy_level: null,
+    cardio_done: false,
+    cardio_minutes: 0,
+    cardio_type: "Esteira",
+    workout_done: false,
+    workout_notes: null,
+    aimlab_time_minutes: 0,
+    aimbeast_time_minutes: 0,
+    the_range_done: false,
+    vod_review_minutes: 0,
+    vod_notes: null,
+    wasted_time_minutes: 0,
+    wasted_time_notes: null,
+  };
+}
+
+export function dadosVazios(): ValkData {
+  const aquecimento = CENARIOS_RAMP_PADRAO.map((scenario_name, i) => ({ id: i + 1, scenario_name }));
+  return {
+    formato: FORMATO,
+    versao: VERSAO,
+    metas: metasPadrao(),
+    diario: [],
+    kovaaks: [],
+    aimlab: [],
+    partidas: [],
+    reacao: [],
+    mentalidade: [],
+    treino_forca: [],
+    aquecimento,
+    proximo_id: aquecimento.length + 1,
+  };
+}
+
+/* ─── Estado em memória ─────────────────────────────── */
+
+let dados: ValkData = dadosVazios();
+const ouvintes = new Set<() => void>();
+
+export function getDados(): ValkData {
+  return dados;
+}
+
+export function novoId(): number {
+  const id = dados.proximo_id;
+  dados.proximo_id += 1;
+  return id;
+}
+
+/** Aplica uma mudança e agenda a gravação (IndexedDB + arquivo ligado). */
+export function alterar<T>(fn: (d: ValkData) => T): T {
+  const r = fn(dados);
+  agendarGravacao();
+  ouvintes.forEach((f) => f());
+  return r;
+}
+
+export function aoMudar(fn: () => void): () => void {
+  ouvintes.add(fn);
+  return () => ouvintes.delete(fn);
+}
+
+/* ─── IndexedDB (uma chave só com o objeto inteiro) ───── */
+
+const DB_NOME = "valkaim";
+const DB_LOJA = "kv";
+
+function abrirDB(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NOME, 1);
+    req.onupgradeneeded = () => req.result.createObjectStore(DB_LOJA);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function idbGet<T>(chave: string): Promise<T | undefined> {
+  const db = await abrirDB();
+  return new Promise((resolve, reject) => {
+    const req = db.transaction(DB_LOJA, "readonly").objectStore(DB_LOJA).get(chave);
+    req.onsuccess = () => resolve(req.result as T | undefined);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function idbSet(chave: string, valor: unknown): Promise<void> {
+  const db = await abrirDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(DB_LOJA, "readwrite");
+    tx.objectStore(DB_LOJA).put(valor, chave);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function idbDel(chave: string): Promise<void> {
+  const db = await abrirDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(DB_LOJA, "readwrite");
+    tx.objectStore(DB_LOJA).delete(chave);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+/* ─── Arquivo ligado (File System Access API, Chrome/Edge) ─ */
+
+// Tipos mínimos: a API ainda não está no lib.dom de todos os TypeScript.
+interface FileHandle {
+  name: string;
+  createWritable(): Promise<{ write(d: string): Promise<void>; close(): Promise<void> }>;
+  queryPermission?(o: { mode: "readwrite" }): Promise<PermissionState>;
+  requestPermission?(o: { mode: "readwrite" }): Promise<PermissionState>;
+}
+
+let arquivoLigado: FileHandle | null = null;
+let arquivoPrecisaPermissao = false;
+let ultimaGravacaoArquivo: string | null = null;
+let erroArquivo: string | null = null;
+
+export function suportaArquivoLigado(): boolean {
+  return typeof window !== "undefined" && "showSaveFilePicker" in window;
+}
+
+export function estadoArquivo() {
+  return {
+    nome: arquivoLigado?.name ?? null,
+    precisaPermissao: arquivoPrecisaPermissao,
+    ultimaGravacao: ultimaGravacaoArquivo,
+    erro: erroArquivo,
+  };
+}
+
+export async function ligarArquivo(): Promise<void> {
+  const picker = (window as unknown as {
+    showSaveFilePicker: (o: unknown) => Promise<FileHandle>;
+  }).showSaveFilePicker;
+  const handle = await picker({
+    suggestedName: "valkaim-dados.json",
+    types: [{ description: "Dados do ValkAim", accept: { "application/json": [".json"] } }],
+  });
+  arquivoLigado = handle;
+  arquivoPrecisaPermissao = false;
+  await idbSet("arquivo", handle);
+  await gravarArquivo();
+  ouvintes.forEach((f) => f());
+}
+
+export async function desligarArquivo(): Promise<void> {
+  arquivoLigado = null;
+  arquivoPrecisaPermissao = false;
+  ultimaGravacaoArquivo = null;
+  await idbDel("arquivo");
+  ouvintes.forEach((f) => f());
+}
+
+/** O navegador pede um clique para voltar a gravar no arquivo depois de reabrir a aba. */
+export async function reautorizarArquivo(): Promise<void> {
+  if (!arquivoLigado?.requestPermission) return;
+  const p = await arquivoLigado.requestPermission({ mode: "readwrite" });
+  arquivoPrecisaPermissao = p !== "granted";
+  if (!arquivoPrecisaPermissao) await gravarArquivo();
+  ouvintes.forEach((f) => f());
+}
+
+async function gravarArquivo(): Promise<void> {
+  if (!arquivoLigado || arquivoPrecisaPermissao) return;
+  try {
+    const w = await arquivoLigado.createWritable();
+    await w.write(serializar());
+    await w.close();
+    ultimaGravacaoArquivo = new Date().toISOString();
+    erroArquivo = null;
+  } catch (e) {
+    erroArquivo = e instanceof Error ? e.message : String(e);
+    arquivoPrecisaPermissao = true;
+  }
+  ouvintes.forEach((f) => f());
+}
+
+/* ─── Gravação ───────────────────────────────────────── */
+
+let timer: ReturnType<typeof setTimeout> | null = null;
+
+function agendarGravacao() {
+  if (timer) clearTimeout(timer);
+  timer = setTimeout(() => void gravarAgora(), 400);
+}
+
+/** Grava já o que estiver pendente (usado ao importar e ao fechar/esconder a aba). */
+export async function gravarAgora(): Promise<void> {
+  if (timer) clearTimeout(timer);
+  timer = null;
+  await idbSet("dados", dados);
+  await gravarArquivo();
+}
+
+if (typeof window !== "undefined") {
+  const flush = () => {
+    if (timer) void gravarAgora();
+  };
+  window.addEventListener("pagehide", flush);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") flush();
+  });
+}
+
+export async function iniciarStore(): Promise<void> {
+  try {
+    const salvo = await idbGet<ValkData>("dados");
+    if (salvo && salvo.formato === FORMATO) dados = normalizar(salvo);
+    const h = await idbGet<FileHandle>("arquivo");
+    if (h) {
+      arquivoLigado = h;
+      const p = h.queryPermission ? await h.queryPermission({ mode: "readwrite" }) : "granted";
+      arquivoPrecisaPermissao = p !== "granted";
+    }
+  } catch (e) {
+    console.error("Não foi possível abrir o armazenamento local:", e);
+  }
+  // Pede ao navegador para não apagar os dados sozinho quando o disco enche.
+  try {
+    await navigator.storage?.persist?.();
+  } catch {
+    /* sem suporte */
+  }
+}
+
+/* ─── Exportar / importar ────────────────────────────── */
+
+export function serializar(): string {
+  return JSON.stringify({ ...dados, exportado_em: new Date().toISOString() }, null, 2);
+}
+
+function baixar(nome: string, conteudo: string, tipo: string) {
+  const blob = new Blob([conteudo], { type: tipo });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = nome;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function baixarBackup() {
+  baixar(`valkaim-${hojeISO()}.json`, serializar(), "application/json");
+  try {
+    localStorage.setItem("valkaim-ultimo-backup", new Date().toISOString());
+  } catch {
+    /* sem storage */
+  }
+}
+
+export function ultimoBackup(): string | null {
+  try {
+    return localStorage.getItem("valkaim-ultimo-backup");
+  } catch {
+    return null;
+  }
+}
+
+/** Garante que um arquivo antigo ou feito à mão tenha todos os campos. */
+function normalizar(bruto: Partial<ValkData>): ValkData {
+  const base = dadosVazios();
+  const d: ValkData = {
+    ...base,
+    ...bruto,
+    formato: FORMATO,
+    versao: VERSAO,
+    metas: { ...base.metas, ...(bruto.metas ?? {}) },
+  };
+  for (const k of ["diario", "kovaaks", "aimlab", "partidas", "reacao", "mentalidade", "treino_forca", "aquecimento"] as const) {
+    if (!Array.isArray(d[k])) (d as unknown as Record<string, unknown[]>)[k] = [];
+  }
+  d.diario = d.diario.map((r) => ({ ...diaPadrao(r.date), ...r }));
+  d.kovaaks = d.kovaaks.map((k) => ({ ...k, play_time_minutes: Number(k.play_time_minutes) || 1 }));
+  d.aimlab = d.aimlab.map((a) => ({ ...a, play_time_minutes: Number(a.play_time_minutes) || 1 }));
+  d.treino_forca = d.treino_forca.map((t) => ({ ...t, exercises: Array.isArray(t.exercises) ? t.exercises : [] }));
+  const maior = Math.max(
+    0,
+    ...[d.kovaaks, d.aimlab, d.partidas, d.reacao, d.mentalidade, d.treino_forca, d.aquecimento].flatMap((l) =>
+      (l as { id: number }[]).map((x) => Number(x.id) || 0),
+    ),
+  );
+  d.proximo_id = Math.max(Number(d.proximo_id) || 1, maior + 1);
+  delete d.exportado_em;
+  return d;
+}
+
+export function validarArquivo(texto: string): ValkData {
+  let bruto: unknown;
+  try {
+    bruto = JSON.parse(texto);
+  } catch {
+    throw new Error("O arquivo não é um JSON válido.");
+  }
+  if (!bruto || typeof bruto !== "object" || (bruto as { formato?: string }).formato !== FORMATO) {
+    throw new Error('Esse arquivo não é um backup do ValkAim (falta "formato": "valkaim").');
+  }
+  const v = Number((bruto as { versao?: number }).versao);
+  if (v > VERSAO) {
+    throw new Error(`Esse backup é da versão ${v} do formato, mais nova que este app (${VERSAO}). Atualize a página.`);
+  }
+  return normalizar(bruto as Partial<ValkData>);
+}
+
+/** Substitui tudo pelo conteúdo do arquivo. */
+export async function importarSubstituindo(novo: ValkData) {
+  alterar((d) => {
+    Object.assign(d, novo);
+  });
+  await gravarAgora();
+}
+
+/** Junta o arquivo com o que já existe, sem duplicar (por data/conteúdo). */
+export async function importarJuntando(novo: ValkData): Promise<number> {
+  const n = juntar(novo);
+  await gravarAgora();
+  return n;
+}
+
+function juntar(novo: ValkData): number {
+  return alterar((d) => {
+    let adicionados = 0;
+    const porData = new Map(d.diario.map((r) => [r.date, r]));
+    for (const r of novo.diario) {
+      if (!porData.has(r.date)) {
+        d.diario.push(r);
+        adicionados++;
+      }
+    }
+    const juntar = <T extends { id: number }>(atual: T[], vindo: T[], chave: (x: T) => string) => {
+      const vistos = new Set(atual.map(chave));
+      for (const x of vindo) {
+        const k = chave(x);
+        if (vistos.has(k)) continue;
+        vistos.add(k);
+        atual.push({ ...x, id: novoId() });
+        adicionados++;
+      }
+    };
+    juntar(d.kovaaks, novo.kovaaks, (x) => `${x.scenario_name}|${x.date}|${x.score}`);
+    juntar(d.aimlab, novo.aimlab, (x) => `${x.task_name}|${x.date}|${x.score}`);
+    juntar(d.partidas, novo.partidas, (x) => `${x.date}|${x.match_type}|${x.id}`);
+    juntar(d.reacao, novo.reacao, (x) => `${x.date}|${x.attempts_ms.join(",")}`);
+    juntar(d.mentalidade, novo.mentalidade, (x) => `${x.date}|${x.negative_thought}`);
+    juntar(d.treino_forca, novo.treino_forca, (x) => x.date);
+    juntar(d.aquecimento, novo.aquecimento, (x) => x.scenario_name.toLowerCase());
+    return adicionados;
+  });
+}
+
+export async function apagarTudo() {
+  alterar((d) => {
+    Object.assign(d, dadosVazios());
+  });
+  await gravarAgora();
+}
+
+/* ─── CSV (abre no Excel / Google Sheets) ─────────────── */
+
+function celulaCSV(v: unknown): string {
+  if (v === null || v === undefined) return "";
+  const s = Array.isArray(v) ? v.join(" ") : typeof v === "object" ? JSON.stringify(v) : String(v);
+  return /[",;\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+export function paraCSV(linhas: Record<string, unknown>[]): string {
+  if (!linhas.length) return "";
+  const cols = Array.from(new Set(linhas.flatMap((l) => Object.keys(l))));
+  const corpo = linhas.map((l) => cols.map((c) => celulaCSV(l[c])).join(","));
+  // BOM para o Excel abrir acentos certo
+  return "﻿" + [cols.join(","), ...corpo].join("\r\n");
+}
+
+export const AREAS_CSV: { chave: keyof ValkData; nome: string }[] = [
+  { chave: "diario", nome: "Diário" },
+  { chave: "kovaaks", nome: "KovaaK's" },
+  { chave: "aimlab", nome: "Aim Lab" },
+  { chave: "partidas", nome: "Partidas" },
+  { chave: "reacao", nome: "Teste de reação" },
+  { chave: "mentalidade", nome: "Mentalidade" },
+  { chave: "treino_forca", nome: "Treino de força" },
+];
+
+export function baixarCSV(area: keyof ValkData) {
+  let linhas = (dados[area] as unknown as Record<string, unknown>[]) ?? [];
+  if (area === "treino_forca") {
+    linhas = dados.treino_forca.flatMap((t) =>
+      t.exercises.map((e) => ({ date: t.date, workout_type: t.workout_type, workout_notes: t.notes, ...e })),
+    );
+  }
+  if (area === "mentalidade") {
+    linhas = dados.mentalidade.map((m) => ({ ...m, evidence_image_url: m.evidence_image_url ? "(imagem no backup JSON)" : "" }));
+  }
+  baixar(`valkaim-${String(area)}-${hojeISO()}.csv`, paraCSV(linhas), "text/csv;charset=utf-8");
+}
