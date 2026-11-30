@@ -1,6 +1,6 @@
 # ValkAim
 
-Painel de rotina e treino de mira para Valorant: diário (sono, água, cardio, alongamento), aquecimento RAMP, importação do KovaaK's e do Aim Lab, teste de reação, diário de mentalidade, treino de força e um sistema de nível/XP que premia a constância.
+Painel de rotina e treino de mira para Valorant: diário (sono, água, cardio, alongamento), aquecimento RAMP, importação do KovaaK's, Aim Lab e Aimbeast, teste de reação, diário de mentalidade, treino de força e um sistema de nível/XP que premia a constância.
 
 **Seus dados ficam no seu navegador.** O ValkAim é um site estático: não tem servidor, login nem banco de dados online. Você baixa seus dados quando quiser num arquivo JSON aberto (ou CSV para Excel/Google Sheets) e carrega de volta em qualquer computador.
 
@@ -21,9 +21,13 @@ Em **Dados e ajustes → Importar do KovaaK's**, escolha a pasta `FPSAimTrainer\
 
 Em **Dados e ajustes → Importar do Aim Lab**, escolha a pasta `aimlab_tb` (cole `%USERPROFILE%\AppData\LocalLow\Statespace` na barra do seletor). O app acha o banco do jogo (`Klutch.bytes`) e lê as runs no navegador. Sincronize com o Aim Lab fechado. Em qualquer navegador também dá para selecionar o `Klutch.bytes` direto.
 
+### Aimbeast
+
+Em **Dados e ajustes → Importar do Aimbeast**, escolha a pasta `Aimbeast\Trainer` (Steam → Aimbeast → Gerenciar → Ver arquivos locais). Entram as runs de Normal, Ranked e Custom com score e precisão, e o tempo jogado por dia. Nos navegadores sem pasta lembrada, dá para enviar a pasta `Trainer` pelo seletor.
+
 ### Sincronização automática
 
-No Chrome/Edge, com as pastas escolhidas, o app lê de novo o KovaaK's e o Aim Lab ao abrir o site e ao voltar para a aba. Para funcionar sem clique, escolha "Permitir em todas as visitas" quando o navegador pedir acesso à pasta.
+No Chrome/Edge, com as pastas escolhidas, o app lê de novo o KovaaK's, o Aim Lab e o Aimbeast ao abrir o site e ao voltar para a aba. Para funcionar sem clique, escolha "Permitir em todas as visitas" quando o navegador pedir acesso à pasta.
 
 ## Rodar no seu computador
 

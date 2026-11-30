@@ -12,6 +12,6 @@ iniciarStore().finally(() => {
       <App />
     </StrictMode>,
   );
-  // Lê de novo as pastas do KovaaK's e do Aim Lab, se o navegador já liberou.
+  // Lê de novo as pastas do KovaaK's, Aim Lab e Aimbeast, se o navegador já liberou.
   ligarSincronizacaoAutomatica();
 });

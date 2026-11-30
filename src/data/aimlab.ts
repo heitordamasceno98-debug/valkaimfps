@@ -142,7 +142,8 @@ export async function lerBancoAimlab(bytes: Uint8Array): Promise<RunAimlab[]> {
 export function gravarRunsAimlab(runs: RunAimlab[]): ResultadoAimlab {
   return alterar((d) => {
     const porTask = new Set(d.aimlab.map((a) => a.task_id).filter((x): x is number => x != null));
-    const porChave = new Set(d.aimlab.map((a) => `${a.task_name}|${a.date}|${a.score}`));
+    // Runs antigas sem task_id (lançadas à mão ou de backups) só são comparadas por nome/data/score.
+    const porChave = new Set(d.aimlab.filter((a) => a.task_id == null).map((a) => `${a.task_name}|${a.date}|${a.score}`));
     const melhor = new Map<string, number>();
     for (const a of d.aimlab) melhor.set(a.task_name, Math.max(melhor.get(a.task_name) ?? 0, a.score));
 
@@ -156,7 +157,6 @@ export function gravarRunsAimlab(runs: RunAimlab[]): ResultadoAimlab {
         continue;
       }
       porTask.add(r.task_id);
-      porChave.add(chave);
       const anterior = melhor.get(r.task_name);
       if (anterior === undefined || r.score > anterior) {
         recordes.set(r.task_name, Math.max(recordes.get(r.task_name) ?? 0, r.score));

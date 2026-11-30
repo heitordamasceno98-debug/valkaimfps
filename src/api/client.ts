@@ -92,6 +92,9 @@ export interface DailySummary {
   kovaaks_time: number;
   aimlab_time: number;
   aimbeast_time: number;
+  /** Minutos lançados à mão (sem as runs importadas). */
+  aimlab_manual_minutes?: number;
+  aimbeast_manual_minutes?: number;
   total_aim_time: number;
   target_aim_time: number;
 
@@ -355,6 +358,26 @@ export async function getAimlabSessions(limit: number = 100): Promise<AimlabSess
   return [...getDados().aimlab].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id).slice(0, limit);
 }
 
+export interface AimbeastSession {
+  id: number;
+  date: string;
+  scenario_name: string;
+  score: number;
+  accuracy?: number | null;
+  play_time_minutes: number;
+  modo?: string | null;
+}
+
+export async function getAimbeastSessions(limit: number = 200): Promise<AimbeastSession[]> {
+  return [...getDados().aimbeast].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id).slice(0, limit);
+}
+
+export async function deleteAimbeastSession(id: number) {
+  alterar((d) => {
+    d.aimbeast = d.aimbeast.filter((x) => x.id !== id);
+  });
+}
+
 export async function updateKovaaksSession(id: number, updates: Partial<KovaaksSession>) {
   return alterar((d) => {
     const s = d.kovaaks.find((x) => x.id === id) ?? erro("Sessão não encontrada.");
@@ -514,13 +537,15 @@ function resumoDoDia(date: string): DailySummary {
 
   const kov = d.kovaaks.filter((k) => k.date === date);
   const al = d.aimlab.filter((a) => a.date === date);
+  const ab = d.aimbeast.filter((a) => a.date === date);
   const kovaaksTime = kov.reduce((s, k) => s + (k.play_time_minutes || 0), 0);
   const aimlabTime = r.aimlab_time_minutes + al.reduce((s, a) => s + (a.play_time_minutes || 0), 0);
   const partidas = d.partidas.filter((p) => p.date === date);
   const dms = partidas.filter((p) => p.match_type.toLowerCase() === "dm").length;
   const comp = partidas.filter((p) => p.match_type.toLowerCase() === "comp").length;
 
-  const cores = playedCores([...kov.map((k) => k.scenario_name), ...al.map((a) => a.task_name)]);
+  const cores = playedCores([...kov.map((k) => k.scenario_name), ...al.map((a) => a.task_name), ...ab.map((a) => a.scenario_name)]);
+  const aimbeastTime = r.aimbeast_time_minutes + ab.reduce((s, a) => s + (a.play_time_minutes || 0), 0);
   const warmupScenarios = d.aquecimento.map((w) => ({
     scenario_name: w.scenario_name,
     completed: isWarmupDone(w.scenario_name, cores),
@@ -530,7 +555,7 @@ function resumoDoDia(date: string): DailySummary {
 
   const treino = d.treino_forca.find((t) => t.date === date);
   const workoutDone = r.workout_done || !!treino;
-  const totalAim = kovaaksTime + aimlabTime + r.aimbeast_time_minutes;
+  const totalAim = kovaaksTime + aimlabTime + aimbeastTime;
 
   return {
     date,
@@ -554,7 +579,9 @@ function resumoDoDia(date: string): DailySummary {
     total_physical_minutes: r.cardio_minutes + (workoutDone ? 15 : 0),
     kovaaks_time: kovaaksTime,
     aimlab_time: aimlabTime,
-    aimbeast_time: r.aimbeast_time_minutes,
+    aimbeast_time: aimbeastTime,
+    aimlab_manual_minutes: r.aimlab_time_minutes,
+    aimbeast_manual_minutes: r.aimbeast_time_minutes,
     total_aim_time: totalAim,
     target_aim_time: m.target_aim_minutes,
     the_range_done: r.the_range_done,
@@ -739,6 +766,8 @@ export async function getRpgStatus(date?: string): Promise<RpgStatusResponse> {
   const kovQtd = somaPorData(d.kovaaks, () => 1);
   const alTempo = somaPorData(d.aimlab, (a) => a.play_time_minutes || 0);
   const alQtd = somaPorData(d.aimlab, () => 1);
+  const abTempo = somaPorData(d.aimbeast, (a) => a.play_time_minutes || 0);
+  const abQtd = somaPorData(d.aimbeast, () => 1);
   const dmsPorData = somaPorData(d.partidas.filter((p) => p.match_type.toLowerCase() === "dm"), () => 1);
   const compPorData = somaPorData(d.partidas.filter((p) => p.match_type.toLowerCase() === "comp"), () => 1);
 
@@ -751,7 +780,7 @@ export async function getRpgStatus(date?: string): Promise<RpgStatusResponse> {
   let streak = 0,
     seguidos = 0;
 
-  const datas = [...new Set([...rotinas.keys(), ...treinos.keys(), ...kovTempo.keys(), ...alTempo.keys(), ...dmsPorData.keys(), alvo])]
+  const datas = [...new Set([...rotinas.keys(), ...treinos.keys(), ...kovTempo.keys(), ...alTempo.keys(), ...abTempo.keys(), ...dmsPorData.keys(), alvo])]
     .filter((x) => x >= inicio)
     .sort();
 
@@ -763,8 +792,8 @@ export async function getRpgStatus(date?: string): Promise<RpgStatusResponse> {
     const vod = r?.vod_review_minutes ?? 0;
     const kt = kovTempo.get(dia) ?? 0;
     const at = (alTempo.get(dia) ?? 0) + (r?.aimlab_time_minutes ?? 0);
-    const aimDia = kt + at + (r?.aimbeast_time_minutes ?? 0);
-    const aimQtd = (kovQtd.get(dia) ?? 0) + (alQtd.get(dia) ?? 0);
+    const aimDia = kt + at + (abTempo.get(dia) ?? 0) + (r?.aimbeast_time_minutes ?? 0);
+    const aimQtd = (kovQtd.get(dia) ?? 0) + (alQtd.get(dia) ?? 0) + (abQtd.get(dia) ?? 0);
     const efetivas = (dmsPorData.get(dia) ?? 0) + (compPorData.get(dia) ?? 0) * 0.5;
 
     let waterXp = Math.min(60, Math.floor(water / 50));

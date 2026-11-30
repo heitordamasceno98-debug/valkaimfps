@@ -65,6 +65,14 @@ import {
   sincronizarPastaAimlab,
   type ResultadoAimlab,
 } from "@/data/aimlab";
+import {
+  escolherPastaAimbeast,
+  esquecerPastaAimbeast,
+  importarArquivosAimbeast,
+  pastaAimbeastLembrada,
+  sincronizarPastaAimbeast,
+  type ResultadoAimbeast,
+} from "@/data/aimbeast";
 import { ultimaAutoSync } from "@/data/autosync";
 import { REPO_URL } from "@/lib/site";
 
@@ -84,6 +92,7 @@ function contar(d: ValkData) {
     ["dias no diário", d.diario.length],
     ["runs do KovaaK's", d.kovaaks.length],
     ["runs do Aim Lab", d.aimlab.length],
+    ["runs do Aimbeast", d.aimbeast.length],
     ["partidas", d.partidas.length],
     ["testes de reação", d.reacao.length],
     ["registros de mentalidade", d.mentalidade.length],
@@ -110,6 +119,10 @@ export default function Settings() {
   const [aimlabOcupado, setAimlabOcupado] = useState(false);
   const [resultadoAimlab, setResultadoAimlab] = useState<ResultadoAimlab | null>(null);
   const aimlabInput = useRef<HTMLInputElement>(null);
+  const [pastaAimbeast, setPastaAimbeast] = useState<string | null>(null);
+  const [aimbeastOcupado, setAimbeastOcupado] = useState(false);
+  const [resultadoAimbeast, setResultadoAimbeast] = useState<ResultadoAimbeast | null>(null);
+  const aimbeastInput = useRef<HTMLInputElement>(null);
   const [resultado, setResultado] = useState<ResultadoImportacao | null>(null);
   const [importando, setImportando] = useState<ValkData | null>(null);
   const backupInput = useRef<HTMLInputElement>(null);
@@ -124,6 +137,7 @@ export default function Settings() {
     recarregar();
     pastaLembrada().then((h) => setPasta(h?.name ?? null));
     pastaAimlabLembrada().then((h) => setPastaAimlab(h?.name ?? null));
+    pastaAimbeastLembrada().then((h) => setPastaAimbeast(h?.name ?? null));
   }, []);
 
   const avisar = (tipo: "ok" | "erro", texto: string) => {
@@ -246,6 +260,34 @@ export default function Settings() {
     return rodarAimlab(() => sincronizarPastaAimlab(h));
   };
 
+  /* ─── Aimbeast ─── */
+
+  const rodarAimbeast = async (fn: () => Promise<ResultadoAimbeast>) => {
+    try {
+      setAimbeastOcupado(true);
+      const r = await fn();
+      setResultadoAimbeast(r);
+      avisar("ok", `Aimbeast: ${r.novos} run(s) nova(s), ${r.repetidos} já estavam salvas.`);
+    } catch (e) {
+      if (!cancelado(e)) avisar("erro", msgErro(e));
+    } finally {
+      setAimbeastOcupado(false);
+    }
+  };
+
+  const handleEscolherPastaAimbeast = () =>
+    rodarAimbeast(async () => {
+      const h = await escolherPastaAimbeast();
+      setPastaAimbeast(h.name);
+      return sincronizarPastaAimbeast(h);
+    });
+
+  const handleSincronizarAimbeast = async () => {
+    const h = await pastaAimbeastLembrada();
+    if (!h) return handleEscolherPastaAimbeast();
+    return rodarAimbeast(() => sincronizarPastaAimbeast(h));
+  };
+
   /* ─── Metas e aquecimento ─── */
 
   const salvarMetas = async () => {
@@ -273,7 +315,7 @@ export default function Settings() {
 
   return (
     <div className="flex flex-col h-full overflow-y-auto">
-      <Header title="Dados e ajustes" subtitle="Backup, importação do KovaaK's e do Aim Lab, metas e aquecimento" />
+      <Header title="Dados e ajustes" subtitle="Backup, importação do KovaaK's, Aim Lab e Aimbeast, metas e aquecimento" />
 
       <div className="p-6 max-w-4xl space-y-6">
         {aviso && (
@@ -627,6 +669,100 @@ export default function Settings() {
           )}
         </section>
 
+        {/* ── Aimbeast ── */}
+        <section className={cartao}>
+          <div className={titulo}>
+            <FolderOpen className="w-5 h-5 text-rose-400" />
+            <div>
+              <h3 className="font-bold text-foreground">Importar do Aimbeast</h3>
+              <p className="text-xs text-muted-foreground">
+                Lê as estatísticas e o tempo de treino da pasta <code className="text-rose-300">Aimbeast\Trainer</code>. Nada
+                é enviado.
+              </p>
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Onde fica: na Steam, clique com o direito em Aimbeast → Gerenciar → Ver arquivos locais → pasta{" "}
+            <code>Aimbeast\Trainer</code>. Entram as runs de Normal, Ranked e Custom, com score, precisão e o tempo jogado
+            em cada dia.
+          </p>
+
+          {suportaPasta() && (
+            <div className="flex flex-wrap items-center gap-2">
+              {pastaAimbeast ? (
+                <>
+                  <button
+                    onClick={handleSincronizarAimbeast}
+                    disabled={aimbeastOcupado}
+                    className={`${botao} bg-primary text-primary-foreground hover:bg-primary/90`}
+                  >
+                    {aimbeastOcupado ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
+                    Sincronizar agora
+                  </button>
+                  <span className="text-xs text-muted-foreground">Pasta: {pastaAimbeast}</span>
+                  <button
+                    onClick={async () => {
+                      await esquecerPastaAimbeast();
+                      setPastaAimbeast(null);
+                    }}
+                    className={`${botao} bg-secondary border border-border`}
+                  >
+                    Trocar pasta
+                  </button>
+                </>
+              ) : (
+                <button
+                  onClick={handleEscolherPastaAimbeast}
+                  disabled={aimbeastOcupado}
+                  className={`${botao} bg-primary text-primary-foreground hover:bg-primary/90`}
+                >
+                  {aimbeastOcupado ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FolderOpen className="w-3.5 h-3.5" />}
+                  Escolher a pasta Trainer
+                </button>
+              )}
+            </div>
+          )}
+
+          <div>
+            <button
+              onClick={() => aimbeastInput.current?.click()}
+              disabled={aimbeastOcupado}
+              className={`${botao} bg-secondary hover:bg-secondary/80 border border-border`}
+            >
+              <Upload className="w-3.5 h-3.5" /> {suportaPasta() ? "Ou enviar a pasta Trainer uma vez" : "Selecionar a pasta Trainer"}
+            </button>
+            <input
+              ref={(el) => {
+                aimbeastInput.current = el;
+                if (el) el.setAttribute("webkitdirectory", "");
+              }}
+              type="file"
+              multiple
+              className="hidden"
+              onChange={(e) => {
+                const files = e.target.files ? [...e.target.files] : [];
+                if (files.length) rodarAimbeast(() => importarArquivosAimbeast(files));
+                e.target.value = "";
+              }}
+            />
+          </div>
+
+          {resultadoAimbeast && (
+            <div className="text-xs rounded-xl border border-border bg-secondary/20 p-3 space-y-1">
+              <div>
+                {resultadoAimbeast.lidos} run(s) nos arquivos: <strong>{resultadoAimbeast.novos} nova(s)</strong>,{" "}
+                {resultadoAimbeast.repetidos} já salvas.
+              </div>
+              {resultadoAimbeast.recordes.length > 0 && (
+                <div className="text-emerald-400">
+                  Recordes: {resultadoAimbeast.recordes.slice(0, 8).map((r) => `${r.scenario_name} (${r.score})`).join(", ")}
+                  {resultadoAimbeast.recordes.length > 8 ? ` e mais ${resultadoAimbeast.recordes.length - 8}` : ""}
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+
         {/* ── Sincronização automática ── */}
         {suportaPasta() && (
           <section className={cartao}>
@@ -635,7 +771,7 @@ export default function Settings() {
               <div>
                 <h3 className="font-bold text-foreground">Sincronização automática</h3>
                 <p className="text-xs text-muted-foreground">
-                  Com as pastas escolhidas, o ValkAim lê de novo o KovaaK's e o Aim Lab sempre que você abre o site ou
+                  Com as pastas escolhidas, o ValkAim lê de novo o KovaaK's, o Aim Lab e o Aimbeast sempre que você abre o site ou
                   volta para a aba.
                 </p>
               </div>
@@ -653,6 +789,7 @@ export default function Settings() {
                 const partes = [
                   u.kovaaks !== null ? `KovaaK's +${u.kovaaks}` : null,
                   u.aimlab !== null ? `Aim Lab +${u.aimlab}` : null,
+                  u.aimbeast != null ? `Aimbeast +${u.aimbeast}` : null,
                 ].filter(Boolean);
                 return `${dataHora(u.quando)} (${partes.join(", ")})`;
               })()}
@@ -781,7 +918,7 @@ export default function Settings() {
           <ul className="text-xs text-muted-foreground space-y-1.5 list-disc pl-4">
             <li>O ValkAim é um site estático: não tem servidor, login nem banco de dados online.</li>
             <li>Seus dados ficam no armazenamento deste navegador e nos arquivos que você baixar.</li>
-            <li>Os arquivos do KovaaK's e do Aim Lab são lidos no seu PC e nunca são enviados.</li>
+            <li>Os arquivos do KovaaK's, do Aim Lab e do Aimbeast são lidos no seu PC e nunca são enviados.</li>
             <li>
               O código é aberto
               {REPO_URL ? (

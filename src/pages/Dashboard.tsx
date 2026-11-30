@@ -276,7 +276,10 @@ export default function Dashboard() {
   // Aim time additions (Aimlab / Aimbeast)
   const handleAddAimTime = async (type: 'aimlab_time_minutes' | 'aimbeast_time_minutes', minutes: number) => {
     playTactilePop();
-    const current = type === 'aimlab_time_minutes' ? summary.aimlab_time : summary.aimbeast_time;
+    // Soma ao tempo lançado à mão; as runs importadas já entram no total por conta própria.
+    const current = type === 'aimlab_time_minutes'
+      ? (summary.aimlab_manual_minutes ?? 0)
+      : (summary.aimbeast_manual_minutes ?? 0);
     const newVal = current + minutes;
     try {
       await updateDailyHabits(selectedDate, { [type]: newVal });

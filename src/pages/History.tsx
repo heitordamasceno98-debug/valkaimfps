@@ -10,6 +10,8 @@ import {
   getValorantMatches, 
   getKovaaksSessions, 
   getAimlabSessions,
+  getAimbeastSessions,
+  deleteAimbeastSession,
   deleteValorantMatch, 
   deleteKovaaksSession,
   deleteAimlabSession,
@@ -18,15 +20,17 @@ import {
   updateAimlabSession,
   type ValorantMatchRecord,
   type KovaaksSession,
-  type AimlabSession
+  type AimlabSession,
+  type AimbeastSession
 } from "@/api/client";
 
 export default function History() {
-  const [activeTab, setActiveTab] = useState<'valorant'|'kovaaks'|'aimlab'>('valorant');
+  const [activeTab, setActiveTab] = useState<'valorant'|'kovaaks'|'aimlab'|'aimbeast'>('valorant');
   
   const [valorantMatches, setValorantMatches] = useState<ValorantMatchRecord[]>([]);
   const [kovaaksSessions, setKovaaksSessions] = useState<KovaaksSession[]>([]);
   const [aimlabSessions, setAimlabSessions] = useState<AimlabSession[]>([]);
+  const [aimbeastSessions, setAimbeastSessions] = useState<AimbeastSession[]>([]);
   
   const [editingValorant, setEditingValorant] = useState<ValorantMatchRecord | null>(null);
   const [editingKovaaks, setEditingKovaaks] = useState<KovaaksSession | null>(null);
@@ -43,6 +47,8 @@ export default function History() {
       } else if (activeTab === 'aimlab') {
         const data = await getAimlabSessions(200);
         setAimlabSessions(data);
+      } else if (activeTab === 'aimbeast') {
+        setAimbeastSessions(await getAimbeastSessions(300));
       }
     } catch (err) {
       console.error("Failed to fetch history", err);
@@ -62,6 +68,12 @@ export default function History() {
   const handleDeleteKovaaks = async (id: number) => {
     if (!confirm("Deletar esta sessão?")) return;
     await deleteKovaaksSession(id);
+    await fetchData();
+  };
+
+  const handleDeleteAimbeast = async (id: number) => {
+    if (!confirm("Deletar esta run do Aimbeast? Se ela ainda estiver nos arquivos do jogo, volta na próxima sincronização.")) return;
+    await deleteAimbeastSession(id);
     await fetchData();
   };
 
@@ -131,6 +143,16 @@ export default function History() {
             }`}
           >
             Sessões de Aim Lab
+          </button>
+          <button 
+            onClick={() => setActiveTab('aimbeast')}
+            className={`px-4 py-3 font-medium text-sm transition-colors border-b-2 ${
+              activeTab === 'aimbeast' 
+                ? 'border-purple-400 text-purple-400' 
+                : 'border-transparent text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            Sessões de Aimbeast
           </button>
         </div>
         
@@ -209,6 +231,32 @@ export default function History() {
                       <Edit2 className="w-4 h-4" />
                     </button>
                     <button onClick={() => handleDeleteAimlab(session.id)} className="p-2 bg-secondary rounded hover:text-red-400 transition-colors">
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {activeTab === 'aimbeast' && (
+            <div className="space-y-3">
+              {aimbeastSessions.length === 0 && (
+                <div className="text-center p-10 text-muted-foreground">Nenhuma run do Aimbeast. Importe em Dados e ajustes.</div>
+              )}
+              {aimbeastSessions.map(session => (
+                <div key={session.id} className="bg-card border border-border p-4 rounded-xl flex items-center justify-between group">
+                  <div className="flex flex-col gap-1">
+                    <span className="font-semibold text-purple-400 flex items-center gap-2">
+                      {session.scenario_name}
+                      {session.modo && <span className="text-xs bg-muted text-muted-foreground px-2 py-0.5 rounded font-bold uppercase">{session.modo}</span>}
+                    </span>
+                    <span className="text-sm text-muted-foreground">
+                      Data: {session.date} | Score: {session.score} {session.accuracy !== null && session.accuracy !== undefined ? `| Precisão: ${session.accuracy}%` : ''} | Duração: {session.play_time_minutes} min
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 opacity-50 group-hover:opacity-100 transition-opacity">
+                    <button onClick={() => handleDeleteAimbeast(session.id)} className="p-2 bg-secondary rounded hover:text-red-400 transition-colors">
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>

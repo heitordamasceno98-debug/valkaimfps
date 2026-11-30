@@ -15,6 +15,7 @@ Datas são texto `AAAA-MM-DD` no horário local de quem registrou. Horários com
 | `diario` | lista | Um registro por dia. |
 | `kovaaks` | lista | Runs do KovaaK's. |
 | `aimlab` | lista | Runs do Aim Lab. |
+| `aimbeast` | lista | Runs do Aimbeast. Backups antigos sem essa lista continuam válidos. |
 | `partidas` | lista | Partidas de Valorant registradas. |
 | `reacao` | lista | Sessões do teste de reação. |
 | `mentalidade` | lista | Diário de mentalidade em 3 colunas. |
@@ -53,17 +54,18 @@ Campos que faltarem são preenchidos com o padrão na importação; campos desco
 | `vod_review_minutes`, `vod_notes` | número, texto | Revisão de VOD / estudo. |
 | `wasted_time_minutes`, `wasted_time_notes` | número, texto | Tempo perdido com distrações. |
 
-## `kovaaks[]` e `aimlab[]`
+## `kovaaks[]`, `aimlab[]` e `aimbeast[]`
 
 | Campo | Tipo | Descrição |
 | --- | --- | --- |
 | `id` | número | |
 | `date` | data | |
-| `scenario_name` (KovaaK's) / `task_name` (Aim Lab) | texto | Nome do cenário. |
+| `scenario_name` (KovaaK's e Aimbeast) / `task_name` (Aim Lab) | texto | Nome do cenário. No Aimbeast, os ranqueados terminam em " - RANKED". |
 | `score` | número | Pontuação. |
 | `play_time_minutes` | número | Duração (o KovaaK's conta 1 min por run). |
 | `arquivo` (KovaaK's) | texto | Nome do arquivo de stats de origem; evita importar duas vezes. |
-| `accuracy`, `task_id` (Aim Lab) | número ou null | |
+| `accuracy`, `task_id` (Aim Lab) | número ou null | `task_id` é o id da run no banco do Aim Lab; evita importar duas vezes. |
+| `accuracy`, `modo`, `chave` (Aimbeast) | | `modo` é `"Normal"`, `"Ranked"` ou `"Custom"`; `chave` identifica a run e evita duplicar. O tempo vem do `training_data` do jogo, dividido entre as runs do dia. |
 
 ## `partidas[]`
 
