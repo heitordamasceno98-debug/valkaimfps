@@ -1123,6 +1123,30 @@ export async function getExerciseHistory(exerciseName: string): Promise<Exercise
   return historicoExercicios().filter((e) => e.exercise_name.trim().toLowerCase() === alvo);
 }
 
+/** Nomes dos dias usados como `workout_type` (índice = Date.getDay(), 0 = domingo). */
+export const DIAS_TREINO = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"] as const;
+
+/** Dia da semana (0 = domingo) de uma data AAAA-MM-DD. */
+export function diaDaSemana(date: string): number {
+  const d = new Date(`${date}T12:00:00`);
+  return Number.isNaN(d.getTime()) ? 1 : d.getDay();
+}
+
+/** Dia da semana a que um treino pertence: o `workout_type` quando é um nome de dia,
+ *  senão (registros antigos, ex.: "Superior A") o dia da semana da própria data. */
+export function diaDoTreino(t: { date: string; workout_type: string }): number {
+  const i = (DIAS_TREINO as readonly string[]).indexOf(t.workout_type);
+  return i >= 0 ? i : diaDaSemana(t.date);
+}
+
+/** Último treino registrado para aquele dia da semana, antes da data informada. */
+export async function getLastStrengthWorkoutForDay(dia: number, antesDe: string): Promise<StrengthWorkout | null> {
+  const t = [...getDados().treino_forca]
+    .filter((x) => x.date < antesDe && diaDoTreino(x) === dia)
+    .sort((a, b) => b.date.localeCompare(a.date) || b.updated_at.localeCompare(a.updated_at))[0];
+  return t ? comIds(t as never) : null;
+}
+
 export async function getLatestExerciseStats(): Promise<Record<string, ExerciseHistoryItem>> {
   const out: Record<string, ExerciseHistoryItem> = {};
   for (const e of historicoExercicios()) {

@@ -79,7 +79,7 @@ Campos que faltarem são preenchidos com o padrão na importação; campos desco
 
 ## `treino_forca[]`
 
-`id`, `date`, `workout_type` (ex.: "Superior A"), `notes`, `created_at`, `updated_at` e `exercises`: lista com `exercise_name`, `order_index`, `set1_weight_kg`, `set1_reps`, `set1_rpe`, `set2_weight_kg`, `set2_reps`, `set2_rpe`, `target_next_session`, `notes`.
+`id`, `date`, `workout_type` (dia da semana do treino: "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado" ou "Domingo"; backups antigos com nomes de divisão, como "Superior A", continuam válidos e contam pelo dia da semana da data), `notes`, `created_at`, `updated_at` e `exercises`: lista com `exercise_name`, `order_index`, `set1_weight_kg`, `set1_reps`, `set1_rpe`, `set2_weight_kg`, `set2_reps`, `set2_rpe`, `target_next_session`, `notes`.
 
 ## `aquecimento[]`
 

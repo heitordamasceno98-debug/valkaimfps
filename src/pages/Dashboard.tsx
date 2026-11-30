@@ -831,7 +831,7 @@ export default function Dashboard() {
                     <div className="truncate">
                       <div className="truncate font-semibold">
                         {summary.workout_done
-                          ? `🏋️ ${summary.strength_workout_type || "Musculação"} Concluído`
+                          ? `🏋️ Musculação concluída${summary.strength_workout_type ? ` · ${summary.strength_workout_type}` : ""}`
                           : summary.is_weekday ? "🏋️ Registrar Musculação (Meta Seg-Sex)" : "🏋️ Musculação Fim de Semana (Opcional)"}
                       </div>
                       <div className="text-[10px] text-purple-300/70 font-mono">

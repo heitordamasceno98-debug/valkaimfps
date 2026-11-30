@@ -15,11 +15,14 @@ import {
   getStrengthWorkoutByDate,
   saveStrengthWorkout,
   deleteStrengthWorkout,
-  getStrengthWorkoutTemplates,
+  getLastStrengthWorkoutForDay,
   getLatestExerciseStats,
   getExerciseHistory,
+  diaDaSemana,
+  diaDoTreino,
+  DIAS_TREINO,
+  type StrengthWorkout,
   type StrengthWorkoutExercise,
-  type WorkoutTemplate,
   type ExerciseHistoryItem
 } from "@/api/client";
 import { playTactilePop, playGoalAchievedSound } from "@/lib/soundEffects";
@@ -31,13 +34,37 @@ interface WorkoutLogModalProps {
   onSaved: () => void;
 }
 
-const WORKOUT_TYPES = [
-  { id: "Superior A", label: "Superior A", desc: "Peito & Costas" },
-  { id: "Inferior A", label: "Inferior A", desc: "Quadríceps & Panturrilha" },
-  { id: "Core", label: "Core", desc: "Lombar & Abdômen" },
-  { id: "Superior B", label: "Superior B", desc: "Ombros & Braços" },
-  { id: "Inferior B", label: "Inferior B", desc: "Posterior & Glúteos" },
-];
+// Segunda a domingo; sábado e domingo são opcionais.
+const DIAS_ORDEM = [1, 2, 3, 4, 5, 6, 0];
+const ehFimDeSemana = (dia: number) => dia === 0 || dia === 6;
+
+const novoExercicioVazio = (ordem: number): StrengthWorkoutExercise => ({
+  exercise_name: "",
+  order_index: ordem,
+  set1_weight_kg: null,
+  set1_reps: null,
+  set1_rpe: 8,
+  set2_weight_kg: null,
+  set2_reps: null,
+  set2_rpe: 8.5,
+  target_next_session: "Manter carga e subir reps",
+  notes: ""
+});
+
+// Copia os exercícios de uma sessão anterior (nome, cargas e metas) para editar.
+const copiarExercicios = (t: StrengthWorkout): StrengthWorkoutExercise[] =>
+  t.exercises.map((e, idx) => ({
+    exercise_name: e.exercise_name,
+    order_index: idx + 1,
+    set1_weight_kg: e.set1_weight_kg ?? null,
+    set1_reps: e.set1_reps ?? null,
+    set1_rpe: e.set1_rpe ?? 8,
+    set2_weight_kg: e.set2_weight_kg ?? null,
+    set2_reps: e.set2_reps ?? null,
+    set2_rpe: e.set2_rpe ?? 8.5,
+    target_next_session: e.target_next_session || "Manter carga e subir reps",
+    notes: ""
+  }));
 
 export default function WorkoutLogModal({
   isOpen,
@@ -46,27 +73,16 @@ export default function WorkoutLogModal({
   onSaved
 }: WorkoutLogModalProps) {
   const [activeTab, setActiveTab] = useState<"form" | "history">("form");
-  const [workoutType, setWorkoutType] = useState<string>("Superior A");
+  const [workoutDay, setWorkoutDay] = useState<number>(() => diaDaSemana(selectedDate));
   const [notes, setNotes] = useState<string>("");
-  const [exercises, setExercises] = useState<StrengthWorkoutExercise[]>([
-    {
-      exercise_name: "",
-      order_index: 1,
-      set1_weight_kg: null,
-      set1_reps: null,
-      set1_rpe: null,
-      set2_weight_kg: null,
-      set2_reps: null,
-      set2_rpe: null,
-      target_next_session: "Manter carga e subir reps",
-      notes: ""
-    }
-  ]);
+  const [exercises, setExercises] = useState<StrengthWorkoutExercise[]>([novoExercicioVazio(1)]);
+  // De qual sessão anterior os exercícios vieram (null = dia sem registro, começa do zero).
+  const [carregadoDe, setCarregadoDe] = useState<string | null>(null);
+  const [editado, setEditado] = useState<boolean>(false);
 
   const [existingWorkoutId, setExistingWorkoutId] = useState<number | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isSaving, setIsSaving] = useState<boolean>(false);
-  const [templates, setTemplates] = useState<WorkoutTemplate[]>([]);
   const [latestStats, setLatestStats] = useState<Record<string, ExerciseHistoryItem>>({});
 
   // History tab state
@@ -80,61 +96,47 @@ export default function WorkoutLogModal({
     }
   }, [isOpen, selectedDate]);
 
+  const carregarUltimaSessaoDoDia = async (dia: number) => {
+    const ultima = await getLastStrengthWorkoutForDay(dia, selectedDate);
+    setEditado(false);
+    if (ultima && ultima.exercises.length > 0) {
+      setExercises(copiarExercicios(ultima));
+      setCarregadoDe(ultima.date);
+    } else {
+      setExercises([novoExercicioVazio(1)]);
+      setCarregadoDe(null);
+    }
+  };
+
   const loadInitialData = async () => {
     setIsLoading(true);
     try {
-      const [workoutData, tmplData, statsData] = await Promise.all([
+      const [workoutData, statsData] = await Promise.all([
         getStrengthWorkoutByDate(selectedDate),
-        getStrengthWorkoutTemplates(),
         getLatestExerciseStats()
       ]);
 
-      setTemplates(tmplData || []);
       setLatestStats(statsData || {});
 
       if (workoutData) {
+        // Já existe registro nesta data: abre ele para editar.
         setExistingWorkoutId(workoutData.id);
-        setWorkoutType(workoutData.workout_type || "Superior A");
+        setWorkoutDay(diaDoTreino(workoutData));
         setNotes(workoutData.notes || "");
-        if (workoutData.exercises && workoutData.exercises.length > 0) {
-          setExercises(workoutData.exercises);
-        }
+        setCarregadoDe(null);
+        setEditado(false);
+        setExercises(
+          workoutData.exercises && workoutData.exercises.length > 0
+            ? workoutData.exercises
+            : [novoExercicioVazio(1)]
+        );
       } else {
+        // Sem registro: traz a última sessão do mesmo dia da semana (ou vazio).
+        const dia = diaDaSemana(selectedDate);
         setExistingWorkoutId(null);
         setNotes("");
-        // Pre-fill with template if empty
-        const tmpl = tmplData.find((t) => t.workout_type === "Superior A");
-        if (tmpl && tmpl.exercises.length > 0) {
-          setExercises(
-            tmpl.exercises.map((e, idx) => ({
-              exercise_name: e.exercise_name,
-              order_index: idx + 1,
-              set1_weight_kg: null,
-              set1_reps: null,
-              set1_rpe: 8,
-              set2_weight_kg: null,
-              set2_reps: null,
-              set2_rpe: 8.5,
-              target_next_session: e.suggested_target || "Manter carga e subir reps",
-              notes: ""
-            }))
-          );
-        } else {
-          setExercises([
-            {
-              exercise_name: "",
-              order_index: 1,
-              set1_weight_kg: null,
-              set1_reps: null,
-              set1_rpe: 8,
-              set2_weight_kg: null,
-              set2_reps: null,
-              set2_rpe: 8.5,
-              target_next_session: "Manter carga e subir reps",
-              notes: ""
-            }
-          ]);
-        }
+        setWorkoutDay(dia);
+        await carregarUltimaSessaoDoDia(dia);
       }
     } catch (err) {
       console.error("Erro ao carregar dados do treino:", err);
@@ -143,41 +145,18 @@ export default function WorkoutLogModal({
     }
   };
 
-  const handleSelectWorkoutType = (type: string) => {
-    setWorkoutType(type);
+  const handleSelectWorkoutDay = (dia: number) => {
+    setWorkoutDay(dia);
     playTactilePop();
-    // Se o usuário ainda não preencheu exercícios com cargas, podemos aplicar o template do tipo
-    const hasEnteredLoads = exercises.some((e) => e.set1_weight_kg || e.set1_reps);
-    if (!hasEnteredLoads) {
-      applyTemplateForType(type);
-    }
-  };
-
-  const applyTemplateForType = (type: string) => {
-    const tmpl = templates.find((t) => t.workout_type === type);
-    if (tmpl && tmpl.exercises.length > 0) {
-      setExercises(
-        tmpl.exercises.map((e, idx) => {
-          const prev = latestStats[e.exercise_name.toLowerCase().trim()];
-          return {
-            exercise_name: e.exercise_name,
-            order_index: idx + 1,
-            set1_weight_kg: prev?.set1_weight_kg ?? null,
-            set1_reps: prev?.set1_reps ?? null,
-            set1_rpe: prev?.set1_rpe ?? 8,
-            set2_weight_kg: prev?.set2_weight_kg ?? null,
-            set2_reps: prev?.set2_reps ?? null,
-            set2_rpe: prev?.set2_rpe ?? 8.5,
-            target_next_session: prev?.target_next_session || e.suggested_target || "Manter carga e subir reps",
-            notes: ""
-          };
-        })
-      );
+    // Se ainda não começou a preencher esta ficha, troca para a última sessão do dia escolhido.
+    if (existingWorkoutId === null && !editado) {
+      void carregarUltimaSessaoDoDia(dia);
     }
   };
 
   const handleAddExercise = () => {
     playTactilePop();
+    setEditado(true);
     setExercises((prev) => [
       ...prev,
       {
@@ -197,6 +176,7 @@ export default function WorkoutLogModal({
 
   const handleRemoveExercise = (index: number) => {
     playTactilePop();
+    setEditado(true);
     setExercises((prev) => prev.filter((_, i) => i !== index));
   };
 
@@ -205,6 +185,7 @@ export default function WorkoutLogModal({
     field: keyof StrengthWorkoutExercise,
     value: any
   ) => {
+    setEditado(true);
     setExercises((prev) => {
       const copy = [...prev];
       copy[index] = { ...copy[index], [field]: value };
@@ -216,6 +197,7 @@ export default function WorkoutLogModal({
     const prev = latestStats[exerciseName.toLowerCase().trim()];
     if (prev) {
       playTactilePop();
+      setEditado(true);
       setExercises((prevEx) => {
         const copy = [...prevEx];
         copy[index] = {
@@ -244,7 +226,7 @@ export default function WorkoutLogModal({
       setIsSaving(true);
       await saveStrengthWorkout({
         date: selectedDate,
-        workout_type: workoutType,
+        workout_type: DIAS_TREINO[workoutDay],
         notes: notes.trim() || undefined,
         exercises: validExercises.map((e, idx) => ({
           ...e,
@@ -316,7 +298,7 @@ export default function WorkoutLogModal({
                 </span>
               </div>
               <p className="text-xs text-muted-foreground">
-                Acompanhamento diário de carga, repetições, RPE e metas de progressão (Segunda a Sexta).
+                Acompanhamento de carga, repetições, RPE e metas de progressão (Segunda a Sexta, Sábado e Domingo opcionais).
               </p>
             </div>
           </div>
@@ -368,31 +350,34 @@ export default function WorkoutLogModal({
             </div>
           ) : activeTab === "form" ? (
             <>
-              {/* ── Workout Split Selector ── */}
+              {/* ── Dia da semana ── */}
               <div>
                 <label className="block text-xs font-mono font-bold text-rose-400 uppercase tracking-wider mb-2">
-                  Divisão de Treino
+                  Dia do Treino
                 </label>
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                  {WORKOUT_TYPES.map((t) => {
-                    const isSelected = workoutType === t.id;
+                <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
+                  {DIAS_ORDEM.map((dia) => {
+                    const isSelected = workoutDay === dia;
+                    const opcional = ehFimDeSemana(dia);
                     return (
                       <button
-                        key={t.id}
+                        key={dia}
                         type="button"
-                        onClick={() => handleSelectWorkoutType(t.id)}
+                        onClick={() => handleSelectWorkoutDay(dia)}
                         className={`flex flex-col items-start p-3 rounded-xl border text-left transition-all ${
                           isSelected
                             ? "border-rose-500 bg-rose-500/20 text-white shadow-[0_0_15px_rgba(225,29,72,0.25)] ring-1 ring-rose-500"
-                            : "border-white/10 bg-black/40 text-muted-foreground hover:border-white/20 hover:bg-white/5"
+                            : opcional
+                              ? "border-dashed border-white/15 bg-black/30 text-muted-foreground hover:border-white/25 hover:bg-white/5"
+                              : "border-white/10 bg-black/40 text-muted-foreground hover:border-white/20 hover:bg-white/5"
                         }`}
                       >
                         <span className="text-xs font-bold text-white font-mono flex items-center justify-between w-full">
-                          {t.label}
+                          {DIAS_TREINO[dia]}
                           {isSelected && <CheckCircle2 className="w-3.5 h-3.5 text-rose-400" />}
                         </span>
                         <span className="text-[10px] text-muted-foreground truncate w-full mt-0.5">
-                          {t.desc}
+                          {opcional ? "Opcional" : "Seg a Sex"}
                         </span>
                       </button>
                     );
@@ -400,21 +385,32 @@ export default function WorkoutLogModal({
                 </div>
               </div>
 
-              {/* ── Template Reset Helper ── */}
-              <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs">
-                <span className="text-muted-foreground flex items-center gap-1.5 font-mono">
-                  <Sparkles className="w-3.5 h-3.5 text-rose-400" />
-                  Divisão ativa: <strong className="text-rose-300">{workoutType}</strong>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => applyTemplateForType(workoutType)}
-                  className="text-xs font-mono font-semibold text-rose-400 hover:text-rose-300 underline flex items-center gap-1"
-                >
-                  <RotateCcw className="w-3 h-3" /> Carregar exercícios sugeridos
-                </button>
-              </div>
-
+              {/* ── Origem dos exercícios ── */}
+              {existingWorkoutId === null && (
+                <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs">
+                  <span className="text-muted-foreground flex items-center gap-1.5 font-mono">
+                    <Sparkles className="w-3.5 h-3.5 text-rose-400" />
+                    {carregadoDe ? (
+                      <>
+                        Exercícios da última <strong className="text-rose-300">{DIAS_TREINO[workoutDay]}</strong> ({carregadoDe}). Ajuste e salve.
+                      </>
+                    ) : (
+                      <>
+                        Nenhum treino de <strong className="text-rose-300">{DIAS_TREINO[workoutDay]}</strong> ainda. Cadastre do zero.
+                      </>
+                    )}
+                  </span>
+                  {editado && (
+                    <button
+                      type="button"
+                      onClick={() => { playTactilePop(); void carregarUltimaSessaoDoDia(workoutDay); }}
+                      className="text-xs font-mono font-semibold text-rose-400 hover:text-rose-300 underline flex items-center gap-1"
+                    >
+                      <RotateCcw className="w-3 h-3" /> Desfazer alterações
+                    </button>
+                  )}
+                </div>
+              )}
               {/* ── Exercises Section ── */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
