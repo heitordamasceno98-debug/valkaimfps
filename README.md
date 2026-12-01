@@ -37,6 +37,8 @@ No Chrome/Edge, com as pastas escolhidas, o app lê de novo o KovaaK's, o Aim La
 
 A página **Análise de mira** separa o tempo de treino dos três programas por tipo de mira: Clicking, Tracking e Switching, e as nove subcategorias do padrão Voltaic (Dynamic, Static, Linear, Precise, Reactive, Control, Speed, Evasive, Stability). Os cenários dos benchmarks Voltaic S5.5 são reconhecidos pelo nome; os outros são classificados pelos tiros por kill (KovaaK's) e por palavras no nome. O que o app não reconhecer vai para uma fila, e a sua escolha fica salva no backup.
 
+Na mesma página fica a **Energia**: seus recordes nos cenários do benchmark Voltaic S5.5 viram um número por subcategoria (100 = Iron ... 1200 = Celestial). O **piso** (média harmônica das 9) mostra o nível puxado pela mais fraca e o **teto** (média cúbica), o puxado pela mais forte. Embaixo, o app sugere as três subcategorias para treinar agora, com o cenário e a nota que leva ao próximo rank.
+
 ## Rodar no seu computador
 
 Precisa do [Node.js](https://nodejs.org) 20 ou mais novo.
