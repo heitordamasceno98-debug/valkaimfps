@@ -2,7 +2,6 @@ import { NavLink } from "react-router-dom";
 import {
   Crosshair,
   LayoutDashboard,
-  Target,
   Settings,
   History,
   Radar,
@@ -21,7 +20,8 @@ interface NavItem {
 const navItems: NavItem[] = [
   { label: "Painel", path: "/", icon: LayoutDashboard },
   { label: "Histórico", path: "/history", icon: History },
-  { label: "Treinos KovaaK's", path: "/training", icon: Target },
+  // "Treinos KovaaK's" (/training) saiu do menu: o Histórico já mostra KovaaK's, Aim Lab, Aimbeast e partidas.
+  // A página continua no endereço /training.
   { label: "Análise de mira", path: "/analise", icon: Radar },
   { label: "Dados e ajustes", path: "/settings", icon: Settings },
 ];

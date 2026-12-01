@@ -1,7 +1,6 @@
 import { NavLink } from "react-router-dom";
 import {
   LayoutDashboard,
-  Target,
   Trophy,
   Settings,
   Radar
@@ -16,7 +15,8 @@ interface MobileNavItem {
 
 const navItems: MobileNavItem[] = [
   { label: "Sistema", path: "/", icon: LayoutDashboard },
-  { label: "Treino", path: "/training", icon: Target },
+  // "Treinos KovaaK's" (/training) saiu do menu: o Histórico já mostra KovaaK's, Aim Lab, Aimbeast e partidas.
+  // A página continua no endereço /training.
   { label: "Mira", path: "/analise", icon: Radar },
   { label: "Histórico", path: "/history", icon: Trophy },
   { label: "Ajustes", path: "/settings", icon: Settings },
