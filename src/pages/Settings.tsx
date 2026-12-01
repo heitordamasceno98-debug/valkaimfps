@@ -13,6 +13,7 @@ import {
   RotateCcw,
   Save,
   Shield,
+  Swords,
   Table,
   Target,
   Trash2,
@@ -21,6 +22,7 @@ import {
   X,
 } from "lucide-react";
 import Header from "@/components/layout/Header";
+import ValorantHenrik from "@/components/common/ValorantHenrik";
 import {
   addWarmupScenario,
   getRoutineConfig,
@@ -867,6 +869,20 @@ export default function Settings() {
           )}
         </section>
 
+        {/* ── Valorant (HenrikDev) ── */}
+        <section className={cartao}>
+          <div className={titulo}>
+            <Swords className="w-5 h-5 text-rose-400" />
+            <div>
+              <h3 className="font-bold text-foreground">Partidas do Valorant (HenrikDev)</h3>
+              <p className="text-xs text-muted-foreground">
+                Opcional: com a sua própria chave da HenrikDev, o ValkAim puxa seus Deathmatches e Competitivos para Partidas.
+              </p>
+            </div>
+          </div>
+          <ValorantHenrik avisar={avisar} />
+        </section>
+
         {/* ── Sincronização automática ── */}
         {suportaPasta() && (
           <section className={cartao}>
@@ -894,6 +910,7 @@ export default function Settings() {
                   u.kovaaks !== null ? `KovaaK's +${u.kovaaks}` : null,
                   u.aimlab !== null ? `Aim Lab +${u.aimlab}` : null,
                   u.aimbeast != null ? `Aimbeast +${u.aimbeast}` : null,
+                  u.valorant != null ? `Partidas +${u.valorant}` : null,
                 ].filter(Boolean);
                 return `${dataHora(u.quando)} (${partes.join(", ")})`;
               })()}

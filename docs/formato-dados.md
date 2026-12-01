@@ -73,7 +73,7 @@ Campos que faltarem são preenchidos com o padrão na importação; campos desco
 
 ## `partidas[]`
 
-`id`, `date`, `match_type` (`"DM"` ou `"Comp"`) e, opcionais, `map`, `agent`, `kda`, `hs_percent`, `score`. Na meta diária, 1 ranqueada vale meia DM.
+`id`, `date`, `match_type` (`"DM"` ou `"Comp"`) e, opcionais, `map`, `agent`, `kda`, `hs_percent`, `score` e `match_id` (id da Riot, quando veio da HenrikDev; usado para não duplicar). Na meta diária, 1 ranqueada vale meia DM.
 
 ## `reacao[]`
 
