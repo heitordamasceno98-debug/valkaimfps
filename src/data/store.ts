@@ -7,6 +7,7 @@
  * Nada é enviado para servidor nenhum.
  */
 
+import { rotinaValida, type RotinaAlongamento } from "./alongamento";
 import type { ClassificacaoManual } from "./taxonomia";
 
 export const FORMATO = "valkaim";
@@ -171,6 +172,8 @@ export interface ValkData {
   aquecimento: CenarioAquecimento[];
   /** Categoria escolhida à mão por cenário (chave = nome em minúsculas). Sobrepõe a automática. */
   classificacao: Record<string, ClassificacaoManual>;
+  /** Rotina de alongamento editada pela pessoa; null = sugestão padrão. */
+  alongamento: RotinaAlongamento | null;
   /** Próximo id livre (ids são únicos no arquivo inteiro). */
   proximo_id: number;
 }
@@ -251,6 +254,7 @@ export function dadosVazios(): ValkData {
     treino_forca: [],
     aquecimento,
     classificacao: {},
+    alongamento: null,
     proximo_id: aquecimento.length + 1,
   };
 }
@@ -499,6 +503,7 @@ function normalizar(bruto: Partial<ValkData>): ValkData {
   d.kovaaks = d.kovaaks.map((k) => ({ ...k, play_time_minutes: Number(k.play_time_minutes) || 1 }));
   d.aimlab = d.aimlab.map((a) => ({ ...a, play_time_minutes: Number(a.play_time_minutes) || 1 }));
   d.aimbeast = d.aimbeast.map((a) => ({ ...a, play_time_minutes: Number(a.play_time_minutes) || 1 }));
+  d.alongamento = rotinaValida(bruto.alongamento);
   if (!d.classificacao || typeof d.classificacao !== "object" || Array.isArray(d.classificacao)) d.classificacao = {};
   d.treino_forca = d.treino_forca.map((t) => ({ ...t, exercises: Array.isArray(t.exercises) ? t.exercises : [] }));
   const maior = Math.max(
@@ -572,6 +577,7 @@ function juntar(novo: ValkData): number {
     juntar(d.mentalidade, novo.mentalidade, (x) => `${x.date}|${x.negative_thought}`);
     juntar(d.treino_forca, novo.treino_forca, (x) => x.date);
     juntar(d.aquecimento, novo.aquecimento, (x) => x.scenario_name.toLowerCase());
+    if (!d.alongamento && novo.alongamento) d.alongamento = novo.alongamento;
     for (const [k, v] of Object.entries(novo.classificacao ?? {})) {
       if (!d.classificacao[k]) {
         d.classificacao[k] = v;

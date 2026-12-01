@@ -11,6 +11,16 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="ValkAim" />
+    <script>
+      // Aplica o tema salvo antes de desenhar a página, para não piscar
+      try {
+        var t = JSON.parse(localStorage.getItem("valkaim-tema") || "null") || {};
+        var m = t.modo === "claro" || t.modo === "sistema" ? t.modo : "escuro";
+        if (m === "sistema") m = matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro";
+        document.documentElement.dataset.modo = m;
+        document.documentElement.dataset.cor = t.cor || "vinho";
+      } catch (e) {}
+    </script>
     <title>ValkAim — Protocolo de Performance & Rotina Atleta</title>
   </head>
   <body>

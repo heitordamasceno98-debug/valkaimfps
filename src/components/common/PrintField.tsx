@@ -109,7 +109,7 @@ export default function PrintField({ label, hint, value, onChange }: PrintFieldP
           )}
         </div>
       )}
-      {error && <p className="text-[11px] text-rose-400 mt-1">{error}</p>}
+      {error && <p className="text-[11px] text-red-400 mt-1">{error}</p>}
       <input
         ref={inputRef}
         type="file"

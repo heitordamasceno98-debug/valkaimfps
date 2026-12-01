@@ -8,6 +8,7 @@ import {
   HardDrive,
   Link2,
   Loader2,
+  Palette,
   Plus,
   RefreshCw,
   RotateCcw,
@@ -23,6 +24,7 @@ import {
 } from "lucide-react";
 import Header from "@/components/layout/Header";
 import ValorantHenrik from "@/components/common/ValorantHenrik";
+import { EscolhaTema } from "@/components/common/TemaControles";
 import {
   addWarmupScenario,
   getRoutineConfig,
@@ -364,13 +366,25 @@ export default function Settings() {
             className={`p-4 rounded-xl border flex items-center gap-3 ${
               aviso.tipo === "ok"
                 ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
-                : "bg-rose-500/10 border-rose-500/30 text-rose-400"
+                : "bg-red-500/10 border-red-500/30 text-red-400"
             }`}
           >
             {aviso.tipo === "ok" ? <CheckCircle2 className="w-5 h-5 shrink-0" /> : <AlertCircle className="w-5 h-5 shrink-0" />}
             <span className="text-sm font-medium">{aviso.texto}</span>
           </div>
         )}
+
+        {/* ── Aparência ── */}
+        <section className={cartao}>
+          <div className={titulo}>
+            <Palette className="w-5 h-5 text-primary" />
+            <div>
+              <h3 className="font-bold text-foreground">Aparência</h3>
+              <p className="text-xs text-muted-foreground">Modo claro ou escuro e a cor de destaque do site.</p>
+            </div>
+          </div>
+          <EscolhaTema />
+        </section>
 
         {/* ── Seus dados ── */}
         <section className={cartao}>
@@ -515,7 +529,7 @@ export default function Settings() {
           </div>
 
           <div className="pt-2 border-t border-border">
-            <button onClick={handleApagarTudo} className={`${botao} text-rose-400 hover:bg-rose-500/10`}>
+            <button onClick={handleApagarTudo} className={`${botao} text-red-400 hover:bg-red-500/10`}>
               <Trash2 className="w-3.5 h-3.5" /> Apagar todos os dados deste navegador
             </button>
           </div>

@@ -347,7 +347,7 @@ export default function ReactionTestCard() {
           <div className="h-28">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={chartData} margin={{ top: 6, right: 6, left: -22, bottom: 0 }}>
-                <CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} />
+                <CartesianGrid stroke="hsl(var(--border))" vertical={false} />
                 <XAxis dataKey="label" tick={{ fontSize: 10, fill: "#8b93a7" }} tickLine={false} axisLine={false} />
                 <YAxis
                   tick={{ fontSize: 10, fill: "#8b93a7" }}
@@ -357,7 +357,7 @@ export default function ReactionTestCard() {
                   allowDecimals={false}
                 />
                 <Tooltip
-                  contentStyle={{ background: "#11141b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, fontSize: 12 }}
+                  contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", color: "hsl(var(--foreground))", borderRadius: 8, fontSize: 12 }}
                   formatter={(v: any, name: any) => [`${Math.round(Number(v))} ms`, name === "media" ? "Média" : "Melhor"]}
                 />
                 <Line type="monotone" dataKey="media" stroke="#f43f5e" strokeWidth={2} dot={{ r: 2 }} />

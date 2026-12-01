@@ -162,7 +162,7 @@ export default function ValorantHenrik({ avisar }: { avisar: (tipo: "ok" | "erro
             <button onClick={sincronizar} disabled={ocupado} className={`${botao} bg-secondary border border-border`}>
               <RefreshCw className="w-3.5 h-3.5" /> Sincronizar agora
             </button>
-            <button onClick={esquecer} disabled={ocupado} className={`${botao} text-rose-400 hover:bg-rose-500/10`}>
+            <button onClick={esquecer} disabled={ocupado} className={`${botao} text-red-400 hover:bg-red-500/10`}>
               <Trash2 className="w-3.5 h-3.5" /> Apagar chave
             </button>
             <span className="text-xs text-muted-foreground">Última: {dataHora(atual.ultima)}</span>

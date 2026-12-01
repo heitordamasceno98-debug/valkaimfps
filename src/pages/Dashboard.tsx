@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { formatarSono, horasDeSono } from "@/lib/utils";
 import { Link } from "react-router-dom";
 import { 
   CheckCircle2, 
@@ -364,7 +365,7 @@ export default function Dashboard() {
     if (score >= 85) return { label: "Elite Pro 🔥", bg: "bg-emerald-500/20 text-emerald-400 border-emerald-500/30" };
     if (score >= 65) return { label: "Alto Foco ⚡", bg: "bg-blue-500/20 text-blue-400 border-blue-500/30" };
     if (score >= 40) return { label: "Em Progresso 📈", bg: "bg-amber-500/20 text-amber-400 border-amber-500/30" };
-    return { label: "Abaixo da Meta 🛑", bg: "bg-rose-500/20 text-rose-400 border-rose-500/30" };
+    return { label: "Abaixo da Meta 🛑", bg: "bg-red-500/20 text-red-400 border-red-500/30" };
   };
 
   const discBadge = getDisciplineBadge(summary.discipline_score);
@@ -711,25 +712,45 @@ export default function Dashboard() {
               </div>
 
               <div className="flex items-center justify-between pt-1">
-                <span className="text-xs text-muted-foreground">Horas dormidas:</span>
+                <span className="text-xs text-muted-foreground">Tempo dormido:</span>
                 {isToday ? (
                   <div className="flex items-center gap-1.5">
                     <input
                       type="number"
-                      step="0.5"
-                      min="3"
-                      max="14"
-                      value={summary.sleep_hours || ""}
-                      placeholder="8.0"
-                      onChange={(e) => handleSetSleep(parseFloat(e.target.value) || 0)}
-                      className="w-16 bg-card border border-border rounded-lg px-2.5 py-1 text-sm text-center font-bold text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                      min="0"
+                      max="16"
+                      inputMode="numeric"
+                      aria-label="Horas de sono"
+                      value={summary.sleep_hours ? Math.floor(Math.round(summary.sleep_hours * 60) / 60) : ""}
+                      placeholder="8"
+                      onChange={(e) => {
+                        const h = Math.max(0, Math.min(16, parseInt(e.target.value) || 0));
+                        const m = Math.round((summary.sleep_hours ?? 0) * 60) % 60;
+                        handleSetSleep(horasDeSono(h, m));
+                      }}
+                      className="w-14 bg-card border border-border rounded-lg px-2 py-1 text-sm text-center font-bold text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
                     />
-                    <span className="text-xs font-mono text-muted-foreground">hrs</span>
+                    <span className="text-xs font-mono text-muted-foreground">h</span>
+                    <input
+                      type="number"
+                      min="0"
+                      max="59"
+                      step="5"
+                      inputMode="numeric"
+                      aria-label="Minutos de sono"
+                      value={summary.sleep_hours ? Math.round(summary.sleep_hours * 60) % 60 : ""}
+                      placeholder="0"
+                      onChange={(e) => {
+                        const m = Math.max(0, Math.min(59, parseInt(e.target.value) || 0));
+                        const h = Math.floor(Math.round((summary.sleep_hours ?? 0) * 60) / 60);
+                        handleSetSleep(horasDeSono(h, m));
+                      }}
+                      className="w-14 bg-card border border-border rounded-lg px-2 py-1 text-sm text-center font-bold text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                    />
+                    <span className="text-xs font-mono text-muted-foreground">min</span>
                   </div>
                 ) : (
-                  <span className="text-sm font-bold text-foreground font-mono">
-                    {summary.sleep_hours ? `${summary.sleep_hours} hrs` : "-"}
-                  </span>
+                  <span className="text-sm font-bold text-foreground font-mono">{formatarSono(summary.sleep_hours)}</span>
                 )}
               </div>
 
@@ -747,13 +768,13 @@ export default function Dashboard() {
                           : 'bg-card/60 hover:bg-secondary text-muted-foreground hover:text-foreground'
                       }`}
                     >
-                      {h}h
+                      {formatarSono(h)}
                     </button>
                   ))}
                 </div>
               ) : (
                 <div className="text-[10px] text-muted-foreground font-mono pt-1">
-                  Meta diária ideal: 8.0 hrs
+                  Meta diária ideal: 8h
                 </div>
               )}
             </div>

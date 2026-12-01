@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { formatarSono } from "@/lib/utils";
 import {
   ResponsiveContainer,
   BarChart,
@@ -101,9 +102,11 @@ interface KpiProps {
   deltaUnit: string;
   progress: number; // 0..1 em relação à meta
   color: string;
+  /** Formato próprio para a variação (ex.: sono em horas e minutos). */
+  formatarDelta?: (d: number) => string;
 }
 
-function KpiTile({ icon: Icon, label, value, sub, delta, deltaUnit, progress, color }: KpiProps) {
+function KpiTile({ icon: Icon, label, value, sub, delta, deltaUnit, progress, color, formatarDelta }: KpiProps) {
   const DeltaIcon = delta === null || Math.abs(delta) < 0.05 ? Minus : delta > 0 ? ArrowUpRight : ArrowDownRight;
   return (
     <div className="rounded-xl border border-border bg-background/40 p-3 flex flex-col gap-1.5 min-w-0">
@@ -120,7 +123,9 @@ function KpiTile({ icon: Icon, label, value, sub, delta, deltaUnit, progress, co
         <DeltaIcon className="w-3 h-3" />
         {delta === null
           ? "sem base de comparação"
-          : `${delta > 0 ? "+" : ""}${Math.abs(delta) < 10 ? delta.toFixed(1) : Math.round(delta)}${deltaUnit} vs média 7d`}
+          : `${delta > 0 ? "+" : delta < 0 ? "−" : ""}${
+              formatarDelta ? formatarDelta(Math.abs(delta)) : `${Math.abs(delta) < 10 ? Math.abs(delta).toFixed(1) : Math.round(Math.abs(delta))}${deltaUnit}`
+            } vs média 7d`}
       </div>
     </div>
   );
@@ -210,7 +215,7 @@ export default function ProgressSnapshot({ selectedDate, rpgData, refreshKey, on
     {
       label: "Sono ≥ 7h",
       value: (p) => (p.sleep_hours === null ? null : Math.min(1, p.sleep_hours / 7)),
-      detail: (p) => (p.sleep_hours === null ? "sem registro" : `${p.sleep_hours}h`),
+      detail: (p) => (p.sleep_hours === null ? "sem registro" : formatarSono(p.sleep_hours)),
     },
     {
       label: "Alongamento",
@@ -260,7 +265,7 @@ export default function ProgressSnapshot({ selectedDate, rpgData, refreshKey, on
   const dayCols = `112px repeat(${data.length}, minmax(0, 1fr))`;
 
   return (
-    <section className="relative overflow-hidden rounded-2xl border border-rose-500/30 bg-gradient-to-br from-[#12070b]/95 via-[#190a10]/90 to-[#0a0306]/95 p-4 sm:p-5 space-y-4">
+    <section className="relative overflow-hidden rounded-2xl border border-rose-500/30 bg-gradient-to-br from-card/95 via-card/90 to-background/95 p-4 sm:p-5 space-y-4">
       {/* ── Cabeçalho: identidade + jornada ── */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
@@ -309,10 +314,11 @@ export default function ProgressSnapshot({ selectedDate, rpgData, refreshKey, on
         <KpiTile
           icon={Moon}
           label="Sono"
-          value={today.sleep_hours === null ? "–" : `${today.sleep_hours}h`}
-          sub={`meta ${SLEEP_TARGET}h · média 7d ${sleepAvg7 === null ? "–" : sleepAvg7.toFixed(1) + "h"}`}
+          value={today.sleep_hours === null ? "–" : formatarSono(today.sleep_hours)}
+          sub={`meta ${formatarSono(SLEEP_TARGET)} · média 7d ${sleepAvg7 === null ? "–" : formatarSono(sleepAvg7)}`}
           delta={deltaOf(today.sleep_hours, sleepPrev)}
           deltaUnit="h"
+          formatarDelta={(d) => (d < 1 ? `${Math.round(d * 60)}min` : formatarSono(d))}
           progress={(today.sleep_hours ?? 0) / SLEEP_TARGET}
           color={COLOR.sleep}
         />
@@ -352,15 +358,15 @@ export default function ProgressSnapshot({ selectedDate, rpgData, refreshKey, on
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         <ChartCard
           icon={Moon}
-          title="Sono (horas)"
-          caption={`média ${sleepAvg14 === null ? "–" : sleepAvg14.toFixed(1) + "h"} · linha = ${SLEEP_TARGET}h`}
+          title="Sono"
+          caption={`média ${sleepAvg14 === null ? "–" : formatarSono(sleepAvg14)} · linha = ${formatarSono(SLEEP_TARGET)}`}
           color={COLOR.sleep}
         >
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} margin={{ top: 6, right: 4, left: -22, bottom: 0 }}>
               <XAxis dataKey="label" {...axisProps} interval={1} />
               <YAxis {...axisProps} domain={[0, 10]} ticks={[0, 4, 8]} />
-              <Tooltip content={<ChartTooltip unit="h" format={(v: number) => v} />} cursor={{ fill: "rgba(255,255,255,0.04)" }} />
+              <Tooltip content={<ChartTooltip unit="" format={(v: number) => formatarSono(v)} />} cursor={{ fill: "rgba(255,255,255,0.04)" }} />
               <ReferenceLine y={SLEEP_TARGET} stroke={COLOR.sleep} strokeDasharray="4 3" strokeOpacity={0.6} />
               <Bar dataKey="sleep_hours" radius={[4, 4, 0, 0]} maxBarSize={18}>
                 {data.map((p) => (

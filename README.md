@@ -47,6 +47,10 @@ Na mesma página fica a **Energia**: seus recordes nos cenários do benchmark Vo
 
 A **Evolução** mostra, para cada cenário, o recorde junto da mediana das últimas 10 runs (que sobe antes do recorde), a precisão ou a eficiência de dano no tempo e um diagnóstico curto: recorde novo, piso subindo, platô ou queda. Também mostra o piso e o teto da Energia semana a semana, sempre dentro da mesma temporada de benchmark.
 
+### Aparência e rotina de alongamento
+
+Em **Dados e ajustes → Aparência** dá para escolher modo escuro, claro ou igual ao sistema, e uma de 8 cores de destaque (o botão de sol/lua na barra lateral troca o modo rápido). A rotina de alongamento do Painel vem como sugestão base: no **Guia Completo** dá para editar os exercícios, as séries e os dias de cada bloco pós-jogo, ou voltar para a sugestão.
+
 ## Rodar no seu computador
 
 Precisa do [Node.js](https://nodejs.org) 20 ou mais novo.
