@@ -24,6 +24,7 @@ import {
   Minus,
   Grid3x3,
 } from "lucide-react";
+import { getDados } from "@/data/store";
 import { getDailyHistory, type DailyHistoryPoint, type RpgStatusResponse } from "@/api/client";
 
 /* ═══════════════════════════════════════════════════════
@@ -211,7 +212,7 @@ export default function ProgressSnapshot({ selectedDate, rpgData, refreshKey, on
   const sleepAvg14 = average(data.map((p) => p.sleep_hours).filter((v): v is number => v !== null));
 
   // Linhas do mapa de consistência: fração 0..1 de cada protocolo por dia
-  const heatRows: { label: string; value: (p: DailyHistoryPoint) => number | null; detail: (p: DailyHistoryPoint) => string }[] = [
+  const todasLinhas: { label: string; value: (p: DailyHistoryPoint) => number | null; detail: (p: DailyHistoryPoint) => string }[] = [
     {
       label: "Sono ≥ 7h",
       value: (p) => (p.sleep_hours === null ? null : Math.min(1, p.sleep_hours / 7)),
@@ -261,6 +262,7 @@ export default function ProgressSnapshot({ selectedDate, rpgData, refreshKey, on
       detail: (p) => `${Math.round(p.vod_review_minutes)}/${p.target_vod_minutes} min`,
     },
   ];
+  const heatRows = todasLinhas.filter((linha) => linha.label !== "The Range" || getDados().metas.the_range_ativo !== false);
 
   const dayCols = `112px repeat(${data.length}, minmax(0, 1fr))`;
 

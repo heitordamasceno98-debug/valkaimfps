@@ -22,7 +22,10 @@ export interface Metas {
   target_cardio_minutes: number;
   system_start_date: string;
   rpg_player_name: string;
+  /** Objetivo da pessoa (antes "título"); aparece embaixo do nome no painel. */
   rpg_hunter_title: string;
+  /** Se a pessoa faz o The Range (aquecimento no jogo); desligado, some do painel e da disciplina. */
+  the_range_ativo: boolean;
 }
 
 export interface DiaRegistro {
@@ -209,8 +212,9 @@ export function metasPadrao(): Metas {
     target_vod_minutes: 30,
     target_cardio_minutes: 30,
     system_start_date: hojeISO(),
-    rpg_player_name: "Atleta",
-    rpg_hunter_title: "Atleta de Alto Rendimento",
+    rpg_player_name: "",
+    rpg_hunter_title: "",
+    the_range_ativo: true,
   };
 }
 
