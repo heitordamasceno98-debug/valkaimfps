@@ -75,7 +75,17 @@ export interface Sinais {
 }
 
 /** Nome comparável: minúsculas, sem acento, espaços simples, sem o " - RANKED" do Aimbeast. */
+const cacheChave = new Map<string, string>();
+
 export function chaveCenario(nome: string): string {
+  const c = cacheChave.get(nome);
+  if (c !== undefined) return c;
+  const k = calcularChave(nome);
+  if (cacheChave.size < 20000) cacheChave.set(nome, k);
+  return k;
+}
+
+function calcularChave(nome: string): string {
   return nome
     .normalize("NFKD")
     .replace(/[̀-ͯ]/g, "")
