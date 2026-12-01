@@ -135,6 +135,12 @@ const REGRAS: Regra[] = [
   { re: /dot ?ts|vox ?ts|vox ?target ?switch|eddie ?ts|domi ?switch|kin ?ts|psalm ?ts|berry ?ts|static ?switching|switching ?vox/, macro: "Switching", sub: "Speed" },
   { re: /switch|\bts\b|target ?swap/, macro: "Switching" },
 
+  // Regras conferidas pelo Valk (01/12)
+  { re: /floating ?dots/, macro: "Clicking", sub: "Dynamic" },
+  { re: /\bmini\b/, macro: "Clicking", sub: "Static" },
+  { re: /anti ?centering/, macro: "Tracking", sub: "Reactive" },
+  { re: /mini ?phase/, macro: "Tracking", sub: "Control" },
+
   { re: /\b\d+w\d+t|\bww\d+t|\b1 ?wall|gridshot|sixshot|microshot|spidershot|tile ?frenzy|small ?flicks|\bstatic\b/, macro: "Clicking", sub: "Static" },
   { re: /floating ?heads|frogtagon|\blinear\b/, macro: "Clicking", sub: "Linear" },
   // B180T/B90TI são as versões de tracking do Bounce 180 / 90
@@ -151,7 +157,7 @@ const REGRAS: Regra[] = [
 ];
 
 // Depois das regras de switching e antes das outras, entra a checagem de palavra terminada em "ts"
-const ANTES_DE_TS = REGRAS[4];
+const ANTES_DE_TS = REGRAS[4]; // a primeira regra depois das de switching
 
 // Palavras que terminam em "ts" mas não são target switching
 const NAO_TS = new Set(["targets", "shots", "bots", "hits", "points", "sets", "its", "lights", "nights", "heads", "dots", "spots"]);
@@ -173,7 +179,7 @@ const REGRAS_TAG: [RegExp, Tag][] = [
   [/reflex/, "Reflex"],
   [/pokeball/, "Pokeball"],
   [/never ?miss/, "Nevermiss"],
-  [/strafe|strafing|movement|moving/, "Strafe"],
+  [/strafe|strafing|movement|moving|anti ?centering|mini ?phase/, "Strafe"],
   [/adaptive|adaptativ/, "Adaptativo"],
   [/timed|time ?trial/, "Por tempo"],
 ];
