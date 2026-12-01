@@ -9,8 +9,8 @@
  * A ordem de decisão (cascata) é:
  *  1. o que a pessoa escolheu à mão (fica salvo no backup, em `classificacao`);
  *  2. o dicionário de benchmarks (Voltaic);
- *  3. sinais da própria run do KovaaK's (tiros por kill), só para a macro;
- *  4. palavras no nome do cenário;
+ *  3. palavras no nome do cenário;
+ *  4. sinais da própria run do KovaaK's (tiros por kill), só para a macro, quando o nome não diz nada;
  *  5. se nada bater, fica "sem classificação" e aparece na fila para a pessoa decidir.
  */
 
@@ -121,30 +121,40 @@ interface Regra {
 // também têm palavras de tracking e clicking.
 const REGRAS: Regra[] = [
   { re: /control ?ts|penta ?bounce|bean ?ts/, macro: "Switching", sub: "Stability" },
-  { re: /avasive|drift ?ts|fly ?ts|waldo/, macro: "Switching", sub: "Evasive" },
+  { re: /avasive ?ts|drift ?ts|fly ?ts|waldo/, macro: "Switching", sub: "Evasive" },
   { re: /dot ?ts|vox ?ts|vox ?target ?switch|eddie ?ts|domi ?switch|kin ?ts|psalm ?ts|berry ?ts|static ?switching|switching ?vox/, macro: "Switching", sub: "Speed" },
   { re: /switch|\bts\b|target ?swap/, macro: "Switching" },
 
   { re: /\b\d+w\d+t|\bww\d+t|\b1 ?wall|gridshot|sixshot|microshot|spidershot|tile ?frenzy|small ?flicks|\bstatic\b/, macro: "Clicking", sub: "Static" },
   { re: /floating ?heads|frogtagon|\blinear\b/, macro: "Clicking", sub: "Linear" },
-  { re: /pasu|popcorn|bounce ?shot|b180|cat ?click|sky ?click|domi ?click|motionshot|\bdynamic\b/, macro: "Clicking", sub: "Dynamic" },
+  // B180T/B90TI são as versões de tracking do Bounce 180 / 90
+  { re: /\bb180t|\bb90t|long strafes|fast strafes/, macro: "Tracking", sub: "Reactive" },
+  { re: /pasu|popcorn|bounce ?shot|\bb180\b|bounce ?180|cat ?click|sky ?click|domi ?click|motionshot|\bdynamic\b|\bdyn/, macro: "Clicking", sub: "Dynamic" },
 
-  { re: /smooth|whisphere|\bpgti?\b|snake ?track|\bprecise\b|circle ?track/, macro: "Tracking", sub: "Precise" },
+  { re: /raw ?control|raw ?mouse ?control/, macro: "Tracking", sub: "Control" },
+  { re: /smooth|whisphere|\bpgti?\b|snake ?track|\bprecise\b|precise ?orb|circle ?track|\bcentering\b/, macro: "Tracking", sub: "Precise" },
   { re: /control|flower|leap ?strafe/, macro: "Tracking", sub: "Control" },
   { re: /\bair\b|aether|ground|plaza|angelic|celestial|spectral|\breactive\b|strafe ?track|plink|invincible/, macro: "Tracking", sub: "Reactive" },
   { re: /track|sphere/, macro: "Tracking" },
 
-  { re: /click|flick|shot/, macro: "Clicking" },
+  { re: /click|flick|shot|reflex|one ?taps?/, macro: "Clicking" },
 ];
+
+// Depois das regras de switching e antes das outras, entra a checagem de palavra terminada em "ts"
+const ANTES_DE_TS = REGRAS[4];
 
 // Palavras que terminam em "ts" mas não são target switching
 const NAO_TS = new Set(["targets", "shots", "bots", "hits", "points", "sets", "its", "lights", "nights", "heads", "dots", "spots"]);
 
 function porNome(chave: string): { macro: Macro; sub?: Sub } | null {
-  for (const r of REGRAS) if (r.re.test(chave)) return { macro: r.macro, sub: r.sub };
-  // "plinkTS", "rasTS": palavra terminando em ts costuma ser target switching
-  for (const p of chave.split(/[^a-z0-9]+/)) {
-    if (p.length >= 5 && p.endsWith("ts") && !/\d/.test(p) && !NAO_TS.has(p)) return { macro: "Switching" };
+  for (const r of REGRAS) {
+    if (r === ANTES_DE_TS) {
+      // "aviaTS", "FloatTS Angelic": palavra terminando em ts costuma ser target switching
+      for (const p of chave.split(/[^a-z0-9]+/)) {
+        if (p.length >= 5 && p.endsWith("ts") && !/\d/.test(p) && !NAO_TS.has(p) && !p.endsWith("dots")) return { macro: "Switching" };
+      }
+    }
+    if (r.re.test(chave)) return { macro: r.macro, sub: r.sub };
   }
   return null;
 }
@@ -195,14 +205,12 @@ export function classificar(
   const bn = n ? POR_NUCLEO.get(n) : undefined;
   if (bn) return { macro: bn.macro, sub: bn.sub, tags: tagsNome, fonte: "benchmark" };
 
+  // O nome vem antes dos tiros: target switching com arma automática (waldoTS com LG, por
+  // exemplo) tem muitos tiros por kill e seria lido como tracking.
   const doNome = porNome(chave);
-  const doSinal = macroPorSinais(sinais);
-  if (doSinal) {
-    // Quando o nome e os tiros concordam, o nome também dá a subcategoria
-    if (doNome && doNome.macro === doSinal) return { macro: doSinal, sub: doNome.sub ?? null, tags: tagsNome, fonte: "nome" };
-    return { macro: doSinal, sub: null, tags: tagsNome, fonte: "sinais" };
-  }
   if (doNome) return { macro: doNome.macro, sub: doNome.sub ?? null, tags: tagsNome, fonte: "nome" };
+  const doSinal = macroPorSinais(sinais);
+  if (doSinal) return { macro: doSinal, sub: null, tags: tagsNome, fonte: "sinais" };
 
   return { macro: null, sub: null, tags: tagsNome, fonte: "nenhuma" };
 }
