@@ -16,6 +16,7 @@ import {
   type Tag,
 } from "@/data/taxonomia";
 import { cn } from "@/lib/utils";
+import { calcularEnergia, nomeRank, TEMPORADA_ENERGIA, type Energia } from "@/data/energia";
 
 const PERIODOS = [
   { dias: 7, nome: "7 dias" },
@@ -70,6 +71,8 @@ export default function AimAnalysis() {
       <Header title="Análise de mira" subtitle="Onde vai o seu tempo de treino, por tipo de mira" />
 
       <div className="p-4 sm:p-6 max-w-5xl space-y-6">
+        <SecaoEnergia e={calcularEnergia(d.kovaaks)} />
+
         {/* Período */}
         <div className="flex flex-wrap items-center gap-2">
           {PERIODOS.map((p) => (
@@ -450,5 +453,103 @@ function Editor({ l, fechar }: { l: LinhaCenario; fechar: () => void }) {
         </button>
       </div>
     </div>
+  );
+}
+
+/* ─── Energia (benchmark Voltaic) ─────────────────────── */
+
+function SecaoEnergia({ e }: { e: Energia }) {
+  if (e.medidas === 0) {
+    const iniciais = e.recomendacoes.map((r) => r.cenario.nome);
+    return (
+      <section className={cartao}>
+        <h2 className="font-bold">Energia</h2>
+        <p className="text-sm text-muted-foreground">
+          A Energia compara seus recordes com as notas de corte dos benchmarks Voltaic {TEMPORADA_ENERGIA} e mostra onde a sua
+          mira está forte e fraca. Jogue pelo menos um cenário do benchmark (no KovaaK's) para ela aparecer. Bons para começar:{" "}
+          {iniciais.join(", ")}.
+        </p>
+      </section>
+    );
+  }
+
+  const distancia = e.teto - e.piso;
+  return (
+    <section className={cartao}>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="font-bold">Energia</h2>
+        <span className="text-[11px] text-muted-foreground">
+          Recordes de todo o histórico nos benchmarks Voltaic {TEMPORADA_ENERGIA}
+        </span>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3">
+        <div className="rounded-xl border border-border p-4">
+          <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Piso</div>
+          <div className="text-2xl font-bold">{e.piso}</div>
+          <div className="text-xs text-muted-foreground">
+            {e.piso > 0 ? nomeRank(e.piso) : `faltam ${9 - e.medidas} subcategoria${9 - e.medidas > 1 ? "s" : ""}`}
+          </div>
+        </div>
+        <div className="rounded-xl border border-border p-4">
+          <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Teto</div>
+          <div className="text-2xl font-bold">{e.teto}</div>
+          <div className="text-xs text-muted-foreground">{nomeRank(e.teto)}</div>
+        </div>
+      </div>
+      <p className="text-xs text-muted-foreground">
+        O piso é puxado pela sua subcategoria mais fraca; o teto, pela mais forte.
+        {e.piso > 0 && e.teto / e.piso > 1.25
+          ? ` A distância de ${distancia} pontos mostra um treino desequilibrado: subir as fracas rende mais que empurrar as fortes.`
+          : e.piso > 0
+            ? " Os dois estão perto: sua mira está equilibrada."
+            : " Enquanto alguma subcategoria estiver sem cenário jogado, o piso fica em 0."}
+      </p>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {(["Clicking", "Tracking", "Switching"] as const).map((m) => (
+          <div key={m} className="space-y-2">
+            <div className={cn("text-xs font-bold uppercase tracking-wider", COR_MACRO[m].texto)}>{m}</div>
+            {e.subs
+              .filter((s) => s.macro === m)
+              .map((s) => (
+                <div key={s.sub} className="rounded-xl border border-border p-3">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="font-semibold text-sm">{s.sub}</span>
+                    <span className={cn("text-sm font-bold", s.energia ? "text-foreground" : "text-muted-foreground")}>
+                      {s.energia || "—"}
+                    </span>
+                  </div>
+                  <div className="text-[11px] text-muted-foreground truncate">
+                    {s.melhor ? `${nomeRank(s.energia)} · ${s.melhor.benchmark.nome} (${s.melhor.recorde})` : "nenhum cenário jogado"}
+                  </div>
+                  <div className="mt-2 h-1.5 rounded-full bg-secondary overflow-hidden">
+                    <div className={cn("h-full", COR_MACRO[m].barra)} style={{ width: `${Math.min(100, (s.energia / 1200) * 100)}%` }} />
+                  </div>
+                </div>
+              ))}
+          </div>
+        ))}
+      </div>
+
+      <div className="space-y-2">
+        <h3 className="text-sm font-bold">Treine agora</h3>
+        {e.recomendacoes.map((r) => (
+          <div key={r.sub.sub} className="rounded-xl border border-primary/30 bg-primary/5 p-3">
+            <div className="text-sm">
+              <strong>{r.sub.sub}</strong> <span className="text-muted-foreground">({r.sub.macro})</span>: {r.cenario.nome}
+            </div>
+            <div className="text-xs text-muted-foreground mt-0.5">
+              {r.motivo}{" "}
+              {r.meta
+                ? r.recorde > 0
+                  ? `Seu recorde aqui é ${r.recorde}; com ${r.meta.score} a subcategoria chega a ${nomeRank(r.meta.energia)}.`
+                  : `Meta: ${r.meta.score} pontos leva a subcategoria a ${nomeRank(r.meta.energia)}.`
+                : "Você já passou da última nota desse cenário."}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }

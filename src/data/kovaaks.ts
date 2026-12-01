@@ -6,8 +6,11 @@
 
 import { alterar, getDados, gravarAgora, novoId, type KovaaksRun } from "./store";
 
-/** Versão do leitor. Runs gravadas com versão menor são relidas uma vez para ganhar os detalhes. */
-export const LEITURA_ATUAL = 2;
+/**
+ * Versão do leitor. Runs gravadas com versão menor são relidas uma vez para ganhar os detalhes.
+ * 3: duração pelo Challenge Start (a versão 2 usava o Fight Time, que é só o tempo em combate).
+ */
+export const LEITURA_ATUAL = 3;
 
 export interface RunLida {
   date: string;
@@ -27,6 +30,31 @@ export interface RunLida {
   dpi: number | null;
   hash: string | null;
   leitura: number;
+}
+
+/**
+ * Duração real da run em segundos. O "Fight Time" do KovaaK's não serve: é só o tempo em combate
+ * (num 1wall6targets de 60 s ele marca 7,5 s). A conta certa é o horário do arquivo (fim da run)
+ * menos o "Challenge Start", descontando as pausas. Passa da meia-noite sem problema.
+ */
+export function duracaoDaRun(nome: string, inicio: string | undefined, pausas: number | null): number | null {
+  const fim = nome.match(/-(\d{2})\.(\d{2})\.(\d{2}) Stats\.csv$/i);
+  const ini = inicio?.match(/^(\d{1,2}):(\d{2}):(\d{2}(?:\.\d+)?)/);
+  if (!fim || !ini) return null;
+  const seg = (h: string, m: string, s: string) => Number(h) * 3600 + Number(m) * 60 + Number(s);
+  let d = (seg(fim[1], fim[2], fim[3]) - seg(ini[1], ini[2], ini[3]) + 86400) % 86400;
+  if (pausas && pausas > 0) d -= pausas;
+  // O nome do arquivo não tem milissegundos; fora de 5 s a 30 min, algo deu errado
+  if (!(d >= 5 && d <= 1800)) return null;
+  return Math.round(d * 10) / 10;
+}
+
+/** O KovaaK's às vezes grava o arquivo em UTF-16; os outros são UTF-8. */
+export async function textoDoArquivo(f: File): Promise<string> {
+  const b = new Uint8Array(await f.arrayBuffer());
+  if (b[0] === 0xff && b[1] === 0xfe) return new TextDecoder("utf-16le").decode(b.subarray(2));
+  if (b[0] === 0xfe && b[1] === 0xff) return new TextDecoder("utf-16be").decode(b.subarray(2));
+  return new TextDecoder("utf-8").decode(b).replace(/^\uFEFF/, "");
 }
 
 /** Data a partir do nome do arquivo (o KovaaK's grava no horário local do PC). */
@@ -65,7 +93,7 @@ function celulas(linha: string): string[] {
 /**
  * Lê um "... Stats.csv" do KovaaK's. O arquivo tem três blocos: as kills (uma linha por alvo),
  * a tabela por arma ("Weapon,Shots,Hits,Damage Done,Damage Possible,...") e o resumo em pares
- * "Chave:,valor" (Kills, Fight Time, Score, Scenario, Hash, Sens Scale, FOV...). O leitor é
+ * "Chave:,valor" (Kills, Challenge Start, Score, Scenario, Hash, Sens Scale, FOV...). O leitor é
  * tolerante: o que não encontrar fica null, e a run vale do mesmo jeito se tiver cenário e score.
  */
 export function lerCSV(nome: string, texto: string): RunLida | null {
@@ -135,9 +163,13 @@ export function lerCSV(nome: string, texto: string): RunLida | null {
   const date = dataDoNome(nome);
   if (!cenario || !date || !(score > 0)) return null;
 
-  const duracao = numero(resumo.get("fight time"));
-  const duracao_s = duracao !== null && duracao > 0 ? duracao : null;
+  const duracao_s = duracaoDaRun(nome, resumo.get("challenge start"), numero(resumo.get("pause duration")));
   const kills = numero(resumo.get("kills")) ?? (linhasKill > 0 ? linhasKill : null);
+  // Sem tabela por arma, usa o resumo (Hit Count + Miss Count)
+  const hitCount = numero(resumo.get("hit count"));
+  const missCount = numero(resumo.get("miss count"));
+  if (tiros === null && hitCount !== null && missCount !== null) tiros = hitCount + missCount;
+  if (acertos === null && hitCount !== null) acertos = hitCount;
   return {
     date,
     scenario_name: cenario,
@@ -238,7 +270,7 @@ export async function importarArquivos(arquivos: File[]): Promise<ResultadoImpor
       repetidosRapidos++;
       continue;
     }
-    const r = lerCSV(f.name, await f.text());
+    const r = lerCSV(f.name, await textoDoArquivo(f));
     if (r) runs.push(r);
   }
   const res = gravarRuns(runs, csvs.length - repetidosRapidos);
