@@ -139,7 +139,7 @@ const REGRAS: Regra[] = [
   { re: /floating ?dots/, macro: "Clicking", sub: "Dynamic" },
   { re: /\bmini\b/, macro: "Clicking", sub: "Static" },
   { re: /anti ?centering/, macro: "Tracking", sub: "Reactive" },
-  { re: /mini ?phase/, macro: "Tracking", sub: "Control" },
+  { re: /mini ?phase/, macro: "Clicking", sub: "Static" },
 
   { re: /\b\d+w\d+t|\bww\d+t|\b1 ?wall|gridshot|sixshot|microshot|spidershot|tile ?frenzy|small ?flicks|\bstatic\b/, macro: "Clicking", sub: "Static" },
   { re: /floating ?heads|frogtagon|\blinear\b/, macro: "Clicking", sub: "Linear" },
@@ -179,7 +179,7 @@ const REGRAS_TAG: [RegExp, Tag][] = [
   [/reflex/, "Reflex"],
   [/pokeball/, "Pokeball"],
   [/never ?miss/, "Nevermiss"],
-  [/strafe|strafing|movement|moving|anti ?centering|mini ?phase/, "Strafe"],
+  [/strafe|strafing|movement|moving|anti ?centering/, "Strafe"],
   [/adaptive|adaptativ/, "Adaptativo"],
   [/timed|time ?trial/, "Por tempo"],
 ];
