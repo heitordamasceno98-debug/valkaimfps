@@ -7,6 +7,8 @@
  * Nada é enviado para servidor nenhum.
  */
 
+import type { ClassificacaoManual } from "./taxonomia";
+
 export const FORMATO = "valkaim";
 export const VERSAO = 1;
 
@@ -51,6 +53,20 @@ export interface KovaaksRun {
   play_time_minutes: number;
   /** Nome do arquivo de stats de origem, usado para não importar a mesma run duas vezes. */
   arquivo?: string | null;
+  /** Detalhes lidos do Stats.csv (ausentes em runs importadas antes da leitura completa). */
+  duracao_s?: number | null;
+  kills?: number | null;
+  tiros?: number | null;
+  acertos?: number | null;
+  dano_feito?: number | null;
+  dano_possivel?: number | null;
+  sens_escala?: string | null;
+  sens?: number | null;
+  fov?: number | null;
+  dpi?: number | null;
+  hash?: string | null;
+  /** Versão do leitor de Stats.csv que gerou a run (2 = leitura completa). */
+  leitura?: number;
 }
 
 export interface AimlabRun {
@@ -151,6 +167,8 @@ export interface ValkData {
   mentalidade: RegistroMentalidade[];
   treino_forca: TreinoForca[];
   aquecimento: CenarioAquecimento[];
+  /** Categoria escolhida à mão por cenário (chave = nome em minúsculas). Sobrepõe a automática. */
+  classificacao: Record<string, ClassificacaoManual>;
   /** Próximo id livre (ids são únicos no arquivo inteiro). */
   proximo_id: number;
 }
@@ -230,6 +248,7 @@ export function dadosVazios(): ValkData {
     mentalidade: [],
     treino_forca: [],
     aquecimento,
+    classificacao: {},
     proximo_id: aquecimento.length + 1,
   };
 }
@@ -478,6 +497,7 @@ function normalizar(bruto: Partial<ValkData>): ValkData {
   d.kovaaks = d.kovaaks.map((k) => ({ ...k, play_time_minutes: Number(k.play_time_minutes) || 1 }));
   d.aimlab = d.aimlab.map((a) => ({ ...a, play_time_minutes: Number(a.play_time_minutes) || 1 }));
   d.aimbeast = d.aimbeast.map((a) => ({ ...a, play_time_minutes: Number(a.play_time_minutes) || 1 }));
+  if (!d.classificacao || typeof d.classificacao !== "object" || Array.isArray(d.classificacao)) d.classificacao = {};
   d.treino_forca = d.treino_forca.map((t) => ({ ...t, exercises: Array.isArray(t.exercises) ? t.exercises : [] }));
   const maior = Math.max(
     0,
@@ -550,6 +570,12 @@ function juntar(novo: ValkData): number {
     juntar(d.mentalidade, novo.mentalidade, (x) => `${x.date}|${x.negative_thought}`);
     juntar(d.treino_forca, novo.treino_forca, (x) => x.date);
     juntar(d.aquecimento, novo.aquecimento, (x) => x.scenario_name.toLowerCase());
+    for (const [k, v] of Object.entries(novo.classificacao ?? {})) {
+      if (!d.classificacao[k]) {
+        d.classificacao[k] = v;
+        adicionados++;
+      }
+    }
     return adicionados;
   });
 }

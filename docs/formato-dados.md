@@ -21,6 +21,7 @@ Datas são texto `AAAA-MM-DD` no horário local de quem registrou. Horários com
 | `mentalidade` | lista | Diário de mentalidade em 3 colunas. |
 | `treino_forca` | lista | Treinos de musculação. |
 | `aquecimento` | lista | Cenários do aquecimento. |
+| `classificacao` | objeto | Tipo de mira escolhido à mão por cenário. Opcional; backups antigos sem ele continuam válidos. |
 | `proximo_id` | número | Próximo id livre. |
 
 Campos que faltarem são preenchidos com o padrão na importação; campos desconhecidos são ignorados.
@@ -62,8 +63,11 @@ Campos que faltarem são preenchidos com o padrão na importação; campos desco
 | `date` | data | |
 | `scenario_name` (KovaaK's e Aimbeast) / `task_name` (Aim Lab) | texto | Nome do cenário. No Aimbeast, os ranqueados terminam em " - RANKED". |
 | `score` | número | Pontuação. |
-| `play_time_minutes` | número | Duração (o KovaaK's conta 1 min por run). |
+| `play_time_minutes` | número | Duração. No KovaaK's vem do `Fight Time` do arquivo de stats; runs sem esse dado contam 1 min. |
 | `arquivo` (KovaaK's) | texto | Nome do arquivo de stats de origem; evita importar duas vezes. |
+| `duracao_s`, `kills`, `tiros`, `acertos`, `dano_feito`, `dano_possivel` (KovaaK's) | número ou null | Lidos do arquivo de stats (Fight Time, Kills e a tabela por arma). Opcionais. |
+| `sens_escala`, `sens`, `fov`, `dpi`, `hash` (KovaaK's) | texto/número ou null | Configuração da run: escala de sensibilidade (ex.: "Valorant"), sensibilidade horizontal, FOV, DPI e hash do cenário. Opcionais. |
+| `leitura` (KovaaK's) | número | Versão do leitor que gerou a run. Runs sem ele (ou com 1) são relidas uma vez na próxima sincronização para ganhar a duração real. |
 | `accuracy`, `task_id` (Aim Lab) | número ou null | `task_id` é o id da run no banco do Aim Lab; evita importar duas vezes. |
 | `accuracy`, `modo`, `chave` (Aimbeast) | | `modo` é `"Normal"`, `"Ranked"` ou `"Custom"`; `chave` identifica a run e evita duplicar. O tempo vem do `training_data` do jogo, dividido entre as runs do dia. |
 
@@ -86,6 +90,24 @@ Campos que faltarem são preenchidos com o padrão na importação; campos desco
 ## `aquecimento[]`
 
 `id`, `scenario_name`. Os nomes são comparados sem diferenciar maiúsculas e ignorando marcas de versão (VT, Valorant, Easy...), então "VT BerryTS Valorant" bate com "VT berryTS Valorant" do Aim Lab.
+
+## `classificacao`
+
+Objeto cuja chave é o nome do cenário em minúsculas, sem acento, com espaços simples e sem o " - RANKED" do Aimbeast. O valor é a escolha da pessoa, que vale mais que a classificação automática:
+
+| Campo | Tipo | Descrição |
+| --- | --- | --- |
+| `macro` | `"Clicking"`, `"Tracking"`, `"Switching"`, `"Hibrido"` ou null | Tipo de mira. null = a pessoa marcou como sem classificação. |
+| `sub` | texto ou null | Subcategoria no padrão Voltaic: `Dynamic`, `Static`, `Linear` (Clicking); `Precise`, `Reactive`, `Control` (Tracking); `Speed`, `Evasive`, `Stability` (Switching). |
+| `tags` | lista de texto | Etiquetas que se somam: `Reflex`, `Pokeball`, `Nevermiss`, `Strafe`, `Adaptativo`, `Por tempo`. |
+
+```json
+"classificacao": {
+  "1w6ts reload v2": { "macro": "Clicking", "sub": "Static", "tags": [] }
+}
+```
+
+Cenários sem escolha manual são classificados na hora, nesta ordem: benchmark Voltaic S5.5 (e S5 Advanced), tiros por kill das runs do KovaaK's, palavras no nome. O resultado automático não é gravado no arquivo.
 
 ## Exemplo mínimo
 

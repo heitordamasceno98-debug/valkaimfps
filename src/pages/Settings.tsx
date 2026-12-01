@@ -198,7 +198,11 @@ export default function Settings() {
 
   const mostrarResultado = (r: ResultadoImportacao) => {
     setResultado(r);
-    avisar("ok", `KovaaK's: ${r.novos} run(s) nova(s), ${r.repetidos} já estavam salvas.`);
+    avisar(
+      "ok",
+      `KovaaK's: ${r.novos} run(s) nova(s), ${r.repetidos} já estavam salvas` +
+        (r.atualizados ? `, ${r.atualizados} ganharam a duração real.` : "."),
+    );
   };
 
   const handleEscolherPasta = async () => {
@@ -597,7 +601,8 @@ export default function Settings() {
             <div className="text-xs rounded-xl border border-border bg-secondary/20 p-3 space-y-1">
               <div>
                 {resultado.lidos} arquivo(s) lido(s): <strong>{resultado.novos} novo(s)</strong>, {resultado.repetidos} já
-                salvos, {resultado.invalidos} ignorado(s).
+                salvos{resultado.atualizados ? `, ${resultado.atualizados} completado(s) com a duração real` : ""},{" "}
+                {resultado.invalidos} ignorado(s).
               </div>
               {resultado.recordes.length > 0 && (
                 <div className="text-emerald-400">

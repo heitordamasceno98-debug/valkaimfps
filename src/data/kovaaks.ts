@@ -6,12 +6,27 @@
 
 import { alterar, getDados, gravarAgora, novoId, type KovaaksRun } from "./store";
 
+/** Versão do leitor. Runs gravadas com versão menor são relidas uma vez para ganhar os detalhes. */
+export const LEITURA_ATUAL = 2;
+
 export interface RunLida {
   date: string;
   scenario_name: string;
   score: number;
   play_time_minutes: number;
   arquivo: string;
+  duracao_s: number | null;
+  kills: number | null;
+  tiros: number | null;
+  acertos: number | null;
+  dano_feito: number | null;
+  dano_possivel: number | null;
+  sens_escala: string | null;
+  sens: number | null;
+  fov: number | null;
+  dpi: number | null;
+  hash: string | null;
+  leitura: number;
 }
 
 /** Data a partir do nome do arquivo (o KovaaK's grava no horário local do PC). */
@@ -20,29 +35,128 @@ export function dataDoNome(nome: string): string | null {
   return m ? `${m[1]}-${m[2]}-${m[3]}` : null;
 }
 
+function numero(v: string | undefined): number | null {
+  if (v === undefined) return null;
+  const n = parseFloat(v.trim());
+  return Number.isFinite(n) ? n : null;
+}
+
+/** Separa uma linha de CSV respeitando aspas. */
+function celulas(linha: string): string[] {
+  const out: string[] = [];
+  let atual = "";
+  let aspas = false;
+  for (let i = 0; i < linha.length; i++) {
+    const c = linha[i];
+    if (c === '"') {
+      if (aspas && linha[i + 1] === '"') {
+        atual += '"';
+        i++;
+      } else aspas = !aspas;
+    } else if (c === "," && !aspas) {
+      out.push(atual);
+      atual = "";
+    } else atual += c;
+  }
+  out.push(atual);
+  return out.map((x) => x.trim());
+}
+
+/**
+ * Lê um "... Stats.csv" do KovaaK's. O arquivo tem três blocos: as kills (uma linha por alvo),
+ * a tabela por arma ("Weapon,Shots,Hits,Damage Done,Damage Possible,...") e o resumo em pares
+ * "Chave:,valor" (Kills, Fight Time, Score, Scenario, Hash, Sens Scale, FOV...). O leitor é
+ * tolerante: o que não encontrar fica null, e a run vale do mesmo jeito se tiver cenário e score.
+ */
 export function lerCSV(nome: string, texto: string): RunLida | null {
-  let cenario = "";
-  let score = 0;
+  const resumo = new Map<string, string>();
+  let tiros: number | null = null;
+  let acertos: number | null = null;
+  let danoFeito: number | null = null;
+  let danoPossivel: number | null = null;
+  let linhasKill = 0;
+  let bloco: "nada" | "kills" | "armas" = "nada";
+  let colArma: Record<string, number> = {};
+
   for (const bruta of texto.split(/\r?\n/)) {
     const linha = bruta.trim();
-    const baixa = linha.toLowerCase();
-    if (baixa.startsWith("scenario:")) {
-      const partes = linha.includes(",") ? linha.split(",") : linha.split(":");
-      if (partes.length > 1) cenario = partes[1].trim();
-    } else if (baixa.startsWith("score:")) {
-      const partes = linha.includes(",") ? linha.split(",") : linha.split(":");
-      const v = parseFloat((partes[1] ?? "").trim());
-      if (!Number.isNaN(v)) score = v;
+    if (!linha) {
+      bloco = "nada";
+      continue;
+    }
+    const c = celulas(linha);
+    const primeira = c[0].toLowerCase();
+
+    if (primeira === "kill #") {
+      bloco = "kills";
+      continue;
+    }
+    if (primeira === "weapon" && c.some((x) => x.toLowerCase() === "shots")) {
+      bloco = "armas";
+      colArma = {};
+      c.forEach((x, i) => {
+        if (x) colArma[x.toLowerCase()] = i;
+      });
+      continue;
+    }
+    if (primeira.endsWith(":")) {
+      // Resumo: "Score:,812.5" (formato novo) ou "Score: 812.5" (antigo, sem vírgula)
+      bloco = "nada";
+      resumo.set(primeira.slice(0, -1).trim(), (c[1] ?? "").trim());
+      continue;
+    }
+    if (!linha.includes(",") && linha.includes(":")) {
+      const i = linha.indexOf(":");
+      resumo.set(linha.slice(0, i).trim().toLowerCase(), linha.slice(i + 1).trim());
+      continue;
+    }
+    if (bloco === "kills") {
+      if (/^\d+$/.test(c[0])) linhasKill++;
+    } else if (bloco === "armas") {
+      const soma = (atual: number | null, col: string) => {
+        const i = colArma[col];
+        const v = i === undefined ? null : numero(c[i]);
+        return v === null ? atual : (atual ?? 0) + v;
+      };
+      tiros = soma(tiros, "shots");
+      acertos = soma(acertos, "hits");
+      danoFeito = soma(danoFeito, "damage done");
+      danoPossivel = soma(danoPossivel, "damage possible");
     }
   }
+
+  let cenario = resumo.get("scenario") ?? "";
   if (!cenario) {
     // Sem a linha "Scenario:", usa o começo do nome do arquivo
     const m = nome.match(/^(.*) - \d{4}\.\d{2}\.\d{2}-/);
     if (m) cenario = m[1].trim();
   }
+  const score = numero(resumo.get("score")) ?? 0;
   const date = dataDoNome(nome);
   if (!cenario || !date || !(score > 0)) return null;
-  return { date, scenario_name: cenario, score, play_time_minutes: 1, arquivo: nome };
+
+  const duracao = numero(resumo.get("fight time"));
+  const duracao_s = duracao !== null && duracao > 0 ? duracao : null;
+  const kills = numero(resumo.get("kills")) ?? (linhasKill > 0 ? linhasKill : null);
+  return {
+    date,
+    scenario_name: cenario,
+    score,
+    play_time_minutes: duracao_s ? Math.round((duracao_s / 60) * 100) / 100 : 1,
+    arquivo: nome,
+    duracao_s,
+    kills,
+    tiros,
+    acertos,
+    dano_feito: danoFeito,
+    dano_possivel: danoPossivel,
+    sens_escala: resumo.get("sens scale") || null,
+    sens: numero(resumo.get("horiz sens")),
+    fov: numero(resumo.get("fov")),
+    dpi: numero(resumo.get("dpi")),
+    hash: resumo.get("hash") || null,
+    leitura: LEITURA_ATUAL,
+  };
 }
 
 export interface ResultadoImportacao {
@@ -50,26 +164,48 @@ export interface ResultadoImportacao {
   novos: number;
   repetidos: number;
   invalidos: number;
+  /** Runs que já existiam e ganharam duração e detalhes nesta leitura. */
+  atualizados: number;
   recordes: { scenario_name: string; score: number }[];
+}
+
+/** Arquivos que já foram lidos por completo e não precisam ser abertos de novo. */
+function arquivosCompletos(): Set<string> {
+  return new Set(
+    getDados()
+      .kovaaks.filter((k) => k.arquivo && (k.leitura ?? 1) >= LEITURA_ATUAL)
+      .map((k) => k.arquivo as string),
+  );
 }
 
 export function gravarRuns(runs: RunLida[], totalArquivos = runs.length): ResultadoImportacao {
   return alterar((d) => {
-    const porArquivo = new Set(d.kovaaks.map((k) => k.arquivo).filter(Boolean));
+    const porArquivo = new Map<string, KovaaksRun>();
+    for (const k of d.kovaaks) if (k.arquivo) porArquivo.set(k.arquivo, k);
     const porChave = new Set(d.kovaaks.map((k) => `${k.scenario_name}|${k.date}|${k.score}`));
     const melhor = new Map<string, number>();
     for (const k of d.kovaaks) melhor.set(k.scenario_name, Math.max(melhor.get(k.scenario_name) ?? 0, k.score));
 
     let novos = 0;
     let repetidos = 0;
+    let atualizados = 0;
     const recordes = new Map<string, number>();
     for (const r of runs) {
+      const existente = porArquivo.get(r.arquivo);
+      if (existente) {
+        if ((existente.leitura ?? 1) < LEITURA_ATUAL) {
+          // Run antiga (1 min fixo): completa com o que o arquivo tem, mantendo id e data
+          const { arquivo: _a, date: _d, ...detalhes } = r;
+          Object.assign(existente, detalhes);
+          atualizados++;
+        } else repetidos++;
+        continue;
+      }
       const chave = `${r.scenario_name}|${r.date}|${r.score}`;
-      if (porArquivo.has(r.arquivo) || porChave.has(chave)) {
+      if (porChave.has(chave)) {
         repetidos++;
         continue;
       }
-      porArquivo.add(r.arquivo);
       porChave.add(chave);
       const anterior = melhor.get(r.scenario_name);
       if (anterior === undefined || r.score > anterior) {
@@ -78,6 +214,7 @@ export function gravarRuns(runs: RunLida[], totalArquivos = runs.length): Result
       }
       const run: KovaaksRun = { id: novoId(), ...r };
       d.kovaaks.push(run);
+      porArquivo.set(r.arquivo, run);
       novos++;
     }
     return {
@@ -85,6 +222,7 @@ export function gravarRuns(runs: RunLida[], totalArquivos = runs.length): Result
       novos,
       repetidos,
       invalidos: totalArquivos - runs.length,
+      atualizados,
       recordes: [...recordes].map(([scenario_name, score]) => ({ scenario_name, score })),
     };
   });
@@ -92,7 +230,7 @@ export function gravarRuns(runs: RunLida[], totalArquivos = runs.length): Result
 
 export async function importarArquivos(arquivos: File[]): Promise<ResultadoImportacao> {
   const csvs = arquivos.filter((f) => /stats\.csv$/i.test(f.name));
-  const jaTem = new Set(getDados().kovaaks.map((k) => k.arquivo));
+  const jaTem = arquivosCompletos();
   const runs: RunLida[] = [];
   let repetidosRapidos = 0;
   for (const f of csvs) {
@@ -196,7 +334,7 @@ export async function sincronizarPasta(h: DirHandle): Promise<ResultadoImportaca
     if (p !== "granted") throw new Error("Sem permissão para ler a pasta do KovaaK's.");
   }
   const arquivos: File[] = [];
-  const jaTem = new Set(getDados().kovaaks.map((k) => k.arquivo));
+  const jaTem = arquivosCompletos();
   let total = 0;
   for await (const entrada of h.values()) {
     if (entrada.kind !== "file" || !/stats\.csv$/i.test(entrada.name)) continue;

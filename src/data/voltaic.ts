@@ -1,0 +1,100 @@
+/**
+ * Benchmarks Voltaic x KovaaK's (planilhas públicas "Make a copy" da Voltaic, discord.gg/voltaic).
+ * Temporada S5.5 (Novice, Intermediate, Advanced) e a S5 Advanced, que ainda aparece nos históricos.
+ * `limiares` = pares [energia, score mínimo]. Gerado a partir dos CSVs; não editar à mão sem conferir a planilha.
+ */
+
+import type { Macro, Sub } from "./taxonomia";
+
+export interface CenarioBenchmark {
+  nome: string;
+  macro: Macro;
+  sub: Sub;
+  nivel: "Novice" | "Intermediate" | "Advanced";
+  temporada: string;
+  limiares: [number, number][];
+}
+
+export const VOLTAIC: CenarioBenchmark[] = [
+  { nome: "VT Pasu Novice S5", macro: "Clicking", sub: "Dynamic", nivel: "Novice", temporada: "S5.5", limiares: [[100,555],[200,660],[300,745],[400,800]] },
+  { nome: "VT Popcorn Novice S5", macro: "Clicking", sub: "Dynamic", nivel: "Novice", temporada: "S5.5", limiares: [[100,390],[200,500],[300,600],[400,720]] },
+  { nome: "VT domiClick Novice S5", macro: "Clicking", sub: "Dynamic", nivel: "Novice", temporada: "S5.5", limiares: [[100,530],[200,640],[300,750],[400,860]] },
+  { nome: "VT 1w4ts Novice S5", macro: "Clicking", sub: "Static", nivel: "Novice", temporada: "S5.5", limiares: [[100,820],[200,915],[300,1010],[400,1110]] },
+  { nome: "VT ww5t Novice S5", macro: "Clicking", sub: "Static", nivel: "Novice", temporada: "S5.5", limiares: [[100,990],[200,1090],[300,1190],[400,1290]] },
+  { nome: "VT Frogtagon Novice S5", macro: "Clicking", sub: "Linear", nivel: "Novice", temporada: "S5.5", limiares: [[100,620],[200,740],[300,850],[400,980]] },
+  { nome: "VT Floating Heads Novice S5", macro: "Clicking", sub: "Linear", nivel: "Novice", temporada: "S5.5", limiares: [[100,375],[200,460],[300,540],[400,640]] },
+  { nome: "VT PGT Novice S5", macro: "Tracking", sub: "Precise", nivel: "Novice", temporada: "S5.5", limiares: [[100,1900],[200,2325],[300,2775],[400,3050]] },
+  { nome: "VT Snake Track Novice S5", macro: "Tracking", sub: "Precise", nivel: "Novice", temporada: "S5.5", limiares: [[100,2400],[200,2750],[300,3125],[400,3425]] },
+  { nome: "VT Aether Novice S5", macro: "Tracking", sub: "Reactive", nivel: "Novice", temporada: "S5.5", limiares: [[100,1525],[200,1900],[300,2250],[400,2650]] },
+  { nome: "VT Air Angelic Novice S5", macro: "Tracking", sub: "Reactive", nivel: "Novice", temporada: "S5.5", limiares: [[100,2550],[200,3000],[300,3450],[400,3850]] },
+  { nome: "VT Ground Novice S5", macro: "Tracking", sub: "Reactive", nivel: "Novice", temporada: "S5.5", limiares: [[100,2100],[200,2500],[300,2825],[400,3100]] },
+  { nome: "VT Raw Control Novice S5", macro: "Tracking", sub: "Control", nivel: "Novice", temporada: "S5.5", limiares: [[100,2125],[200,2550],[300,2975],[400,3450]] },
+  { nome: "VT Controlsphere Novice S5", macro: "Tracking", sub: "Control", nivel: "Novice", temporada: "S5.5", limiares: [[100,1575],[200,1950],[300,2400],[400,2900]] },
+  { nome: "VT DotTS Novice S5", macro: "Switching", sub: "Speed", nivel: "Novice", temporada: "S5.5", limiares: [[100,845],[200,940],[300,1030],[400,1090]] },
+  { nome: "VT voxTS Novice S5", macro: "Switching", sub: "Speed", nivel: "Novice", temporada: "S5.5", limiares: [[100,750],[200,860],[300,950],[400,1060]] },
+  { nome: "VT EddieTS Novice S5", macro: "Switching", sub: "Speed", nivel: "Novice", temporada: "S5.5", limiares: [[100,640],[200,730],[300,810],[400,890]] },
+  { nome: "VT AvasiveTS Novice S5", macro: "Switching", sub: "Evasive", nivel: "Novice", temporada: "S5.5", limiares: [[100,420],[200,490],[300,550],[400,600]] },
+  { nome: "VT FlyTS Novice S5", macro: "Switching", sub: "Evasive", nivel: "Novice", temporada: "S5.5", limiares: [[100,420],[200,460],[300,500],[400,535]] },
+  { nome: "VT ControlTS Novice S5", macro: "Switching", sub: "Stability", nivel: "Novice", temporada: "S5.5", limiares: [[100,340],[200,380],[300,420],[400,450]] },
+  { nome: "VT Penta Bounce Novice S5", macro: "Switching", sub: "Stability", nivel: "Novice", temporada: "S5.5", limiares: [[100,290],[200,340],[300,390],[400,445]] },
+  { nome: "VT Pasu Intermediate S5", macro: "Clicking", sub: "Dynamic", nivel: "Intermediate", temporada: "S5.5", limiares: [[500,770],[600,850],[700,930],[800,980]] },
+  { nome: "VT Popcorn Intermediate S5", macro: "Clicking", sub: "Dynamic", nivel: "Intermediate", temporada: "S5.5", limiares: [[500,600],[600,690],[700,780],[800,860]] },
+  { nome: "VT domiClick Intermediate S5", macro: "Clicking", sub: "Dynamic", nivel: "Intermediate", temporada: "S5.5", limiares: [[500,700],[600,800],[700,920],[800,1010]] },
+  { nome: "VT 1w3ts Intermediate S5", macro: "Clicking", sub: "Static", nivel: "Intermediate", temporada: "S5.5", limiares: [[500,1120],[600,1220],[700,1300],[800,1380]] },
+  { nome: "VT ww5t Intermediate S5", macro: "Clicking", sub: "Static", nivel: "Intermediate", temporada: "S5.5", limiares: [[500,1310],[600,1400],[700,1490],[800,1560]] },
+  { nome: "VT Frogtagon Intermediate S5", macro: "Clicking", sub: "Linear", nivel: "Intermediate", temporada: "S5.5", limiares: [[500,940],[600,1040],[700,1140],[800,1230]] },
+  { nome: "VT Floating Heads Intermediate S5", macro: "Clicking", sub: "Linear", nivel: "Intermediate", temporada: "S5.5", limiares: [[500,610],[600,690],[700,770],[800,860]] },
+  { nome: "VT PGT Intermediate S5", macro: "Tracking", sub: "Precise", nivel: "Intermediate", temporada: "S5.5", limiares: [[500,2275],[600,2675],[700,3050],[800,3325]] },
+  { nome: "VT Snake Track Intermediate S5", macro: "Tracking", sub: "Precise", nivel: "Intermediate", temporada: "S5.5", limiares: [[500,2800],[600,3175],[700,3500],[800,3750]] },
+  { nome: "VT Aether Intermediate S5", macro: "Tracking", sub: "Reactive", nivel: "Intermediate", temporada: "S5.5", limiares: [[500,2175],[600,2550],[700,2900],[800,3175]] },
+  { nome: "VT Air Angelic Intermediate S5", macro: "Tracking", sub: "Reactive", nivel: "Intermediate", temporada: "S5.5", limiares: [[500,3750],[600,4200],[700,4500],[800,4725]] },
+  { nome: "VT Ground Intermediate S5", macro: "Tracking", sub: "Reactive", nivel: "Intermediate", temporada: "S5.5", limiares: [[500,2550],[600,2850],[700,3100],[800,3350]] },
+  { nome: "VT Raw Control Intermediate S5", macro: "Tracking", sub: "Control", nivel: "Intermediate", temporada: "S5.5", limiares: [[500,2775],[600,3200],[700,3550],[800,3875]] },
+  { nome: "VT Controlsphere Intermediate S5", macro: "Tracking", sub: "Control", nivel: "Intermediate", temporada: "S5.5", limiares: [[500,2750],[600,3175],[700,3525],[800,3825]] },
+  { nome: "VT DotTS Intermediate S5", macro: "Switching", sub: "Speed", nivel: "Intermediate", temporada: "S5.5", limiares: [[500,1110],[600,1180],[700,1230],[800,1280]] },
+  { nome: "VT voxTS Intermediate S5", macro: "Switching", sub: "Speed", nivel: "Intermediate", temporada: "S5.5", limiares: [[500,1000],[600,1090],[700,1170],[800,1240]] },
+  { nome: "VT EddieTS Intermediate S5", macro: "Switching", sub: "Speed", nivel: "Intermediate", temporada: "S5.5", limiares: [[500,880],[600,950],[700,1020],[800,1080]] },
+  { nome: "VT AvasiveTS Intermediate S5", macro: "Switching", sub: "Evasive", nivel: "Intermediate", temporada: "S5.5", limiares: [[500,380],[600,440],[700,500],[800,560]] },
+  { nome: "VT FlyTS Intermediate S5", macro: "Switching", sub: "Evasive", nivel: "Intermediate", temporada: "S5.5", limiares: [[500,520],[600,570],[700,610],[800,650]] },
+  { nome: "VT ControlTS Intermediate S5", macro: "Switching", sub: "Stability", nivel: "Intermediate", temporada: "S5.5", limiares: [[500,420],[600,460],[700,485],[800,520]] },
+  { nome: "VT Penta Bounce Intermediate S5", macro: "Switching", sub: "Stability", nivel: "Intermediate", temporada: "S5.5", limiares: [[500,450],[600,490],[700,540],[800,580]] },
+  { nome: "VT Pasu Advanced S5", macro: "Clicking", sub: "Dynamic", nivel: "Advanced", temporada: "S5.5", limiares: [[900,910],[1000,1020],[1100,1110],[1200,1230]] },
+  { nome: "VT Popcorn Advanced S5", macro: "Clicking", sub: "Dynamic", nivel: "Advanced", temporada: "S5.5", limiares: [[900,660],[1000,770],[1100,870],[1200,980]] },
+  { nome: "VT domiClick Advanced S5", macro: "Clicking", sub: "Dynamic", nivel: "Advanced", temporada: "S5.5", limiares: [[900,870],[1000,980],[1100,1080],[1200,1175]] },
+  { nome: "VT 1w2ts Advanced S5", macro: "Clicking", sub: "Static", nivel: "Advanced", temporada: "S5.5", limiares: [[900,1310],[1000,1420],[1100,1500],[1200,1600]] },
+  { nome: "VT ww5t Advanced S5", macro: "Clicking", sub: "Static", nivel: "Advanced", temporada: "S5.5", limiares: [[900,1480],[1000,1590],[1100,1690],[1200,1780]] },
+  { nome: "VT Frogtagon Advanced S5", macro: "Clicking", sub: "Linear", nivel: "Advanced", temporada: "S5.5", limiares: [[900,1080],[1000,1200],[1100,1310],[1200,1450]] },
+  { nome: "VT Floating Heads Advanced S5", macro: "Clicking", sub: "Linear", nivel: "Advanced", temporada: "S5.5", limiares: [[900,740],[1000,840],[1100,930],[1200,1050]] },
+  { nome: "VT PGT Advanced S5", macro: "Tracking", sub: "Precise", nivel: "Advanced", temporada: "S5.5", limiares: [[900,2800],[1000,3225],[1100,3660],[1200,4075]] },
+  { nome: "VT Snake Track Advanced S5", macro: "Tracking", sub: "Precise", nivel: "Advanced", temporada: "S5.5", limiares: [[900,3100],[1000,3500],[1100,3800],[1200,4100]] },
+  { nome: "VT Aether Advanced S5", macro: "Tracking", sub: "Reactive", nivel: "Advanced", temporada: "S5.5", limiares: [[900,2750],[1000,3200],[1100,3550],[1200,3875]] },
+  { nome: "VT Air Angelic Advanced S5", macro: "Tracking", sub: "Reactive", nivel: "Advanced", temporada: "S5.5", limiares: [[900,4400],[1000,4625],[1100,4800],[1200,4950]] },
+  { nome: "VT Ground Advanced S5", macro: "Tracking", sub: "Reactive", nivel: "Advanced", temporada: "S5.5", limiares: [[900,2900],[1000,3200],[1100,3500],[1200,3725]] },
+  { nome: "VT Raw Control Advanced S5", macro: "Tracking", sub: "Control", nivel: "Advanced", temporada: "S5.5", limiares: [[900,3175],[1000,3575],[1100,3900],[1200,4225]] },
+  { nome: "VT Controlsphere Advanced S5", macro: "Tracking", sub: "Control", nivel: "Advanced", temporada: "S5.5", limiares: [[900,3100],[1000,3500],[1100,3800],[1200,4100]] },
+  { nome: "VT DotTS Advanced S5", macro: "Switching", sub: "Speed", nivel: "Advanced", temporada: "S5.5", limiares: [[900,1270],[1000,1340],[1100,1400],[1200,1470]] },
+  { nome: "VT voxTS Advanced S5", macro: "Switching", sub: "Speed", nivel: "Advanced", temporada: "S5.5", limiares: [[900,1170],[1000,1250],[1100,1320],[1200,1400]] },
+  { nome: "VT EddieTS Advanced S5", macro: "Switching", sub: "Speed", nivel: "Advanced", temporada: "S5.5", limiares: [[900,980],[1000,1090],[1100,1190],[1200,1280]] },
+  { nome: "VT AvasiveTS Advanced S5", macro: "Switching", sub: "Evasive", nivel: "Advanced", temporada: "S5.5", limiares: [[900,510],[1000,560],[1100,610],[1200,670]] },
+  { nome: "VT FlyTS Advanced S5", macro: "Switching", sub: "Evasive", nivel: "Advanced", temporada: "S5.5", limiares: [[900,540],[1000,600],[1100,650],[1200,690]] },
+  { nome: "VT ControlTS Advanced S5", macro: "Switching", sub: "Stability", nivel: "Advanced", temporada: "S5.5", limiares: [[900,450],[1000,490],[1100,520],[1200,550]] },
+  { nome: "VT Penta Bounce Advanced S5", macro: "Switching", sub: "Stability", nivel: "Advanced", temporada: "S5.5", limiares: [[900,520],[1000,580],[1100,620],[1200,660]] },
+  { nome: "VT Pasu Advanced", macro: "Clicking", sub: "Dynamic", nivel: "Advanced", temporada: "S5", limiares: [[800,800],[833,837],[867,874],[900,910],[933,947],[967,984],[1000,1020],[1033,1050],[1067,1080],[1100,1110],[1133,1153],[1167,1197],[1200,1240],[1233,1283],[1267,1327],[1300,1370]] },
+  { nome: "VT Popcorn Advanced", macro: "Clicking", sub: "Dynamic", nivel: "Advanced", temporada: "S5", limiares: [[800,560],[833,600],[867,640],[900,680],[933,720],[967,760],[1000,800],[1033,837],[1067,874],[1100,910],[1133,947],[1167,984],[1200,1020],[1233,1057],[1267,1094],[1300,1130]] },
+  { nome: "VT 1w2ts Advanced", macro: "Clicking", sub: "Static", nivel: "Advanced", temporada: "S5", limiares: [[800,1220],[833,1253],[867,1287],[900,1320],[933,1353],[967,1387],[1000,1420],[1033,1453],[1067,1487],[1100,1520],[1133,1553],[1167,1587],[1200,1620],[1233,1653],[1267,1687],[1300,1720]] },
+  { nome: "VT ww5t Advanced", macro: "Clicking", sub: "Static", nivel: "Advanced", temporada: "S5", limiares: [[800,1410],[833,1443],[867,1477],[900,1510],[933,1543],[967,1577],[1000,1610],[1033,1647],[1067,1684],[1100,1720],[1133,1767],[1167,1814],[1200,1860],[1233,1907],[1267,1954],[1300,2000]] },
+  { nome: "VT Frogtagon Advanced", macro: "Clicking", sub: "Linear", nivel: "Advanced", temporada: "S5", limiares: [[800,960],[833,1003],[867,1047],[900,1090],[933,1133],[967,1177],[1000,1220],[1033,1267],[1067,1314],[1100,1360],[1133,1403],[1167,1447],[1200,1490],[1233,1533],[1267,1577],[1300,1620]] },
+  { nome: "VT Floating Heads Advanced", macro: "Clicking", sub: "Linear", nivel: "Advanced", temporada: "S5", limiares: [[800,650],[833,680],[867,710],[900,740],[933,770],[967,800],[1000,830],[1033,860],[1067,890],[1100,920],[1133,963],[1167,1007],[1200,1050],[1233,1093],[1267,1137],[1300,1180]] },
+  { nome: "VT PGT Advanced", macro: "Tracking", sub: "Precise", nivel: "Advanced", temporada: "S5", limiares: [[800,2325],[833,2467],[867,2609],[900,2750],[933,2892],[967,3034],[1000,3175],[1033,3325],[1067,3475],[1100,3625],[1133,3767],[1167,3909],[1200,4050],[1233,4192],[1267,4334],[1300,4475]] },
+  { nome: "VT Snake Track Advanced", macro: "Tracking", sub: "Precise", nivel: "Advanced", temporada: "S5", limiares: [[800,2675],[833,2800],[867,2925],[900,3050],[933,3175],[967,3300],[1000,3425],[1033,3525],[1067,3625],[1100,3725],[1133,3833],[1167,3942],[1200,4050],[1233,4158],[1267,4267],[1300,4375]] },
+  { nome: "VT Aether Advanced", macro: "Tracking", sub: "Reactive", nivel: "Advanced", temporada: "S5", limiares: [[800,2325],[833,2467],[867,2609],[900,2750],[933,2892],[967,3034],[1000,3175],[1033,3292],[1067,3409],[1100,3525],[1133,3625],[1167,3725],[1200,3825],[1233,3925],[1267,4025],[1300,4125]] },
+  { nome: "VT Ground Advanced", macro: "Tracking", sub: "Reactive", nivel: "Advanced", temporada: "S5", limiares: [[800,2550],[833,2658],[867,2767],[900,2875],[933,2983],[967,3092],[1000,3200],[1033,3300],[1067,3400],[1100,3500],[1133,3575],[1167,3650],[1200,3725],[1233,3800],[1267,3875],[1300,3950]] },
+  { nome: "VT Raw Control Advanced", macro: "Tracking", sub: "Control", nivel: "Advanced", temporada: "S5", limiares: [[800,2750],[833,2883],[867,3017],[900,3150],[933,3283],[967,3417],[1000,3550],[1033,3658],[1067,3767],[1100,3875],[1133,4000],[1167,4125],[1200,4250],[1233,4375],[1267,4500],[1300,4625]] },
+  { nome: "VT Controlsphere Advanced", macro: "Tracking", sub: "Control", nivel: "Advanced", temporada: "S5", limiares: [[800,2725],[833,2850],[867,2975],[900,3100],[933,3225],[967,3350],[1000,3475],[1033,3583],[1067,3692],[1100,3800],[1133,3908],[1167,4017],[1200,4125],[1233,4233],[1267,4342],[1300,4450]] },
+  { nome: "VT DotTS Advanced", macro: "Switching", sub: "Speed", nivel: "Advanced", temporada: "S5", limiares: [[800,1200],[833,1227],[867,1254],[900,1280],[933,1307],[967,1334],[1000,1360],[1033,1380],[1067,1400],[1100,1420],[1133,1447],[1167,1474],[1200,1500],[1233,1527],[1267,1554],[1300,1580]] },
+  { nome: "VT EddieTS Advanced", macro: "Switching", sub: "Speed", nivel: "Advanced", temporada: "S5", limiares: [[800,920],[833,953],[867,987],[900,1020],[933,1053],[967,1087],[1000,1120],[1033,1147],[1067,1174],[1100,1200],[1133,1227],[1167,1254],[1200,1280],[1233,1307],[1267,1334],[1300,1360]] },
+  { nome: "VT DriftTS Advanced", macro: "Switching", sub: "Evasive", nivel: "Advanced", temporada: "S5", limiares: [[800,390],[833,403],[867,417],[900,430],[933,443],[967,457],[1000,470],[1033,483],[1067,497],[1100,510],[1133,520],[1167,530],[1200,540],[1233,550],[1267,560],[1300,570]] },
+  { nome: "VT FlyTS Advanced", macro: "Switching", sub: "Evasive", nivel: "Advanced", temporada: "S5", limiares: [[800,480],[833,500],[867,520],[900,540],[933,560],[967,580],[1000,600],[1033,620],[1067,640],[1100,660],[1133,680],[1167,700],[1200,720],[1233,740],[1267,760],[1300,780]] },
+  { nome: "VT ControlTS Advanced", macro: "Switching", sub: "Stability", nivel: "Advanced", temporada: "S5", limiares: [[800,410],[833,423],[867,437],[900,450],[933,463],[967,477],[1000,490],[1033,500],[1067,510],[1100,520],[1133,530],[1167,540],[1200,550],[1233,560],[1267,570],[1300,580]] },
+  { nome: "VT Penta Bounce Advanced", macro: "Switching", sub: "Stability", nivel: "Advanced", temporada: "S5", limiares: [[800,480],[833,497],[867,514],[900,530],[933,547],[967,564],[1000,580],[1033,597],[1067,614],[1100,630],[1133,643],[1167,657],[1200,670],[1233,683],[1267,697],[1300,710]] },
+];

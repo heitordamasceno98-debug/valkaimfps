@@ -17,6 +17,8 @@ Limpar os dados do navegador apaga o que está nele. O backup é a sua cópia.
 
 Em **Dados e ajustes → Importar do KovaaK's**, escolha a pasta `FPSAimTrainer\stats` (Steam → KovaaK's → Gerenciar → Ver arquivos locais). No Chrome/Edge o app lembra a pasta e basta clicar em "Sincronizar agora". Nos outros navegadores, selecione os arquivos `.csv`. Os arquivos são lidos no seu PC e não são enviados para lugar nenhum.
 
+Cada run guarda a duração real (Fight Time), tiros, acertos, kills, sensibilidade e FOV. Runs importadas antes dessa versão são completadas sozinhas na próxima sincronização.
+
 ### Aim Lab
 
 Em **Dados e ajustes → Importar do Aim Lab**, escolha a pasta `aimlab_tb` (cole `%USERPROFILE%\AppData\LocalLow\Statespace` na barra do seletor). O app acha o banco do jogo (`Klutch.bytes`) e lê as runs no navegador. Sincronize com o Aim Lab fechado. Em qualquer navegador também dá para selecionar o `Klutch.bytes` direto.
@@ -30,6 +32,10 @@ Em **Dados e ajustes → Importar do Aimbeast**, escolha a pasta `Aimbeast\Train
 ### Sincronização automática
 
 No Chrome/Edge, com as pastas escolhidas, o app lê de novo o KovaaK's, o Aim Lab e o Aimbeast ao abrir o site e ao voltar para a aba. Para funcionar sem clique, escolha "Permitir em todas as visitas" quando o navegador pedir acesso à pasta.
+
+### Análise de mira
+
+A página **Análise de mira** separa o tempo de treino dos três programas por tipo de mira: Clicking, Tracking e Switching, e as nove subcategorias do padrão Voltaic (Dynamic, Static, Linear, Precise, Reactive, Control, Speed, Evasive, Stability). Os cenários dos benchmarks Voltaic S5.5 são reconhecidos pelo nome; os outros são classificados pelos tiros por kill (KovaaK's) e por palavras no nome. O que o app não reconhecer vai para uma fila, e a sua escolha fica salva no backup.
 
 ## Rodar no seu computador
 
@@ -47,6 +53,6 @@ O backup é um JSON documentado em [docs/formato-dados.md](docs/formato-dados.md
 
 ## Licença e créditos
 
-Código sob licença MIT (veja `LICENSE`). Cenários de aquecimento baseados nas rotinas da comunidade Voltaic.
+Código sob licença MIT (veja `LICENSE`). Cenários de aquecimento baseados nas rotinas da comunidade Voltaic. Notas de corte e categorias dos cenários de benchmark vêm das planilhas públicas dos [Voltaic x KovaaK's Benchmarks](https://discord.gg/voltaic).
 
 ValkAim não é endossado pela Riot Games e não reflete as opiniões ou visões da Riot Games ou de qualquer pessoa oficialmente envolvida na produção ou gerenciamento das propriedades da Riot Games. Riot Games e todas as propriedades associadas são marcas comerciais ou registradas da Riot Games, Inc.
