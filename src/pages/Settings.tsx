@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
   CheckCircle2,
+  Database,
   Download,
   FileJson,
   FolderOpen,
@@ -21,6 +22,7 @@ import {
   X,
 } from "lucide-react";
 import Header from "@/components/layout/Header";
+import ImportarLegado from "@/components/common/ImportarLegado";
 import {
   addWarmupScenario,
   getRoutineConfig,
@@ -517,6 +519,18 @@ export default function Settings() {
               <Trash2 className="w-3.5 h-3.5" /> Apagar todos os dados deste navegador
             </button>
           </div>
+        </section>
+
+        {/* ── ValkAim antigo ── */}
+        <section className={cartao}>
+          <div className={titulo}>
+            <Database className="w-5 h-5 text-primary" />
+            <div>
+              <h3 className="font-bold text-foreground">Importar do ValkAim antigo</h3>
+              <p className="text-xs text-muted-foreground">Diário, treino físico, sono, mentalidade, reação e partidas da versão de servidor.</p>
+            </div>
+          </div>
+          <ImportarLegado avisar={avisar} aoImportar={recarregar} />
         </section>
 
         {/* ── KovaaK's ── */}
