@@ -946,14 +946,16 @@ export default function Settings() {
               <label className="space-y-1 text-xs font-semibold">
                 <span>Nome no painel</span>
                 <input
+                  placeholder="Seu nome ou nick"
                   value={metas.rpg_player_name}
                   onChange={(e) => setMetas({ ...metas, rpg_player_name: e.target.value })}
                   className="w-full bg-card border border-border rounded-lg px-3 py-2 text-sm"
                 />
               </label>
               <label className="space-y-1 text-xs font-semibold">
-                <span>Título</span>
+                <span>Objetivo</span>
                 <input
+                  placeholder="Ex.: chegar ao Imortal"
                   value={metas.rpg_hunter_title}
                   onChange={(e) => setMetas({ ...metas, rpg_hunter_title: e.target.value })}
                   className="w-full bg-card border border-border rounded-lg px-3 py-2 text-sm"
@@ -987,6 +989,21 @@ export default function Settings() {
                 </label>
               ))}
             </div>
+            <label className="flex items-start gap-2.5 bg-secondary/30 p-3 rounded-xl border border-border text-xs cursor-pointer">
+              <input
+                type="checkbox"
+                className="mt-0.5"
+                checked={metas.the_range_ativo !== false}
+                onChange={(e) => setMetas({ ...metas, the_range_ativo: e.target.checked })}
+              />
+              <span>
+                <span className="font-semibold">Faço o The Range antes das partidas</span>
+                <span className="block text-muted-foreground mt-0.5">
+                  Bot drills, strafe shooting e recoil control no Valorant. Desmarcado, ele some do painel e não conta na
+                  disciplina.
+                </span>
+              </span>
+            </label>
             <button onClick={salvarMetas} className={`${botao} bg-primary text-primary-foreground hover:bg-primary/90`}>
               <Save className="w-3.5 h-3.5" /> Salvar metas
             </button>

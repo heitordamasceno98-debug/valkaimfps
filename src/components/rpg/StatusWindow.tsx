@@ -32,6 +32,7 @@ export default function StatusWindow({ rpgData, isLoading }: StatusWindowProps) 
 
   const {
     player_name,
+    hunter_title,
     hunter_rank,
     hunter_rank_letter,
     hunter_rank_color,
@@ -118,6 +119,7 @@ export default function StatusWindow({ rpgData, isLoading }: StatusWindowProps) 
                 {player_name}
               </h2>
             </div>
+            {hunter_title && <div className="text-xs text-muted-foreground mt-0.5">Objetivo: {hunter_title}</div>}
             <div className="mt-1 flex items-center gap-2">
               <span
                 className="inline-flex items-center rounded px-2 py-0.5 text-[10px] font-semibold border"

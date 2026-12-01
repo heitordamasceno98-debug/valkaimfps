@@ -37,8 +37,9 @@ Campos que faltarem são preenchidos com o padrão na importação; campos desco
 | `target_vod_minutes` | número | 30 |
 | `target_cardio_minutes` | número | 30 |
 | `system_start_date` | data | dia do primeiro uso; o XP conta a partir dela |
-| `rpg_player_name` | texto | "Atleta" |
-| `rpg_hunter_title` | texto | "Atleta de Alto Rendimento" |
+| `rpg_player_name` | texto | "" (o painel mostra "Atleta" enquanto estiver vazio) |
+| `rpg_hunter_title` | texto | "" (objetivo da pessoa, aparece embaixo do nome) |
+| `the_range_ativo` | sim/não | `true`; `false` tira o The Range do painel e da disciplina |
 
 ## `diario[]`
 

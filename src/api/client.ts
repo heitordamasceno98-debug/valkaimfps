@@ -129,6 +129,7 @@ export interface RoutineConfig {
   system_start_date?: string;
   rpg_player_name?: string;
   rpg_hunter_title?: string;
+  the_range_ativo?: boolean;
 }
 
 export interface RpgAttribute {
@@ -522,12 +523,14 @@ function calcularDisciplina(p: {
   if (m.target_aim_minutes > 0) score += Math.min(1, p.totalAim / m.target_aim_minutes) * 20;
   if (p.warmup) score += 7;
   if (p.stretching) score += 4;
-  if (p.range) score += 4;
+  if (m.the_range_ativo !== false && p.range) score += 4;
 
   const efetivas = p.dms + p.comp * 0.5;
   if (m.target_dms > 0) score += Math.min(1, efetivas / m.target_dms) * 15;
   if (m.target_vod_minutes > 0) score += Math.min(1, p.vod / m.target_vod_minutes) * 20;
 
+  // Sem The Range, os outros itens valem 100 sozinhos
+  if (m.the_range_ativo === false) score = (score * 100) / 96;
   return Math.min(100, Math.max(0, Math.round(score)));
 }
 
@@ -830,7 +833,7 @@ export async function getRpgStatus(date?: string): Promise<RpgStatusResponse> {
       aimXp += 80;
       agi += 5;
     } else if (aimDia > 0) agi += Math.min(4, Math.floor(aimDia / 15));
-    if (r?.the_range_done) {
+    if (r?.the_range_done && m.the_range_ativo !== false) {
       agi += 1;
       aimXp += 20;
     }
@@ -965,7 +968,7 @@ export async function getRpgStatus(date?: string): Promise<RpgStatusResponse> {
 
   return {
     player_name: nome,
-    hunter_title: m.rpg_hunter_title || "Atleta de Alto Rendimento",
+    hunter_title: m.rpg_hunter_title || "",
     hunter_rank: rankNome,
     hunter_rank_letter: rankLetra,
     hunter_rank_color: rankCor,

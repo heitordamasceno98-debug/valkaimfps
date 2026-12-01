@@ -37,6 +37,7 @@ import {
   playGoalAchievedSound,
   playLevelUpSound
 } from "@/lib/soundEffects";
+import { getDados } from "@/data/store";
 import StatusWindow from "@/components/rpg/StatusWindow";
 import DailyQuestsCard from "@/components/rpg/DailyQuestsCard";
 import StretchingRoutineCard from "@/components/daily/StretchingRoutineCard";
@@ -1018,7 +1019,8 @@ export default function Dashboard() {
             <span className="text-xs text-muted-foreground">1 ranqueada vale meia DM na meta</span>
           </div>
 
-          {/* The Range Toggle */}
+          {/* The Range Toggle (some quando a pessoa desliga no perfil) */}
+          {getDados().metas.the_range_ativo !== false && (
           <div 
             onClick={() => isToday && handleToggleHabit('the_range_done')}
             className={`p-3.5 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${summary.the_range_done ? 'bg-primary/10 border-primary/40' : 'bg-secondary/40 border-border hover:border-primary/30'}`}
@@ -1036,6 +1038,7 @@ export default function Dashboard() {
               {summary.the_range_done ? "Concluído ✅" : "Pendente ⬜"}
             </span>
           </div>
+          )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
             <div className="space-y-3">
