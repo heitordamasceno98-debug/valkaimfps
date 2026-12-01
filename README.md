@@ -17,7 +17,7 @@ Limpar os dados do navegador apaga o que está nele. O backup é a sua cópia.
 
 Em **Dados e ajustes → Importar do KovaaK's**, escolha a pasta `FPSAimTrainer\stats` (Steam → KovaaK's → Gerenciar → Ver arquivos locais). No Chrome/Edge o app lembra a pasta e basta clicar em "Sincronizar agora". Nos outros navegadores, selecione os arquivos `.csv`. Os arquivos são lidos no seu PC e não são enviados para lugar nenhum.
 
-Cada run guarda a duração real (Fight Time), tiros, acertos, kills, sensibilidade e FOV. Runs importadas antes dessa versão são completadas sozinhas na próxima sincronização.
+Cada run guarda a duração real (do início do desafio até o fim, sem as pausas), tiros, acertos, kills, sensibilidade e FOV. Runs importadas antes dessa versão são completadas sozinhas na próxima sincronização.
 
 ### Aim Lab
 
@@ -35,7 +35,7 @@ No Chrome/Edge, com as pastas escolhidas, o app lê de novo o KovaaK's, o Aim La
 
 ### Análise de mira
 
-A página **Análise de mira** separa o tempo de treino dos três programas por tipo de mira: Clicking, Tracking e Switching, e as nove subcategorias do padrão Voltaic (Dynamic, Static, Linear, Precise, Reactive, Control, Speed, Evasive, Stability). Os cenários dos benchmarks Voltaic S5.5 são reconhecidos pelo nome; os outros são classificados pelos tiros por kill (KovaaK's) e por palavras no nome. O que o app não reconhecer vai para uma fila, e a sua escolha fica salva no backup.
+A página **Análise de mira** separa o tempo de treino dos três programas por tipo de mira: Clicking, Tracking e Switching, e as nove subcategorias do padrão Voltaic (Dynamic, Static, Linear, Precise, Reactive, Control, Speed, Evasive, Stability). Os cenários dos benchmarks Voltaic S5.5 são reconhecidos pelo nome; os outros, por palavras no nome e, se o nome não disser nada, pelos tiros por kill do KovaaK's. O que o app não reconhecer vai para uma fila, e a sua escolha fica salva no backup.
 
 ## Rodar no seu computador
 
