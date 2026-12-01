@@ -3,7 +3,8 @@ import {
   LayoutDashboard,
   Target,
   Trophy,
-  Settings
+  Settings,
+  Radar
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -16,6 +17,7 @@ interface MobileNavItem {
 const navItems: MobileNavItem[] = [
   { label: "Sistema", path: "/", icon: LayoutDashboard },
   { label: "Treino", path: "/training", icon: Target },
+  { label: "Mira", path: "/analise", icon: Radar },
   { label: "Histórico", path: "/history", icon: Trophy },
   { label: "Ajustes", path: "/settings", icon: Settings },
 ];
