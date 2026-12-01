@@ -29,10 +29,6 @@ O banco do Aim Lab guarda o nome dos cenários da Workshop cortado ("VT Float").
 
 Em **Dados e ajustes → Importar do Aimbeast**, escolha a pasta `Aimbeast\Trainer` (Steam → Aimbeast → Gerenciar → Ver arquivos locais). Entram as runs de Normal, Ranked e Custom com score e precisão, e o tempo jogado por dia. Nos navegadores sem pasta lembrada, dá para enviar a pasta `Trainer` pelo seletor.
 
-### ValkAim antigo (versão de servidor)
-
-Quem usava a versão antiga, que rodava num servidor com banco SQLite, pode trazer o histórico em **Dados e ajustes → Importar do ValkAim antigo**: escolha o arquivo `valkaim.db` e, se quiser os prints do diário de mentalidade, a pasta `vod_screenshots`. Entram o diário (sono, água, cardio, musculação, VOD, tempo perdido), os treinos de força com os exercícios, a mentalidade, o teste de reação, as partidas, o aquecimento e as metas. As runs de KovaaK's e Aim Lab do banco antigo são opcionais. Nada é apagado: dias que já existem no site só ganham os campos vazios. Tokens e chaves de API guardados no banco antigo não são lidos.
-
 ### Sincronização automática
 
 No Chrome/Edge, com as pastas escolhidas, o app lê de novo o KovaaK's, o Aim Lab e o Aimbeast ao abrir o site e ao voltar para a aba. Para funcionar sem clique, escolha "Permitir em todas as visitas" quando o navegador pedir acesso à pasta.
