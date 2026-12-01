@@ -29,6 +29,12 @@ O banco do Aim Lab guarda o nome dos cenários da Workshop cortado ("VT Float").
 
 Em **Dados e ajustes → Importar do Aimbeast**, escolha a pasta `Aimbeast\Trainer` (Steam → Aimbeast → Gerenciar → Ver arquivos locais). Entram as runs de Normal, Ranked e Custom com score e precisão, e o tempo jogado por dia. Nos navegadores sem pasta lembrada, dá para enviar a pasta `Trainer` pelo seletor.
 
+### Partidas do Valorant (opcional, HenrikDev)
+
+Em **Dados e ajustes → Partidas do Valorant**, coloque seu Riot ID e a **sua própria** chave da [HenrikDev API](https://github.com/Henrik-3/unofficial-valorant-api) (a Basic sai na hora no [painel](https://api.henrikdev.xyz/dashboard/), depois de entrar no Discord deles). O site puxa seus Deathmatches e Competitivos para Partidas, com mapa, KDA, HS%, agente e placar, sem duplicar e completando as partidas que você lançou à mão no "+1". A chave fica só no seu navegador: não entra no backup e só é enviada para a própria HenrikDev.
+
+O ValkAim não é endossado pela Riot Games e não reflete as opiniões da Riot Games nem de ninguém envolvido na produção ou gestão de Valorant.
+
 ### Sincronização automática
 
 No Chrome/Edge, com as pastas escolhidas, o app lê de novo o KovaaK's, o Aim Lab e o Aimbeast ao abrir o site e ao voltar para a aba. Para funcionar sem clique, escolha "Permitir em todas as visitas" quando o navegador pedir acesso à pasta.

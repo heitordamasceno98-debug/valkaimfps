@@ -101,6 +101,8 @@ export interface Partida {
   hs_percent?: number;
   agent?: string;
   score?: string | number;
+  /** Id da partida na Riot, quando veio da sincronização com a HenrikDev. */
+  match_id?: string;
 }
 
 export interface SessaoReacao {
@@ -565,7 +567,7 @@ function juntar(novo: ValkData): number {
     juntar(d.kovaaks, novo.kovaaks, (x) => `${x.scenario_name}|${x.date}|${x.score}`);
     juntar(d.aimlab, novo.aimlab, (x) => `${x.task_name}|${x.date}|${x.score}`);
     juntar(d.aimbeast, novo.aimbeast, (x) => x.chave || `${x.scenario_name}|${x.date}|${x.score}`);
-    juntar(d.partidas, novo.partidas, (x) => `${x.date}|${x.match_type}|${x.id}`);
+    juntar(d.partidas, novo.partidas, (x) => x.match_id ?? `${x.date}|${x.match_type}|${x.id}`);
     juntar(d.reacao, novo.reacao, (x) => `${x.date}|${x.attempts_ms.join(",")}`);
     juntar(d.mentalidade, novo.mentalidade, (x) => `${x.date}|${x.negative_thought}`);
     juntar(d.treino_forca, novo.treino_forca, (x) => x.date);

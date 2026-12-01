@@ -205,6 +205,7 @@ export interface ValorantMatchRecord {
   hs_percent?: number;
   agent?: string;
   score?: string | number;
+  match_id?: string;
 }
 
 
