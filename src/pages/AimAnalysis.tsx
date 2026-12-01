@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Crosshair, HelpCircle, Pencil, RotateCcw, Search, X, Check } from "lucide-react";
 import Header from "@/components/layout/Header";
+import Evolucao from "@/components/analise/Evolucao";
 import { aoMudar, getDados, hojeISO } from "@/data/store";
 import { cenariosNoPeriodo, definirClassificacao, formatarMinutos, resumir, type LinhaCenario, type Volume } from "@/data/analise";
 import {
@@ -47,7 +48,8 @@ function pct(parte: number, total: number): number {
 const cartao = "bg-card border border-border p-5 sm:p-6 rounded-2xl space-y-4";
 
 export default function AimAnalysis() {
-  const [, tick] = useState(0);
+  // `versao` muda a cada alteração nos dados; os cálculos pesados só refazem quando ela muda
+  const [versao, tick] = useState(0);
   useEffect(() => aoMudar(() => tick((n) => n + 1)), []);
 
   const [periodo, setPeriodo] = useState<number>(30);
@@ -56,6 +58,10 @@ export default function AimAnalysis() {
   const [editando, setEditando] = useState<string | null>(null);
 
   const d = getDados();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const energia = useMemo(() => calcularEnergia(d.kovaaks), [versao]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const todas = useMemo(() => cenariosNoPeriodo(d, null), [versao]);
   // Recalcula a cada mudança nos dados (o objeto é mutável, então não dá pra memorizar por referência)
   const linhas = cenariosNoPeriodo(d, desde(periodo));
   const r = resumir(linhas);
@@ -71,7 +77,8 @@ export default function AimAnalysis() {
       <Header title="Análise de mira" subtitle="Onde vai o seu tempo de treino, por tipo de mira" />
 
       <div className="p-4 sm:p-6 max-w-5xl space-y-6">
-        <SecaoEnergia e={calcularEnergia(d.kovaaks)} />
+        <SecaoEnergia e={energia} />
+        {todas.length > 0 && <Evolucao d={d} linhas={todas} versao={versao} />}
 
         {/* Período */}
         <div className="flex flex-wrap items-center gap-2">

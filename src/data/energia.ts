@@ -31,6 +31,13 @@ const RANKS: [number, string][] = [
   [1200, "Celestial"],
 ];
 
+const CHAVES_TEMPORADA = new Set(VOLTAIC.filter((b) => b.temporada === TEMPORADA_ENERGIA).map((b) => chaveCenario(b.nome)));
+
+/** true se o cenário faz parte do benchmark usado na Energia. */
+export function ehDoBenchmark(nome: string): boolean {
+  return CHAVES_TEMPORADA.has(chaveCenario(nome));
+}
+
 export function nomeRank(energia: number): string {
   let nome = "Sem rank";
   for (const [e, n] of RANKS) if (energia >= e) nome = n;

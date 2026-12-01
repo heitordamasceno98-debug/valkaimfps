@@ -39,6 +39,8 @@ A página **Análise de mira** separa o tempo de treino dos três programas por 
 
 Na mesma página fica a **Energia**: seus recordes nos cenários do benchmark Voltaic S5.5 viram um número por subcategoria (100 = Iron ... 1200 = Celestial). O **piso** (média harmônica das 9) mostra o nível puxado pela mais fraca e o **teto** (média cúbica), o puxado pela mais forte. Embaixo, o app sugere as três subcategorias para treinar agora, com o cenário e a nota que leva ao próximo rank.
 
+A **Evolução** mostra, para cada cenário, o recorde junto da mediana das últimas 10 runs (que sobe antes do recorde), a precisão ou a eficiência de dano no tempo e um diagnóstico curto: recorde novo, piso subindo, platô ou queda. Também mostra o piso e o teto da Energia semana a semana, sempre dentro da mesma temporada de benchmark.
+
 ## Rodar no seu computador
 
 Precisa do [Node.js](https://nodejs.org) 20 ou mais novo.
