@@ -67,7 +67,7 @@ Campos que faltarem são preenchidos com o padrão na importação; campos desco
 | `arquivo` (KovaaK's) | texto | Nome do arquivo de stats de origem; evita importar duas vezes. |
 | `duracao_s`, `kills`, `tiros`, `acertos`, `dano_feito`, `dano_possivel` (KovaaK's) | número ou null | `duracao_s` em segundos, como acima; os outros vêm de Kills, da tabela por arma ou de Hit Count e Miss Count. Opcionais. |
 | `sens_escala`, `sens`, `fov`, `dpi`, `hash` (KovaaK's) | texto/número ou null | Configuração da run: escala de sensibilidade (ex.: "Valorant"), sensibilidade horizontal, FOV, DPI e hash do cenário. Opcionais. |
-| `leitura` (KovaaK's) | número | Versão do leitor que gerou a run. Runs sem ele (ou com 1) são relidas uma vez na próxima sincronização para ganhar a duração real. |
+| `leitura` (KovaaK's) | número | Versão do leitor que gerou a run. Runs com versão menor que a atual (hoje 3) são relidas uma vez na próxima sincronização para ganhar a duração real. |
 | `accuracy`, `task_id` (Aim Lab) | número ou null | `task_id` é o id da run no banco do Aim Lab; evita importar duas vezes. |
 | `accuracy`, `modo`, `chave` (Aimbeast) | | `modo` é `"Normal"`, `"Ranked"` ou `"Custom"`; `chave` identifica a run e evita duplicar. O tempo vem do `training_data` do jogo, dividido entre as runs do dia. |
 

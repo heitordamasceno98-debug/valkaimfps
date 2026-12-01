@@ -6,8 +6,11 @@
 
 import { alterar, getDados, gravarAgora, novoId, type KovaaksRun } from "./store";
 
-/** Versão do leitor. Runs gravadas com versão menor são relidas uma vez para ganhar os detalhes. */
-export const LEITURA_ATUAL = 2;
+/**
+ * Versão do leitor. Runs gravadas com versão menor são relidas uma vez para ganhar os detalhes.
+ * 3: duração pelo Challenge Start (a versão 2 usava o Fight Time, que é só o tempo em combate).
+ */
+export const LEITURA_ATUAL = 3;
 
 export interface RunLida {
   date: string;
