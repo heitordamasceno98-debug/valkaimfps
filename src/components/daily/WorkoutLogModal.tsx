@@ -280,7 +280,7 @@ export default function WorkoutLogModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200">
-      <div className="relative w-full max-w-4xl max-h-[92vh] flex flex-col rounded-2xl border border-rose-500/30 bg-[#0e070c] shadow-[0_0_50px_rgba(225,29,72,0.15)] overflow-hidden">
+      <div className="relative w-full max-w-4xl max-h-[92vh] flex flex-col rounded-2xl border border-rose-500/30 bg-card shadow-[0_0_50px_rgba(225,29,72,0.15)] overflow-hidden">
         
         {/* ── Header ── */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rose-500/20 px-5 py-4 bg-gradient-to-r from-rose-950/40 via-red-950/20 to-black/60">
@@ -290,7 +290,7 @@ export default function WorkoutLogModal({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base sm:text-lg font-black tracking-tight text-white flex items-center gap-2">
+                <h2 className="text-base sm:text-lg font-black tracking-tight text-foreground flex items-center gap-2">
                   [REGISTRO DE TREINO DE MUSCULAÇÃO]
                 </h2>
                 <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 font-bold">
@@ -312,7 +312,7 @@ export default function WorkoutLogModal({
                 className={`px-3 py-1 rounded-md transition-all ${
                   activeTab === "form"
                     ? "bg-rose-500 text-white font-bold shadow-sm"
-                    : "text-muted-foreground hover:text-white"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 Ficha do Dia
@@ -323,7 +323,7 @@ export default function WorkoutLogModal({
                 className={`flex items-center gap-1 px-3 py-1 rounded-md transition-all ${
                   activeTab === "history"
                     ? "bg-rose-500 text-white font-bold shadow-sm"
-                    : "text-muted-foreground hover:text-white"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 <TrendingUp className="w-3.5 h-3.5" />
@@ -333,7 +333,7 @@ export default function WorkoutLogModal({
 
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg text-muted-foreground hover:text-white hover:bg-white/10 transition-colors"
+              className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-white/10 transition-colors"
               title="Fechar"
             >
               <X className="w-5 h-5" />
@@ -366,13 +366,13 @@ export default function WorkoutLogModal({
                         onClick={() => handleSelectWorkoutDay(dia)}
                         className={`flex flex-col items-start p-3 rounded-xl border text-left transition-all ${
                           isSelected
-                            ? "border-rose-500 bg-rose-500/20 text-white shadow-[0_0_15px_rgba(225,29,72,0.25)] ring-1 ring-rose-500"
+                            ? "border-rose-500 bg-rose-500/20 text-foreground shadow-[0_0_15px_rgba(225,29,72,0.25)] ring-1 ring-rose-500"
                             : opcional
                               ? "border-dashed border-white/15 bg-black/30 text-muted-foreground hover:border-white/25 hover:bg-white/5"
                               : "border-white/10 bg-black/40 text-muted-foreground hover:border-white/20 hover:bg-white/5"
                         }`}
                       >
-                        <span className="text-xs font-bold text-white font-mono flex items-center justify-between w-full">
+                        <span className="text-xs font-bold text-foreground font-mono flex items-center justify-between w-full">
                           {DIAS_TREINO[dia]}
                           {isSelected && <CheckCircle2 className="w-3.5 h-3.5 text-rose-400" />}
                         </span>
@@ -444,7 +444,7 @@ export default function WorkoutLogModal({
                               onChange={(e) =>
                                 handleUpdateExercise(idx, "exercise_name", e.target.value)
                               }
-                              className="w-full bg-secondary/60 text-white border border-border rounded-lg px-3 py-1.5 text-sm font-semibold focus:outline-none focus:ring-1 focus:ring-rose-500"
+                              className="w-full bg-secondary/60 text-foreground border border-border rounded-lg px-3 py-1.5 text-sm font-semibold focus:outline-none focus:ring-1 focus:ring-rose-500"
                             />
                           </div>
 
@@ -482,7 +482,7 @@ export default function WorkoutLogModal({
                           
                           {/* Série 1 */}
                           <div className="p-3 rounded-lg bg-secondary/30 border border-border/60 space-y-2">
-                            <div className="flex items-center justify-between text-xs font-mono font-bold text-white">
+                            <div className="flex items-center justify-between text-xs font-mono font-bold text-foreground">
                               <span className="text-rose-400">SÉRIE 1</span>
                               <span className="text-[10px] text-muted-foreground">Principal / Aquecida</span>
                             </div>
@@ -505,7 +505,7 @@ export default function WorkoutLogModal({
                                       e.target.value ? parseFloat(e.target.value) : null
                                     )
                                   }
-                                  className="w-full bg-card border border-border rounded-md px-2 py-1 text-xs font-bold text-white text-center focus:outline-none focus:ring-1 focus:ring-rose-500"
+                                  className="w-full bg-card border border-border rounded-md px-2 py-1 text-xs font-bold text-foreground text-center focus:outline-none focus:ring-1 focus:ring-rose-500"
                                 />
                               </div>
 
@@ -526,7 +526,7 @@ export default function WorkoutLogModal({
                                       e.target.value ? parseInt(e.target.value) : null
                                     )
                                   }
-                                  className="w-full bg-card border border-border rounded-md px-2 py-1 text-xs font-bold text-white text-center focus:outline-none focus:ring-1 focus:ring-rose-500"
+                                  className="w-full bg-card border border-border rounded-md px-2 py-1 text-xs font-bold text-foreground text-center focus:outline-none focus:ring-1 focus:ring-rose-500"
                                 />
                               </div>
 
@@ -556,7 +556,7 @@ export default function WorkoutLogModal({
 
                           {/* Série 2 */}
                           <div className="p-3 rounded-lg bg-secondary/30 border border-border/60 space-y-2">
-                            <div className="flex items-center justify-between text-xs font-mono font-bold text-white">
+                            <div className="flex items-center justify-between text-xs font-mono font-bold text-foreground">
                               <span className="text-rose-400">SÉRIE 2</span>
                               <span className="text-[10px] text-muted-foreground">Intensidade Máxima</span>
                             </div>
@@ -579,7 +579,7 @@ export default function WorkoutLogModal({
                                       e.target.value ? parseFloat(e.target.value) : null
                                     )
                                   }
-                                  className="w-full bg-card border border-border rounded-md px-2 py-1 text-xs font-bold text-white text-center focus:outline-none focus:ring-1 focus:ring-rose-500"
+                                  className="w-full bg-card border border-border rounded-md px-2 py-1 text-xs font-bold text-foreground text-center focus:outline-none focus:ring-1 focus:ring-rose-500"
                                 />
                               </div>
 
@@ -600,7 +600,7 @@ export default function WorkoutLogModal({
                                       e.target.value ? parseInt(e.target.value) : null
                                     )
                                   }
-                                  className="w-full bg-card border border-border rounded-md px-2 py-1 text-xs font-bold text-white text-center focus:outline-none focus:ring-1 focus:ring-rose-500"
+                                  className="w-full bg-card border border-border rounded-md px-2 py-1 text-xs font-bold text-foreground text-center focus:outline-none focus:ring-1 focus:ring-rose-500"
                                 />
                               </div>
 
@@ -649,7 +649,7 @@ export default function WorkoutLogModal({
                               className={`px-2.5 py-1 rounded-md text-[11px] font-mono font-bold transition-all ${
                                 ex.target_next_session === "Manter carga e subir reps"
                                   ? "bg-blue-500/20 border border-blue-500/50 text-blue-300"
-                                  : "bg-secondary/40 text-muted-foreground hover:text-white"
+                                  : "bg-secondary/40 text-muted-foreground hover:text-foreground"
                               }`}
                             >
                               Manter carga e subir reps
@@ -667,7 +667,7 @@ export default function WorkoutLogModal({
                               className={`px-2.5 py-1 rounded-md text-[11px] font-mono font-bold transition-all ${
                                 ex.target_next_session === "Subir carga"
                                   ? "bg-emerald-500/20 border border-emerald-500/50 text-emerald-300"
-                                  : "bg-secondary/40 text-muted-foreground hover:text-white"
+                                  : "bg-secondary/40 text-muted-foreground hover:text-foreground"
                               }`}
                             >
                               Subir carga 🔥
@@ -700,7 +700,7 @@ export default function WorkoutLogModal({
                   rows={2}
                   placeholder="Ex.: ajuste no banco, desconforto articular, fácil/difícil, pegada neutra..."
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full bg-secondary/40 border border-border rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-muted-foreground focus:outline-none focus:ring-1 focus:ring-rose-500"
+                  className="w-full bg-secondary/40 border border-border rounded-xl px-3.5 py-2.5 text-xs text-foreground placeholder-muted-foreground focus:outline-none focus:ring-1 focus:ring-rose-500"
                 />
               </div>
             </>
@@ -709,7 +709,7 @@ export default function WorkoutLogModal({
             <div className="space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-white/10 bg-black/40">
                 <div>
-                  <h3 className="text-sm font-bold text-white flex items-center gap-2 font-mono">
+                  <h3 className="text-sm font-bold text-foreground flex items-center gap-2 font-mono">
                     <TrendingUp className="w-4 h-4 text-rose-400" />
                     Histórico & Progressão de Cargas por Exercício
                   </h3>
@@ -727,7 +727,7 @@ export default function WorkoutLogModal({
                     onKeyDown={(e) => {
                       if (e.key === "Enter") handleSearchExerciseHistory(historyExerciseSearch);
                     }}
-                    className="bg-secondary/60 text-white border border-border rounded-lg px-3 py-1.5 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-rose-500"
+                    className="bg-secondary/60 text-foreground border border-border rounded-lg px-3 py-1.5 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-rose-500"
                   />
                   <button
                     type="button"
@@ -752,7 +752,7 @@ export default function WorkoutLogModal({
                       className={`px-2.5 py-1 rounded-lg text-xs font-mono border transition-all ${
                         historyExerciseSearch.toLowerCase() === e.exercise_name.toLowerCase()
                           ? "bg-rose-500/20 border-rose-500 text-rose-300 font-bold"
-                          : "bg-secondary/40 border-border text-muted-foreground hover:text-white"
+                          : "bg-secondary/40 border-border text-muted-foreground hover:text-foreground"
                       }`}
                     >
                       {e.exercise_name}
@@ -781,15 +781,15 @@ export default function WorkoutLogModal({
                     <tbody className="divide-y divide-border/40 bg-black/40">
                       {selectedExerciseHistory.map((item, i) => (
                         <tr key={i} className="hover:bg-white/5 transition-colors">
-                          <td className="p-3 font-bold text-white whitespace-nowrap">{item.date}</td>
+                          <td className="p-3 font-bold text-foreground whitespace-nowrap">{item.date}</td>
                           <td className="p-3 text-rose-300 whitespace-nowrap">{item.workout_type}</td>
                           <td className="p-3 whitespace-nowrap">
-                            <span className="text-white font-bold">{item.set1_weight_kg ?? "-"} kg</span>{" "}
+                            <span className="text-foreground font-bold">{item.set1_weight_kg ?? "-"} kg</span>{" "}
                             x {item.set1_reps ?? "-"} reps{" "}
                             <span className="text-amber-400 font-bold">| RPE {item.set1_rpe ?? "-"}</span>
                           </td>
                           <td className="p-3 whitespace-nowrap">
-                            <span className="text-white font-bold">{item.set2_weight_kg ?? "-"} kg</span>{" "}
+                            <span className="text-foreground font-bold">{item.set2_weight_kg ?? "-"} kg</span>{" "}
                             x {item.set2_reps ?? "-"} reps{" "}
                             <span className="text-amber-400 font-bold">| RPE {item.set2_rpe ?? "-"}</span>
                           </td>

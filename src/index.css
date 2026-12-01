@@ -1,5 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
-@import "tailwindcss";
+@import "tailwindcss" theme(static);
 
 /* ═══════════════════════════════════════════════════════
    ValkAim — Crimson, Wine & Burgundy Athletic Theme
@@ -69,6 +69,9 @@
 
 html {
   color-scheme: dark;
+}
+html[data-modo="claro"] {
+  color-scheme: light;
 }
 
 body {
@@ -191,3 +194,112 @@ body::before {
   background: hsla(var(--primary) / 0.3);
   color: hsl(var(--foreground));
 }
+
+
+/* ═══════════════════════════════════════════════════════
+   Aparência: cor de destaque (data-cor) e modo claro (data-modo)
+   ═══════════════════════════════════════════════════════ */
+
+/* A cor da marca no código é "rose"; cada cor de destaque troca a paleta rose pela dela */
+:root {
+  --h: 350;
+  --a-300: var(--color-rose-300); --a-400: var(--color-rose-400); --a-500: var(--color-rose-500);
+  --a-600: var(--color-rose-600); --a-700: var(--color-rose-700); --a-950: var(--color-rose-950);
+}
+:root[data-cor="laranja"] {
+  --h: 24;
+  --primary: 24 95% 50%; --ring: 24 95% 50%; --chart-1: 24 95% 50%; --accent: 24 95% 40%;
+  --a-300: var(--color-orange-300); --a-400: var(--color-orange-400); --a-500: var(--color-orange-500);
+  --a-600: var(--color-orange-600); --a-700: var(--color-orange-700); --a-950: var(--color-orange-950);
+}
+:root[data-cor="ambar"] {
+  --h: 38;
+  --primary: 38 92% 46%; --ring: 38 92% 46%; --chart-1: 38 92% 46%; --accent: 38 92% 36%;
+  --a-300: var(--color-amber-300); --a-400: var(--color-amber-400); --a-500: var(--color-amber-500);
+  --a-600: var(--color-amber-600); --a-700: var(--color-amber-700); --a-950: var(--color-amber-950);
+}
+:root[data-cor="verde"] {
+  --h: 152;
+  --primary: 152 70% 38%; --ring: 152 70% 38%; --chart-1: 152 70% 38%; --accent: 152 70% 28%;
+  --a-300: var(--color-emerald-300); --a-400: var(--color-emerald-400); --a-500: var(--color-emerald-500);
+  --a-600: var(--color-emerald-600); --a-700: var(--color-emerald-700); --a-950: var(--color-emerald-950);
+}
+:root[data-cor="ciano"] {
+  --h: 189;
+  --primary: 189 90% 40%; --ring: 189 90% 40%; --chart-1: 189 90% 40%; --accent: 189 90% 30%;
+  --a-300: var(--color-cyan-300); --a-400: var(--color-cyan-400); --a-500: var(--color-cyan-500);
+  --a-600: var(--color-cyan-600); --a-700: var(--color-cyan-700); --a-950: var(--color-cyan-950);
+}
+:root[data-cor="azul"] {
+  --h: 217;
+  --primary: 217 91% 55%; --ring: 217 91% 55%; --chart-1: 217 91% 55%; --accent: 217 91% 45%;
+  --a-300: var(--color-blue-300); --a-400: var(--color-blue-400); --a-500: var(--color-blue-500);
+  --a-600: var(--color-blue-600); --a-700: var(--color-blue-700); --a-950: var(--color-blue-950);
+}
+:root[data-cor="roxo"] {
+  --h: 262;
+  --primary: 262 83% 58%; --ring: 262 83% 58%; --chart-1: 262 83% 58%; --accent: 262 83% 48%;
+  --a-300: var(--color-violet-300); --a-400: var(--color-violet-400); --a-500: var(--color-violet-500);
+  --a-600: var(--color-violet-600); --a-700: var(--color-violet-700); --a-950: var(--color-violet-950);
+}
+:root[data-cor="rosa"] {
+  --h: 330;
+  --primary: 330 81% 55%; --ring: 330 81% 55%; --chart-1: 330 81% 55%; --accent: 330 81% 45%;
+  --a-300: var(--color-pink-300); --a-400: var(--color-pink-400); --a-500: var(--color-pink-500);
+  --a-600: var(--color-pink-600); --a-700: var(--color-pink-700); --a-950: var(--color-pink-950);
+}
+
+/* Fundo, cartões e bordas levam um toque da cor escolhida */
+:root[data-cor] {
+  --background: var(--h) 18% 5.5%;
+  --card: var(--h) 16% 7.8%;
+  --secondary: var(--h) 15% 12%;
+  --muted: var(--h) 15% 12%;
+  --muted-foreground: var(--h) 10% 55%;
+  --border: var(--h) 18% 15%;
+  --sidebar-background: var(--h) 20% 6%;
+}
+:root[data-cor]:not([data-cor="vinho"]) {
+  --color-rose-300: var(--a-300); --color-rose-400: var(--a-400); --color-rose-500: var(--a-500);
+  --color-rose-600: var(--a-600); --color-rose-950: var(--a-950);
+}
+
+:root[data-modo="claro"] {
+  color-scheme: light;
+  --background: var(--h) 25% 96.5%;
+  --foreground: var(--h) 20% 10%;
+  --card: var(--h) 30% 99.5%;
+  --card-foreground: var(--h) 20% 10%;
+  --secondary: var(--h) 18% 91.5%;
+  --secondary-foreground: var(--h) 15% 18%;
+  --muted: var(--h) 18% 91.5%;
+  --muted-foreground: var(--h) 8% 36%;
+  --border: var(--h) 15% 84%;
+  --sidebar-background: var(--h) 22% 94%;
+  --sidebar-foreground: var(--h) 15% 20%;
+  /* Textos em tons claros (300/400) ficam escuros o bastante para ler no fundo claro */
+  --color-rose-200: var(--a-700); --color-rose-300: var(--a-700); --color-rose-400: var(--a-600);
+  --color-amber-200: var(--color-amber-800); --color-amber-300: var(--color-amber-700); --color-amber-400: var(--color-amber-600);
+  --color-blue-200: var(--color-blue-800); --color-blue-300: var(--color-blue-700); --color-blue-400: var(--color-blue-600);
+  --color-cyan-200: var(--color-cyan-800); --color-cyan-300: var(--color-cyan-700); --color-cyan-400: var(--color-cyan-600);
+  --color-emerald-200: var(--color-emerald-800); --color-emerald-300: var(--color-emerald-700); --color-emerald-400: var(--color-emerald-600);
+  --color-indigo-200: var(--color-indigo-800); --color-indigo-300: var(--color-indigo-700); --color-indigo-400: var(--color-indigo-600);
+  --color-orange-200: var(--color-orange-800); --color-orange-300: var(--color-orange-700); --color-orange-400: var(--color-orange-600);
+  --color-pink-200: var(--color-pink-800); --color-pink-300: var(--color-pink-700); --color-pink-400: var(--color-pink-600);
+  --color-purple-200: var(--color-purple-800); --color-purple-300: var(--color-purple-700); --color-purple-400: var(--color-purple-600);
+  --color-red-200: var(--color-red-800); --color-red-300: var(--color-red-700); --color-red-400: var(--color-red-600);
+  --color-sky-200: var(--color-sky-800); --color-sky-300: var(--color-sky-700); --color-sky-400: var(--color-sky-600);
+  --color-teal-200: var(--color-teal-800); --color-teal-300: var(--color-teal-700); --color-teal-400: var(--color-teal-600);
+  --color-violet-200: var(--color-violet-800); --color-violet-300: var(--color-violet-700); --color-violet-400: var(--color-violet-600);
+  --color-yellow-200: var(--color-yellow-800); --color-yellow-300: var(--color-yellow-700); --color-yellow-400: var(--color-yellow-600);
+  --color-green-200: var(--color-green-800); --color-green-300: var(--color-green-700); --color-green-400: var(--color-green-600);
+}
+:root[data-modo="claro"] html, html[data-modo="claro"] { color-scheme: light; }
+
+/* Camadas brancas translúcidas (feitas para o fundo escuro) viram camadas escuras no claro */
+:root[data-modo="claro"] .bg-white\/5 { background-color: rgb(0 0 0 / 0.035); }
+:root[data-modo="claro"] .bg-white\/10 { background-color: rgb(0 0 0 / 0.06); }
+:root[data-modo="claro"] .border-white\/10 { border-color: rgb(0 0 0 / 0.1); }
+:root[data-modo="claro"] .border-white\/15 { border-color: rgb(0 0 0 / 0.14); }
+:root[data-modo="claro"] .bg-black\/40 { background-color: rgb(0 0 0 / 0.06); }
+:root[data-modo="claro"] body::before { opacity: 0.5; }

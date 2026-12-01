@@ -54,7 +54,7 @@ export default function DailyQuestsCard({
   };
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-rose-500/30 bg-gradient-to-br from-[#12070b]/95 via-[#180a10]/90 to-[#0c0407]/95 p-5 md:p-6 shadow-2xl backdrop-blur-xl">
+    <div className="relative overflow-hidden rounded-2xl border border-rose-500/30 bg-gradient-to-br from-card/95 via-card/90 to-background/95 p-5 md:p-6 shadow-2xl backdrop-blur-xl">
       {/* ── Top System Header ── */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rose-500/20 pb-4">
         <div className="flex items-center gap-2.5">
@@ -69,7 +69,7 @@ export default function DailyQuestsCard({
 
         {/* Completion Counter */}
         <div className="flex items-center gap-2">
-          <span className="text-xs font-mono font-bold text-white">
+          <span className="text-xs font-mono font-bold text-foreground">
             {completedCount}/{totalQuests} Concluídas
           </span>
           <span className="text-xs font-mono text-rose-400 font-bold">
@@ -80,7 +80,7 @@ export default function DailyQuestsCard({
 
       {/* Title & Lore */}
       <div className="mt-4 mb-4">
-        <h3 className="text-lg font-black tracking-tight text-white flex items-center gap-2">
+        <h3 className="text-lg font-black tracking-tight text-foreground flex items-center gap-2">
           Protocolo: « Construção de Constância »
         </h3>
         <p className="text-xs text-muted-foreground mt-0.5">
@@ -116,7 +116,7 @@ export default function DailyQuestsCard({
                   ? isOverachieved
                     ? "border-cyan-500/40 bg-cyan-950/15 shadow-[0_0_18px_rgba(6,182,212,0.1)]"
                     : "border-emerald-500/30 bg-emerald-500/5 shadow-[0_0_15px_rgba(16,185,129,0.08)]"
-                  : "border-white/10 bg-[#0c0508]/60 hover:border-rose-500/30 hover:bg-[#16080d]"
+                  : "border-white/10 bg-background/60 hover:border-rose-500/30 hover:bg-card"
               }`}
             >
               {/* Left Info */}
@@ -135,7 +135,7 @@ export default function DailyQuestsCard({
 
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <span className={`text-sm font-bold truncate ${quest.completed ? "text-emerald-300 line-through opacity-90" : "text-white"}`}>
+                    <span className={`text-sm font-bold truncate ${quest.completed ? "text-emerald-300 line-through opacity-90" : "text-foreground"}`}>
                       {quest.title === "Aguí de Puí"
                         ? "Hidratação"
                         : quest.title.replace(" (Anotações & Leitura)", "")}
@@ -147,20 +147,20 @@ export default function DailyQuestsCard({
 
                   <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-muted-foreground mt-0.5">
                     <span>
-                      Progresso: <strong className="text-white">{quest.current}</strong> / {quest.target} {quest.unit}
+                      Progresso: <strong className="text-foreground">{quest.current}</strong> / {quest.target} {quest.unit}
                     </span>
                     {isOverachieved && (
                       <span className="text-cyan-400 font-bold">
                         (+{extraValue} {quest.unit} além da meta)
                       </span>
                     )}
-                    <span className="text-white/30">•</span>
+                    <span className="text-muted-foreground/50">•</span>
                     <span className="text-rose-400 font-medium">+{quest.xp_reward} XP</span>
-                    <span className="text-white/30">•</span>
+                    <span className="text-muted-foreground/50">•</span>
                     <span className="text-amber-400 font-medium">{quest.attribute_reward}</span>
                     {quest.id === "quest_combat" && (
                       <>
-                        <span className="text-white/30">•</span>
+                        <span className="text-muted-foreground/50">•</span>
                         <span className="text-[10px] text-rose-300/80 font-semibold hidden md:inline">2 Comps = 1 DM</span>
                       </>
                     )}
@@ -296,7 +296,7 @@ export default function DailyQuestsCard({
                 <Gift className="h-5 w-5" />
               </div>
               <div>
-                <h4 className="text-xs font-bold text-white uppercase tracking-wider">
+                <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
                   Auditoria Diária Pendente
                 </h4>
                 <p className="text-xs text-muted-foreground">

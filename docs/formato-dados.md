@@ -46,7 +46,7 @@ Campos que faltarem são preenchidos com o padrão na importação; campos desco
 | --- | --- | --- |
 | `date` | data | Dia (único na lista). |
 | `water_ml` | número | Água bebida. |
-| `sleep_hours` | número ou null | Horas dormidas. |
+| `sleep_hours` | número ou null | Horas dormidas, em horas decimais (7h30 = 7.5). A tela pede horas e minutos. |
 | `energy_level` | 1 a 5 ou null | Disposição. |
 | `warmup_done`, `stretching_done`, `the_range_done` | booleano | Marcados à mão. O aquecimento também conta como feito quando todos os cenários de `aquecimento` aparecem nas runs do dia. |
 | `cardio_done`, `cardio_minutes`, `cardio_type` | booleano, número, texto | Cardio. |
@@ -90,6 +90,14 @@ Campos que faltarem são preenchidos com o padrão na importação; campos desco
 ## `aquecimento[]`
 
 `id`, `scenario_name`. Os nomes são comparados sem diferenciar maiúsculas e ignorando marcas de versão (VT, Valorant, Easy...), então "VT BerryTS Valorant" bate com "VT berryTS Valorant" do Aim Lab.
+
+## `alongamento`
+
+Rotina de alongamento editada pela pessoa, ou `null` para usar a sugestão base do app.
+
+- `pre[]`: exercícios do pré-jogo (todos os dias), cada um com `name` e `detail` (séries, tempo).
+- `pos[]`: até dois blocos pós-jogo, cada um com `titulo`, `dias` (0 = domingo ... 6 = sábado) e `itens[]` no mesmo formato.
+- `descanso`: orientação dos dias sem bloco pós-jogo.
 
 ## `classificacao`
 

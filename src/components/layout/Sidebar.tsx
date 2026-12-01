@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { REPO_URL, VERSAO_APP } from "@/lib/site";
+import { BotaoModo } from "@/components/common/TemaControles";
 
 interface NavItem {
   label: string;
@@ -132,12 +133,12 @@ export default function Sidebar() {
         <p className="px-3 text-[10px] leading-snug" style={{ color: "hsl(var(--muted-foreground))" }}>
           Seus dados ficam só neste navegador. ValkAim não é endossado pela Riot Games.
         </p>
-        <p
-          className="px-3 text-[11px] font-medium"
-          style={{ color: "hsl(var(--muted-foreground))" }}
-        >
-          v{VERSAO_APP}
-        </p>
+        <div className="flex items-center justify-between px-3">
+          <p className="text-[11px] font-medium" style={{ color: "hsl(var(--muted-foreground))" }}>
+            v{VERSAO_APP}
+          </p>
+          <BotaoModo className="-mr-2" />
+        </div>
       </div>
     </aside>
   );

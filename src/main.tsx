@@ -3,7 +3,10 @@ import { createRoot } from "react-dom/client";
 import App from "./App";
 import { iniciarStore } from "@/data/store";
 import { ligarSincronizacaoAutomatica } from "@/data/autosync";
+import { iniciarTema } from "@/lib/tema";
 import "./index.css";
+
+iniciarTema();
 
 // Carrega os dados do navegador antes de desenhar as telas.
 iniciarStore().finally(() => {

@@ -188,7 +188,7 @@ export default function ThoughtRecordCard({ defaultDate }: ThoughtRecordCardProp
       </div>
 
       <div className="flex flex-wrap items-center justify-end gap-2">
-        {error && <span className="text-[11px] text-rose-400 mr-auto">{error}</span>}
+        {error && <span className="text-[11px] text-red-400 mr-auto">{error}</span>}
         {editingId !== null && (
           <button
             type="button"

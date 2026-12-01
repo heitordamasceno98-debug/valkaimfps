@@ -5,7 +5,7 @@ import MobileNav from "@/components/layout/MobileNav";
 
 export default function Layout() {
   return (
-    <div className="flex min-h-screen flex-col md:flex-row bg-[#0b0e14] text-foreground">
+    <div className="flex min-h-screen flex-col md:flex-row bg-background text-foreground">
       {/* Mobile Top Header (Android / Mobile) */}
       <MobileHeader />
 
