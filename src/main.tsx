@@ -5,9 +5,11 @@ import { iniciarStore } from "@/data/store";
 import { ligarSincronizacaoAutomatica } from "@/data/autosync";
 import { ligarNuvemAutomatica } from "@/data/nuvem";
 import { iniciarTema } from "@/lib/tema";
+import { iniciarInstalacao } from "@/lib/instalar";
 import "./index.css";
 
 iniciarTema();
+iniciarInstalacao();
 
 // Carrega os dados do navegador antes de desenhar as telas.
 iniciarStore().finally(() => {

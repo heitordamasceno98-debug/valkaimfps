@@ -9,6 +9,7 @@ import {
   Link2,
   Loader2,
   Palette,
+  Smartphone,
   Plus,
   RefreshCw,
   RotateCcw,
@@ -28,6 +29,7 @@ import ValorantHenrik from "@/components/common/ValorantHenrik";
 import SincronizarAparelhos from "@/components/common/SincronizarAparelhos";
 import { configNuvem } from "@/data/nuvem";
 import { EscolhaTema } from "@/components/common/TemaControles";
+import InstalarApp from "@/components/common/InstalarApp";
 import {
   addWarmupScenario,
   getRoutineConfig,
@@ -390,6 +392,18 @@ export default function Settings() {
             </div>
           </div>
           <EscolhaTema />
+        </section>
+
+        {/* ── Instalar como app ── */}
+        <section className={cartao}>
+          <div className={titulo}>
+            <Smartphone className="w-5 h-5 text-primary" />
+            <div>
+              <h3 className="font-bold text-foreground">Instalar como app</h3>
+              <p className="text-xs text-muted-foreground">Use o ValkAim no celular ou no PC como um app de verdade.</p>
+            </div>
+          </div>
+          <InstalarApp />
         </section>
 
         {/* ── Sincronizar entre aparelhos ── */}

@@ -1,8 +1,8 @@
 // ValkAim Service Worker for PWA
 // The page (index.html) always comes from the network first: a cached copy would point to
 // /assets files that the next deploy deletes (white screen). The cache is only the offline fallback.
-const CACHE_NAME = 'valkaim-pwa-v2';
-const ASSETS_TO_CACHE = ['/manifest.json', '/pwa-icon.svg', '/favicon.svg'];
+const CACHE_NAME = 'valkaim-pwa-v3';
+const ASSETS_TO_CACHE = ['/manifest.json', '/pwa-icon.svg', '/favicon.svg', '/pwa-192.png', '/apple-touch-icon.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE)));
