@@ -14,6 +14,7 @@ import {
   RotateCcw,
   Save,
   Shield,
+  CloudCog,
   Swords,
   Table,
   Target,
@@ -24,6 +25,8 @@ import {
 } from "lucide-react";
 import Header from "@/components/layout/Header";
 import ValorantHenrik from "@/components/common/ValorantHenrik";
+import SincronizarAparelhos from "@/components/common/SincronizarAparelhos";
+import { configNuvem } from "@/data/nuvem";
 import { EscolhaTema } from "@/components/common/TemaControles";
 import {
   addWarmupScenario,
@@ -192,7 +195,10 @@ export default function Settings() {
   };
 
   const handleApagarTudo = async () => {
-    if (!confirm("Apagar TODOS os dados deste navegador? Baixe um backup antes se quiser guardar.")) return;
+    const aviso = configNuvem()
+      ? "Apagar TODOS os dados deste navegador? A sincronização está ligada: os outros aparelhos também vão ficar sem os dados. Baixe um backup antes se quiser guardar."
+      : "Apagar TODOS os dados deste navegador? Baixe um backup antes se quiser guardar.";
+    if (!confirm(aviso)) return;
     await apagarTudo();
     recarregar();
     avisar("ok", "Dados apagados.");
@@ -384,6 +390,18 @@ export default function Settings() {
             </div>
           </div>
           <EscolhaTema />
+        </section>
+
+        {/* ── Sincronizar entre aparelhos ── */}
+        <section className={cartao}>
+          <div className={titulo}>
+            <CloudCog className="w-5 h-5 text-primary" />
+            <div>
+              <h3 className="font-bold text-foreground">Sincronizar entre aparelhos</h3>
+              <p className="text-xs text-muted-foreground">Os mesmos dados no PC e no celular, com uma frase secreta.</p>
+            </div>
+          </div>
+          <SincronizarAparelhos avisar={avisar} />
         </section>
 
         {/* ── Seus dados ── */}
@@ -1068,8 +1086,12 @@ export default function Settings() {
             <h3 className="font-bold text-foreground">Privacidade</h3>
           </div>
           <ul className="text-xs text-muted-foreground space-y-1.5 list-disc pl-4">
-            <li>O ValkAim é um site estático: não tem servidor, login nem banco de dados online.</li>
+            <li>O ValkAim é um site estático: não tem login nem banco de dados com os seus dados legíveis.</li>
             <li>Seus dados ficam no armazenamento deste navegador e nos arquivos que você baixar.</li>
+            <li>
+              Se você ligar a sincronização entre aparelhos, vai para a nuvem só uma cópia criptografada no seu navegador
+              com a sua frase. Sem a frase, ninguém consegue ler.
+            </li>
             <li>Os arquivos do KovaaK's, do Aim Lab e do Aimbeast são lidos no seu PC e nunca são enviados.</li>
             <li>
               O código é aberto

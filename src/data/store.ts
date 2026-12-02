@@ -4,7 +4,8 @@
  * Todos os dados ficam num único objeto (`ValkData`), que é exatamente o formato do arquivo
  * de backup (`valkaim-AAAA-MM-DD.json`). Ele é guardado no IndexedDB do navegador e, quando a
  * pessoa liga um arquivo de backup (Chrome/Edge), também é gravado nesse arquivo a cada mudança.
- * Nada é enviado para servidor nenhum.
+ * Nada é enviado para servidor nenhum, a não ser que a pessoa ligue a sincronização entre aparelhos
+ * (ver nuvem.ts), que envia só uma cópia criptografada no próprio navegador.
  */
 
 import { rotinaValida, type RotinaAlongamento } from "./alongamento";
@@ -554,42 +555,68 @@ export async function importarJuntando(novo: ValkData): Promise<number> {
 }
 
 function juntar(novo: ValkData): number {
-  return alterar((d) => {
-    let adicionados = 0;
-    const porData = new Map(d.diario.map((r) => [r.date, r]));
-    for (const r of novo.diario) {
-      if (!porData.has(r.date)) {
-        d.diario.push(r);
-        adicionados++;
-      }
+  return alterar((d) => juntarEm(d, novo));
+}
+
+/**
+ * Junta `novo` dentro de `d` sem duplicar (por data/conteúdo). Itens que vêm de `novo` ganham ids
+ * novos de `d`. Usado no importar backup e quando um aparelho entra na sincronização pela primeira vez.
+ */
+export function juntarEm(d: ValkData, novo: ValkData): number {
+  let adicionados = 0;
+  const porData = new Map(d.diario.map((r) => [r.date, r]));
+  for (const r of novo.diario) {
+    if (!porData.has(r.date)) {
+      d.diario.push(r);
+      adicionados++;
     }
-    const juntar = <T extends { id: number }>(atual: T[], vindo: T[], chave: (x: T) => string) => {
-      const vistos = new Set(atual.map(chave));
-      for (const x of vindo) {
-        const k = chave(x);
-        if (vistos.has(k)) continue;
-        vistos.add(k);
-        atual.push({ ...x, id: novoId() });
-        adicionados++;
-      }
-    };
-    juntar(d.kovaaks, novo.kovaaks, (x) => `${x.scenario_name}|${x.date}|${x.score}`);
-    juntar(d.aimlab, novo.aimlab, (x) => `${x.task_name}|${x.date}|${x.score}`);
-    juntar(d.aimbeast, novo.aimbeast, (x) => x.chave || `${x.scenario_name}|${x.date}|${x.score}`);
-    juntar(d.partidas, novo.partidas, (x) => x.match_id ?? `${x.date}|${x.match_type}|${x.id}`);
-    juntar(d.reacao, novo.reacao, (x) => `${x.date}|${x.attempts_ms.join(",")}`);
-    juntar(d.mentalidade, novo.mentalidade, (x) => `${x.date}|${x.negative_thought}`);
-    juntar(d.treino_forca, novo.treino_forca, (x) => x.date);
-    juntar(d.aquecimento, novo.aquecimento, (x) => x.scenario_name.toLowerCase());
-    if (!d.alongamento && novo.alongamento) d.alongamento = novo.alongamento;
-    for (const [k, v] of Object.entries(novo.classificacao ?? {})) {
-      if (!d.classificacao[k]) {
-        d.classificacao[k] = v;
-        adicionados++;
-      }
+  }
+  const juntar = <T extends { id: number }>(atual: T[], vindo: T[], chave: (x: T) => string) => {
+    const vistos = new Set(atual.map(chave));
+    for (const x of vindo) {
+      const k = chave(x);
+      if (vistos.has(k)) continue;
+      vistos.add(k);
+      atual.push({ ...x, id: d.proximo_id++ });
+      adicionados++;
     }
-    return adicionados;
+  };
+  juntar(d.kovaaks, novo.kovaaks, (x) => `${x.scenario_name}|${x.date}|${x.score}`);
+  juntar(d.aimlab, novo.aimlab, (x) => `${x.task_name}|${x.date}|${x.score}`);
+  juntar(d.aimbeast, novo.aimbeast, (x) => x.chave || `${x.scenario_name}|${x.date}|${x.score}`);
+  juntar(d.partidas, novo.partidas, (x) => x.match_id ?? `${x.date}|${x.match_type}|${x.id}`);
+  juntar(d.reacao, novo.reacao, (x) => `${x.date}|${x.attempts_ms.join(",")}`);
+  juntar(d.mentalidade, novo.mentalidade, (x) => `${x.date}|${x.negative_thought}`);
+  juntar(d.treino_forca, novo.treino_forca, (x) => x.date);
+  juntar(d.aquecimento, novo.aquecimento, (x) => x.scenario_name.toLowerCase());
+  if (!d.alongamento && novo.alongamento) d.alongamento = novo.alongamento;
+  for (const [k, v] of Object.entries(novo.classificacao ?? {})) {
+    if (!d.classificacao[k]) {
+      d.classificacao[k] = v;
+      adicionados++;
+    }
+  }
+  return adicionados;
+}
+
+/** Troca todos os dados de uma vez (usado pela sincronização entre aparelhos). */
+export async function substituirDados(novo: ValkData) {
+  alterar((d) => {
+    for (const k of Object.keys(d)) delete (d as unknown as Record<string, unknown>)[k];
+    Object.assign(d, novo);
   });
+  await gravarAgora();
+}
+
+/** Valida um objeto (vindo da sincronização) como dados do ValkAim. */
+export function normalizarDados(bruto: unknown): ValkData {
+  if (!bruto || typeof bruto !== "object" || (bruto as { formato?: string }).formato !== FORMATO) {
+    throw new Error("A cópia na nuvem não é um backup do ValkAim.");
+  }
+  if (Number((bruto as { versao?: number }).versao) > VERSAO) {
+    throw new Error("A cópia na nuvem é de uma versão mais nova do ValkAim. Atualize a página.");
+  }
+  return normalizar(bruto as Partial<ValkData>);
 }
 
 export async function apagarTudo() {
