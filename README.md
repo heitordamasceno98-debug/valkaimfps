@@ -51,6 +51,12 @@ A **Evolução** mostra, para cada cenário, o recorde junto da mediana das últ
 
 Em **Dados e ajustes → Aparência** dá para escolher modo escuro, claro ou igual ao sistema, e uma de 8 cores de destaque (o botão de sol/lua na barra lateral troca o modo rápido). A rotina de alongamento do Painel vem como sugestão base: no **Guia Completo** dá para editar os exercícios, as séries e os dias de cada bloco pós-jogo, ou voltar para a sugestão.
 
+### Sincronizar entre aparelhos (PC e celular)
+
+Em **Dados e ajustes → Sincronizar entre aparelhos**, o primeiro aparelho cria uma frase secreta (5 grupos de 4 letras e números) e os outros entram com a mesma frase. O backup é comprimido e criptografado no navegador (AES-GCM, chave tirada da frase por PBKDF2) e só esse bloco ilegível vai para a nuvem. Cada aparelho guarda a última versão em comum e junta as mudanças dos dois lados (inclusive o que foi apagado). A leitura das pastas dos aim trainers continua só no PC.
+
+Quem publica uma cópia do site precisa ligar um namespace **KV** ao projeto do Cloudflare Pages com o nome de variável `SYNC` (Configurações → Vinculações). O servidor é só [functions/api/sync/[id].ts](functions/api/sync/[id].ts). Sem o KV, o resto do site funciona normal e o cartão avisa que a sincronização não está configurada.
+
 ## Rodar no seu computador
 
 Precisa do [Node.js](https://nodejs.org) 20 ou mais novo.
@@ -60,6 +66,8 @@ npm install
 npm run dev      # abre em http://localhost:5173
 npm run build    # gera o site em dist/
 ```
+
+Para testar a sincronização localmente: `npm run build && npx wrangler pages dev ./dist --kv SYNC`.
 
 ## Formato dos dados
 
