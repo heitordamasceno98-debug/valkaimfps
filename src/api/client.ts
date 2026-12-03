@@ -130,6 +130,7 @@ export interface RoutineConfig {
   rpg_player_name?: string;
   rpg_hunter_title?: string;
   the_range_ativo?: boolean;
+  treino_fisico_ativo?: boolean;
 }
 
 export interface RpgAttribute {
@@ -514,11 +515,14 @@ function calcularDisciplina(p: {
   let score = 0;
   if (m.target_water_ml > 0) score += Math.min(1, p.water / m.target_water_ml) * 15;
 
-  const cardioOk = p.cardioDone || (m.target_cardio_minutes > 0 && p.cardioMin >= m.target_cardio_minutes);
-  const pesoCardio = ehDiaDeSemana(p.date) ? 7.5 : 15;
-  if (cardioOk) score += pesoCardio;
-  else if (m.target_cardio_minutes > 0) score += Math.min(1, p.cardioMin / m.target_cardio_minutes) * pesoCardio;
-  if (ehDiaDeSemana(p.date) && p.workout) score += 7.5;
+  const fisicoAtivo = m.treino_fisico_ativo !== false;
+  if (fisicoAtivo) {
+    const cardioOk = p.cardioDone || (m.target_cardio_minutes > 0 && p.cardioMin >= m.target_cardio_minutes);
+    const pesoCardio = ehDiaDeSemana(p.date) ? 7.5 : 15;
+    if (cardioOk) score += pesoCardio;
+    else if (m.target_cardio_minutes > 0) score += Math.min(1, p.cardioMin / m.target_cardio_minutes) * pesoCardio;
+    if (ehDiaDeSemana(p.date) && p.workout) score += 7.5;
+  }
 
   if (m.target_aim_minutes > 0) score += Math.min(1, p.totalAim / m.target_aim_minutes) * 20;
   if (p.warmup) score += 7;
@@ -529,8 +533,9 @@ function calcularDisciplina(p: {
   if (m.target_dms > 0) score += Math.min(1, efetivas / m.target_dms) * 15;
   if (m.target_vod_minutes > 0) score += Math.min(1, p.vod / m.target_vod_minutes) * 20;
 
-  // Sem The Range, os outros itens valem 100 sozinhos
-  if (m.the_range_ativo === false) score = (score * 100) / 96;
+  // Itens desligados no perfil saem da conta: o que sobra vale 100 sozinho
+  const maximo = 100 - (m.the_range_ativo === false ? 4 : 0) - (fisicoAtivo ? 0 : 15);
+  score = (score * 100) / maximo;
   return Math.min(100, Math.max(0, Math.round(score)));
 }
 
@@ -758,6 +763,7 @@ export async function getRpgStatus(date?: string): Promise<RpgStatusResponse> {
   const m = metas();
   const alvo = date ?? hojeISO();
   const inicio = m.system_start_date || alvo;
+  const fisicoAtivo = m.treino_fisico_ativo !== false;
 
   const somaPorData = <T extends { date: string }>(lista: T[], valor: (x: T) => number) => {
     const out = new Map<string, number>();
@@ -812,13 +818,16 @@ export async function getRpgStatus(date?: string): Promise<RpgStatusResponse> {
     xp += waterXp;
 
     const cardioOk = (r?.cardio_done ?? false) || (m.target_cardio_minutes > 0 && cardioMin >= m.target_cardio_minutes);
-    let cardioXp = Math.floor(cardioMin * 2);
-    if (cardioOk) {
-      cardioXp += 60;
-      forc += 3;
-    } else if (cardioMin > 0) forc += Math.min(2, Math.floor(cardioMin / 10));
+    let cardioXp = 0;
+    if (fisicoAtivo) {
+      cardioXp = Math.floor(cardioMin * 2);
+      if (cardioOk) {
+        cardioXp += 60;
+        forc += 3;
+      } else if (cardioMin > 0) forc += Math.min(2, Math.floor(cardioMin / 10));
+    }
     let workoutXp = 0;
-    if (workout) {
+    if (fisicoAtivo && workout) {
       workoutXp += 60;
       forc += 3;
     }
@@ -853,11 +862,12 @@ export async function getRpgStatus(date?: string): Promise<RpgStatusResponse> {
 
     let metasDia = 0;
     if (m.target_water_ml > 0 && water >= m.target_water_ml) metasDia++;
-    if (ehDiaDeSemana(dia) ? cardioOk && workout : cardioOk) metasDia++;
+    if (fisicoAtivo && (ehDiaDeSemana(dia) ? cardioOk && workout : cardioOk)) metasDia++;
     if (m.target_aim_minutes > 0 && aimDia >= m.target_aim_minutes) metasDia++;
     if (m.target_dms > 0 && efetivas >= m.target_dms) metasDia++;
     if (m.target_vod_minutes > 0 && vod >= m.target_vod_minutes) metasDia++;
-    if (metasDia >= 4) {
+    // Dia cheio = 4 das 5 metas; sem treino físico, 3 das 4
+    if (metasDia >= (fisicoAtivo ? 4 : 3)) {
       dis += 4;
       seguidos++;
       streak = seguidos;
@@ -919,7 +929,7 @@ export async function getRpgStatus(date?: string): Promise<RpgStatusResponse> {
       attribute_reward: "+3 VIT",
       icon: "Droplets",
     },
-    questCardio,
+    ...(fisicoAtivo ? [questCardio] : []),
     {
       id: "quest_aim",
       title: "Treino Mecânico de Mira",

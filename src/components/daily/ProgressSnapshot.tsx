@@ -262,7 +262,12 @@ export default function ProgressSnapshot({ selectedDate, rpgData, refreshKey, on
       detail: (p) => `${Math.round(p.vod_review_minutes)}/${p.target_vod_minutes} min`,
     },
   ];
-  const heatRows = todasLinhas.filter((linha) => linha.label !== "The Range" || getDados().metas.the_range_ativo !== false);
+  const metasPerfil = getDados().metas;
+  const fisicoAtivo = metasPerfil.treino_fisico_ativo !== false;
+  const heatRows = todasLinhas.filter(
+    (linha) =>
+      (linha.label !== "The Range" || metasPerfil.the_range_ativo !== false) && (linha.label !== "Físico" || fisicoAtivo),
+  );
 
   const dayCols = `112px repeat(${data.length}, minmax(0, 1fr))`;
 
@@ -302,7 +307,7 @@ export default function ProgressSnapshot({ selectedDate, rpgData, refreshKey, on
       </div>
 
       {/* ── KPIs do dia vs média dos 7 dias anteriores ── */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+      <div className={`grid grid-cols-2 ${fisicoAtivo ? "md:grid-cols-5" : "md:grid-cols-4"} gap-3`}>
         <KpiTile
           icon={ShieldCheck}
           label="Disciplina"
@@ -344,6 +349,7 @@ export default function ProgressSnapshot({ selectedDate, rpgData, refreshKey, on
           progress={today.effective_dms / dmTarget}
           color="#f59e0b"
         />
+        {fisicoAtivo && (
         <KpiTile
           icon={Dumbbell}
           label="Físico"
@@ -354,6 +360,7 @@ export default function ProgressSnapshot({ selectedDate, rpgData, refreshKey, on
           progress={physicalDone / physicalTotal}
           color="#22c55e"
         />
+        )}
       </div>
 
       {/* ── Gráficos dos últimos dias ── */}

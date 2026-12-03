@@ -27,6 +27,8 @@ export interface Metas {
   rpg_hunter_title: string;
   /** Se a pessoa faz o The Range (aquecimento no jogo); desligado, some do painel e da disciplina. */
   the_range_ativo: boolean;
+  /** Se a pessoa acompanha treino físico (cardio + musculação); desligado, some do painel, da disciplina e do XP. */
+  treino_fisico_ativo: boolean;
 }
 
 export interface DiaRegistro {
@@ -216,6 +218,7 @@ export function metasPadrao(): Metas {
     rpg_player_name: "",
     rpg_hunter_title: "",
     the_range_ativo: true,
+    treino_fisico_ativo: true,
   };
 }
 
