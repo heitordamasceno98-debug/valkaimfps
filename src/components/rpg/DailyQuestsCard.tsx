@@ -60,10 +60,10 @@ export default function DailyQuestsCard({
         <div className="flex items-center gap-2.5">
           <div className="flex h-7 items-center rounded-md bg-rose-500/15 px-2.5 border border-rose-500/30 text-xs font-mono font-bold text-rose-400">
             <Sparkles className="mr-1.5 h-3.5 w-3.5 animate-pulse text-rose-300" />
-            [AUDITORIA DIÁRIA DE ROTINA]
+            [METAS DE HOJE]
           </div>
           <span className="text-xs font-mono text-muted-foreground hidden sm:inline">
-            Fiscalização de Meta
+            Sua rotina do dia
           </span>
         </div>
 
@@ -81,10 +81,10 @@ export default function DailyQuestsCard({
       {/* Title & Lore */}
       <div className="mt-4 mb-4">
         <h3 className="text-lg font-black tracking-tight text-foreground flex items-center gap-2">
-          Protocolo: « Construção de Constância »
+          Foco: « Construir constância »
         </h3>
         <p className="text-xs text-muted-foreground mt-0.5">
-          O registro diário de cada atividade constrói os insumos de validação do seu progresso e audita a sua disciplina.
+          Registrar cada atividade do dia mostra como você está evoluindo e mantém a sua disciplina à vista.
         </p>
       </div>
 
@@ -161,7 +161,7 @@ export default function DailyQuestsCard({
                     {quest.id === "quest_combat" && (
                       <>
                         <span className="text-muted-foreground/50">•</span>
-                        <span className="text-[10px] text-rose-300/80 font-semibold hidden md:inline">2 Comps = 1 DM</span>
+                        <span className="text-[10px] text-rose-300/80 font-semibold hidden md:inline">DM e comp contam igual</span>
                       </>
                     )}
                   </div>
@@ -276,10 +276,10 @@ export default function DailyQuestsCard({
               </div>
               <div>
                 <h4 className="text-sm font-black text-amber-300">
-                  [AUDITORIA CONCLUÍDA: METAS 100% EXECUTADAS]
+                  [DIA COMPLETO: TODAS AS METAS CUMPRIDAS]
                 </h4>
                 <p className="text-xs text-muted-foreground">
-                  Todos os 5 protocolos concluídos! Você consolidou <strong>+150 XP de Constância</strong> e atingiu o rendimento ideal.
+                  Todas as {totalQuests} metas cumpridas! Você ganhou <strong>+150 XP de constância</strong> hoje.
                 </p>
               </div>
             </div>
@@ -297,17 +297,17 @@ export default function DailyQuestsCard({
               </div>
               <div>
                 <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
-                  Auditoria Diária Pendente
+                  Dia ainda em aberto
                 </h4>
                 <p className="text-xs text-muted-foreground">
-                  Complete todos os 5 protocolos da rotina antes das 23:59 para consolidar seus insumos e auditar seu progresso.
+                  Cumpra as {totalQuests} metas até as 23:59 para fechar o dia e ganhar o bônus de constância.
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-1 text-[11px] font-mono text-amber-400/90 bg-amber-500/10 px-2.5 py-1 rounded border border-amber-500/30">
               <AlertTriangle className="h-3.5 w-3.5 text-amber-400" />
-              Fiscalização da Rotina Pendente
+              Metas pendentes
             </div>
           </div>
         )}

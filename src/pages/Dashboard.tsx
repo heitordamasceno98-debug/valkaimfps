@@ -392,8 +392,8 @@ export default function Dashboard() {
 
   // Helper for discipline color badge
   const getDisciplineBadge = (score: number) => {
-    if (score >= 85) return { label: "Elite Pro 🔥", bg: "bg-emerald-500/20 text-emerald-400 border-emerald-500/30" };
-    if (score >= 65) return { label: "Alto Foco ⚡", bg: "bg-blue-500/20 text-blue-400 border-blue-500/30" };
+    if (score >= 85) return { label: "Dia excelente 🔥", bg: "bg-emerald-500/20 text-emerald-400 border-emerald-500/30" };
+    if (score >= 65) return { label: "Bom ritmo ⚡", bg: "bg-blue-500/20 text-blue-400 border-blue-500/30" };
     if (score >= 40) return { label: "Em Progresso 📈", bg: "bg-amber-500/20 text-amber-400 border-amber-500/30" };
     return { label: "Abaixo da Meta 🛑", bg: "bg-red-500/20 text-red-400 border-red-500/30" };
   };
@@ -712,7 +712,7 @@ export default function Dashboard() {
         {/* ── Section: Fisiologia, Sono & Disposição ──────────────────── */}
         <section className="bg-card border border-border p-5 rounded-2xl space-y-4">
           <h3 className="font-semibold text-foreground flex items-center gap-2">
-            <Zap className="w-5 h-5 text-amber-400" /> Fisiologia & Prontidão Física
+            <Zap className="w-5 h-5 text-amber-400" /> Corpo & Descanso
           </h3>
           {/* Alongamento & Fisioterapia (Linha Superior Completa) */}
           <StretchingRoutineCard

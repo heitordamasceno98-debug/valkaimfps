@@ -15,7 +15,7 @@ export default function MobileHeader() {
             <span className="text-amber-400">Aim</span>
           </span>
           <span className="text-[9px] font-mono tracking-widest text-rose-400/80 uppercase">
-            PROTOCOLO ATLETA
+            MINHA ROTINA
           </span>
         </div>
       </Link>
@@ -23,7 +23,7 @@ export default function MobileHeader() {
       <div className="flex items-center gap-2">
         <div className="flex items-center gap-1.5 rounded-full border border-rose-500/30 bg-rose-500/10 px-2.5 py-0.5 text-[10px] font-mono font-bold text-rose-300">
           <Sparkles className="h-3 w-3 text-rose-400 animate-pulse" />
-          <span>PERFORMANCE</span>
+          <span>EVOLUÇÃO</span>
         </div>
         <BotaoModo />
       </div>

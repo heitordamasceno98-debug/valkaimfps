@@ -67,10 +67,10 @@ export default function StatusWindow({ rpgData, isLoading }: StatusWindowProps) 
         <div className="flex items-center gap-3">
           <div className="flex h-7 items-center rounded-md bg-rose-500/10 px-2.5 border border-rose-500/30 text-xs font-mono font-bold uppercase tracking-wider text-rose-400 shadow-[0_0_12px_rgba(225,29,72,0.2)]">
             <Sparkles className="mr-1.5 h-3.5 w-3.5 animate-pulse text-rose-300" />
-            [PAINEL DE EVOLUÇÃO & PROGRESSO]
+            [SUA EVOLUÇÃO]
           </div>
           <span className="text-xs font-mono text-rose-400/60 hidden sm:inline">
-            MARCO ZERO: {system_start_date}
+            DESDE: {system_start_date}
           </span>
         </div>
 
@@ -101,7 +101,7 @@ export default function StatusWindow({ rpgData, isLoading }: StatusWindowProps) 
                 {hunter_rank_letter}
               </span>
               <span className="block text-[8px] font-mono tracking-widest text-muted-foreground uppercase">
-                TIER
+                FASE
               </span>
             </div>
             {/* Rank corner badge */}
@@ -170,12 +170,12 @@ export default function StatusWindow({ rpgData, isLoading }: StatusWindowProps) 
         </div>
       </div>
 
-      {/* ── Pilares de Rendimento ── */}
+      {/* ── Atributos ── */}
       <div className="mt-4 border-t border-white/10 pt-3.5">
         <div className="flex items-center justify-between mb-2.5">
           <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
             <Activity className="h-3.5 w-3.5 text-rose-400" />
-            Pilares de Rendimento
+            Seus atributos
           </h3>
         </div>
 

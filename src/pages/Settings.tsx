@@ -987,7 +987,7 @@ export default function Settings() {
               <User className="w-5 h-5 text-primary" />
               <div>
                 <h3 className="font-bold text-foreground">Perfil e metas diárias</h3>
-                <p className="text-xs text-muted-foreground">Usados no placar de disciplina e no nível do atleta</p>
+                <p className="text-xs text-muted-foreground">Usados no placar de disciplina e no seu nível</p>
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
