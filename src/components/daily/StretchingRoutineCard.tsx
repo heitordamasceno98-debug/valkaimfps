@@ -252,7 +252,7 @@ export default function StretchingRoutineCard({ isDone, isToday, selectedDate, o
                 <Sparkles className="w-5 h-5 text-amber-400" />
                 <div>
                   <h3 className="text-base font-black text-foreground">Guia de Fisioterapia & Alongamento</h3>
-                  <span className="text-xs text-muted-foreground">Protocolo diário para prevenção de lesões e consistência mecânica</span>
+                  <span className="text-xs text-muted-foreground">Rotina diária para cuidar de punhos, braços e ombros</span>
                 </div>
               </div>
               <button type="button" onClick={fechar} className="p-1.5 text-muted-foreground hover:text-foreground rounded-lg hover:bg-secondary" aria-label="Fechar">

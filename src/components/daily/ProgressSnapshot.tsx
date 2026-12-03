@@ -286,7 +286,7 @@ export default function ProgressSnapshot({ selectedDate, rpgData, refreshKey, on
           )}
           <div className="min-w-0">
             <h2 className="text-base font-extrabold text-foreground leading-tight">
-              Painel de Progresso{rpgData ? ` · ${rpgData.player_name}` : ""}
+              {rpgData && rpgData.player_name !== "Você" ? `Progresso de ${rpgData.player_name}` : "Seu progresso"}
             </h2>
             <p className="text-[11px] text-muted-foreground">
               {WEEKDAYS[parseDate(today.date).getDay()]} {shortLabel(today.date)}/{parseDate(today.date).getFullYear()} · últimos {HISTORY_DAYS} dias

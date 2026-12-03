@@ -1,7 +1,7 @@
 {
   "short_name": "ValkAim",
   "name": "ValkAim — Rotina e Performance de Mira",
-  "description": "Sistema de Auditoria de Rotina, Evolução Contínua e Dashboard de Performance",
+  "description": "Acompanhe sua rotina, seu treino de mira e sua evolução dia a dia",
   "icons": [
     {
       "src": "/pwa-192.png",

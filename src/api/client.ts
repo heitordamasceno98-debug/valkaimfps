@@ -747,17 +747,17 @@ export async function addDailyDistraction(dateStr: string, minutes: number, note
   });
 }
 
-/* ─── RPG / Protocolo do Atleta ──────────────────────── */
+/* ─── Nível e evolução (RPG) ─────────────────────────── */
 
 function rankDoNivel(level: number): [string, string, string] {
-  if (level < 11) return ["Tier E — Aspirante", "E", "#a0aec0"];
-  if (level < 26) return ["Tier D — Praticante Consistente", "D", "#48bb78"];
-  if (level < 46) return ["Tier C — Competidor Focado", "C", "#38bdf8"];
-  if (level < 66) return ["Tier B — Atleta Avançado", "B", "#818cf8"];
-  if (level < 86) return ["Tier A — Alto Rendimento", "A", "#f59e0b"];
-  if (level < 100) return ["Tier S — Atleta Elite Pro", "S", "#ef4444"];
-  if (level < 150) return ["Tier S+ — Master Champion", "S+", "#ec4899"];
-  return ["Tier EX — Lenda da Performance", "EX", "#a855f7"];
+  if (level < 11) return ["Fase E — Começando", "E", "#a0aec0"];
+  if (level < 26) return ["Fase D — Pegando o ritmo", "D", "#48bb78"];
+  if (level < 46) return ["Fase C — Constante", "C", "#38bdf8"];
+  if (level < 66) return ["Fase B — Dedicado", "B", "#818cf8"];
+  if (level < 86) return ["Fase A — Disciplinado", "A", "#f59e0b"];
+  if (level < 100) return ["Fase S — Exemplar", "S", "#ef4444"];
+  if (level < 150) return ["Fase S+ — Inabalável", "S+", "#ec4899"];
+  return ["Fase EX — Lendário", "EX", "#a855f7"];
 }
 
 function nivelDoXp(xp: number): [number, number, number, number, number] {
@@ -951,7 +951,7 @@ export async function getRpgStatus(date?: string): Promise<RpgStatusResponse> {
     ...(fisicoAtivo ? [questCardio] : []),
     {
       id: "quest_aim",
-      title: "Treino Mecânico de Mira",
+      title: "Treino de Mira",
       category: "Agilidade",
       current: Math.round(hoje.total_aim_time * 10) / 10,
       target: m.target_aim_minutes,
@@ -963,7 +963,7 @@ export async function getRpgStatus(date?: string): Promise<RpgStatusResponse> {
     },
     {
       id: "quest_combat",
-      title: "Prática Competitiva In-Game (DMs & Ranqueadas)",
+      title: "Partidas (DMs & Ranqueadas)",
       category: "Agilidade",
       current: efetivasHoje,
       target: metaJogo,
@@ -987,12 +987,12 @@ export async function getRpgStatus(date?: string): Promise<RpgStatusResponse> {
     },
   ].filter((q) => q.target > 0); // meta zerada no perfil = missão desligada
   const tudo = quests.every((q) => q.completed);
-  const nome = m.rpg_player_name || "Atleta";
+  const nome = m.rpg_player_name || "Você";
   const logs = [
-    `[AUDITORIA] Atleta ${nome} ativo. Tier: ${rankLetra} (Nível ${level}).`,
+    `${nome}: nível ${level}, fase ${rankLetra}.`,
     tudo
-      ? "[AUDITORIA] [CONCLUÍDO] Todas as metas da rotina de hoje foram validadas!"
-      : `[AUDITORIA] Restam ${quests.filter((q) => !q.completed).length} metas diárias para completar a rotina.`,
+      ? "Todas as metas de hoje foram cumpridas!"
+      : `Faltam ${quests.filter((q) => !q.completed).length} metas para fechar o dia.`,
   ];
 
   return {
