@@ -6,6 +6,7 @@ import { ligarSincronizacaoAutomatica } from "@/data/autosync";
 import { ligarNuvemAutomatica } from "@/data/nuvem";
 import { iniciarTema } from "@/lib/tema";
 import { iniciarInstalacao } from "@/lib/instalar";
+import { ligarLembretes } from "@/data/notificacoes";
 import "./index.css";
 
 iniciarTema();
@@ -22,4 +23,6 @@ iniciarStore().finally(() => {
   ligarSincronizacaoAutomatica();
   // Junta com a cópia da nuvem, se a sincronização entre aparelhos estiver ligada.
   ligarNuvemAutomatica();
+  // Lembretes configurados em Ajustes > Notificações (saem com o site ou o app aberto).
+  ligarLembretes();
 });

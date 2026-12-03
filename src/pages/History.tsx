@@ -47,10 +47,10 @@ import {
 
 type Aba = 'valorant'|'kovaaks'|'aimlab'|'aimbeast'|'anotacoes'|'mentalidade';
 const ABAS: { id: Aba; nome: string; ativa: string }[] = [
-  { id: 'valorant', nome: 'Partidas de Valorant', ativa: 'border-primary text-primary' },
-  { id: 'kovaaks', nome: "Sessões de KovaaK's", ativa: 'border-primary text-primary' },
-  { id: 'aimlab', nome: 'Sessões de Aim Lab', ativa: 'border-emerald-400 text-emerald-400' },
-  { id: 'aimbeast', nome: 'Sessões de Aimbeast', ativa: 'border-purple-400 text-purple-400' },
+  { id: 'valorant', nome: 'Valorant', ativa: 'border-primary text-primary' },
+  { id: 'kovaaks', nome: "KovaaK's", ativa: 'border-primary text-primary' },
+  { id: 'aimlab', nome: 'Aim Lab', ativa: 'border-emerald-400 text-emerald-400' },
+  { id: 'aimbeast', nome: 'Aimbeast', ativa: 'border-purple-400 text-purple-400' },
   { id: 'anotacoes', nome: 'Anotações', ativa: 'border-purple-400 text-purple-400' },
   { id: 'mentalidade', nome: 'Mentalidade', ativa: 'border-sky-400 text-sky-400' },
 ];

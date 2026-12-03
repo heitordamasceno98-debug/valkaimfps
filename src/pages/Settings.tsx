@@ -23,10 +23,12 @@ import {
   Upload,
   User,
   X,
+  Bell,
 } from "lucide-react";
 import Header from "@/components/layout/Header";
 import ValorantHenrik from "@/components/common/ValorantHenrik";
 import SincronizarAparelhos from "@/components/common/SincronizarAparelhos";
+import Notificacoes from "@/components/common/Notificacoes";
 import { configNuvem } from "@/data/nuvem";
 import { EscolhaTema } from "@/components/common/TemaControles";
 import InstalarApp from "@/components/common/InstalarApp";
@@ -416,6 +418,20 @@ export default function Settings() {
             </div>
           </div>
           <SincronizarAparelhos avisar={avisar} />
+        </section>
+
+        {/* ── Notificações ── */}
+        <section className={cartao}>
+          <div className={titulo}>
+            <Bell className="w-5 h-5 text-primary" />
+            <div>
+              <h3 className="font-bold text-foreground">Notificações</h3>
+              <p className="text-xs text-muted-foreground">
+                Escolha o que lembrar, em que horários e em quais dias. Vale só para este aparelho.
+              </p>
+            </div>
+          </div>
+          <Notificacoes avisar={avisar} />
         </section>
 
         {/* ── Seus dados ── */}

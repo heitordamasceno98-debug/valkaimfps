@@ -55,3 +55,17 @@ self.addEventListener('fetch', (event) => {
       .catch(() => caches.match(request.mode === 'navigate' ? '/' : request))
   );
 });
+
+// Lembretes: tocar na notificação abre (ou traz para frente) o ValkAim
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || '/';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((janelas) => {
+      for (const j of janelas) {
+        if (new URL(j.url).origin === self.location.origin && 'focus' in j) return j.focus();
+      }
+      return self.clients.openWindow(url);
+    })
+  );
+});
