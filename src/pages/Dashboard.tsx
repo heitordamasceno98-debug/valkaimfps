@@ -412,14 +412,19 @@ export default function Dashboard() {
   const aimExtraWidth = isAimOverachieved ? (extraAimMinutes / totalAim) * 100 : 0;
 
   // DMs & Gameplay Diária & Excedente
-  const targetDms = summary.target_dms || 3;
-  const effectiveDms = Number((summary.effective_dms ?? (summary.dms_played + (summary.comp_played * 0.5))).toFixed(1));
+  // DM e competitiva contam igual; a meta é a soma das duas definidas no perfil
+  const targetDms = summary.target_partidas ?? (summary.target_dms + summary.target_comp_matches);
+  const effectiveDms = summary.dms_played + summary.comp_played;
   const rawDmPercent = targetDms > 0 ? Math.round((effectiveDms / targetDms) * 100) : 0;
-  const isDmOverachieved = effectiveDms > targetDms;
+  const isDmOverachieved = targetDms > 0 && effectiveDms > targetDms;
   const extraDms = isDmOverachieved ? Number((effectiveDms - targetDms).toFixed(1)) : 0;
   const extraDmPercent = isDmOverachieved ? rawDmPercent - 100 : 0;
   const dmBaseWidth = isDmOverachieved ? (targetDms / effectiveDms) * 100 : Math.min(100, rawDmPercent);
   const dmExtraWidth = isDmOverachieved ? (extraDms / effectiveDms) * 100 : 0;
+
+  // Meta 0 no perfil = não acompanha aquele tipo; o contador só aparece se já houver partida no dia
+  const mostrarDm = summary.target_dms > 0 || summary.dms_played > 0 || summary.target_comp_matches === 0;
+  const mostrarComp = summary.target_comp_matches > 0 || summary.comp_played > 0 || summary.target_dms === 0;
 
   const vodPercent = Math.min(100, Math.round((summary.vod_review_minutes / (summary.target_vod_minutes || 30)) * 100));
   const targetPhysical = summary.target_cardio_minutes || 30;
@@ -632,7 +637,7 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {/* Deathmatches & Combate (2:1 com Ranqueadas) */}
+          {/* Partidas no jogo: DM e competitiva contam igual */}
           <div className={`bg-card border p-4 rounded-2xl flex flex-col justify-between space-y-3 transition-all ${
             isDmOverachieved ? 'border-rose-500/40 shadow-[0_0_20px_rgba(244,63,94,0.08)]' : 'border-border'
           }`}>
@@ -653,11 +658,11 @@ export default function Dashboard() {
             <div>
               <div className="flex items-baseline justify-between">
                 <div className="text-xl font-bold text-foreground">
-                  {effectiveDms} <span className="text-xs text-muted-foreground font-normal">/ {targetDms} DMs equiv.</span>
+                  {effectiveDms} <span className="text-xs text-muted-foreground font-normal">/ {targetDms} partidas</span>
                 </div>
                 {isDmOverachieved && (
                   <span className="text-xs font-bold font-mono text-amber-400 flex items-center gap-1">
-                    +{extraDms} DM{extraDms > 1 ? 's' : ''} além da meta
+                    +{extraDms} partida{extraDms > 1 ? 's' : ''} além da meta
                   </span>
                 )}
               </div>
@@ -672,7 +677,7 @@ export default function Dashboard() {
                   {isDmOverachieved && (
                     <div 
                       className="absolute right-0 top-0 bottom-0 w-0.5 bg-white shadow-[0_0_6px_#fff] z-10" 
-                      title={`Meta diária: ${targetDms} DMs (100%)`}
+                      title={`Meta diária: ${targetDms} partidas (100%)`}
                     />
                   )}
                 </div>
@@ -690,15 +695,15 @@ export default function Dashboard() {
               {/* Sub-legenda de Meta vs Excedente */}
               {isDmOverachieved ? (
                 <div className="flex justify-between items-center text-[10px] font-mono text-muted-foreground mt-1.5 pt-0.5">
-                  <span className="text-rose-400/90 font-medium">Meta: {targetDms} DMs (100% ✓)</span>
+                  <span className="text-rose-400/90 font-medium">Meta: {targetDms} partidas (100% ✓)</span>
                   <span className="text-amber-400 font-bold">+{extraDms} DMs extra (+{extraDmPercent}%)</span>
                 </div>
               ) : null}
             </div>
 
             <div className="text-[11px] text-muted-foreground flex justify-between pt-1 border-t border-border/40">
-              <span>DMs: {summary.dms_played}</span>
-              <span title="2 partidas competitivas contam como 1 DM">Comp (2:1): {summary.comp_played} (+{summary.comp_played * 0.5})</span>
+              <span>DMs: {summary.dms_played} / {summary.target_dms}</span>
+              <span>Comps: {summary.comp_played} / {summary.target_comp_matches}</span>
             </div>
           </div>
 
@@ -1048,7 +1053,7 @@ export default function Dashboard() {
               <Crosshair className="w-5 h-5 text-rose-400" /> Prática no jogo (Valorant)
             </h3>
             <div className="flex flex-wrap items-center gap-3">
-              <span className="text-xs text-muted-foreground">1 ranqueada vale meia DM na meta</span>
+              <span className="text-xs text-muted-foreground">DM e ranqueada contam igual na meta</span>
               {temChaveHenrik && (
                 <button
                   onClick={handleSyncPartidas}
@@ -1089,7 +1094,8 @@ export default function Dashboard() {
           </div>
           )}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+          <div className={`grid grid-cols-1 gap-6 pt-2 ${mostrarDm && mostrarComp ? "md:grid-cols-2" : ""}`}>
+            {mostrarDm && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <h4 className="font-medium text-foreground text-sm">Deathmatches (DMs)</h4>
@@ -1114,6 +1120,8 @@ export default function Dashboard() {
                 </button>
               </div>
             </div>
+            )}
+            {mostrarComp && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <h4 className="font-medium text-foreground text-sm">Competitivo / Ranqueadas</h4>
@@ -1138,6 +1146,7 @@ export default function Dashboard() {
                 </button>
               </div>
             </div>
+            )}
           </div>
         </section>
 
@@ -1149,7 +1158,10 @@ export default function Dashboard() {
                 <BookOpen className="w-5 h-5 text-purple-400" /> Anotações Diárias & Aprendizados
               </h3>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Reflexões, lições do dia e validação de leitura diária
+                Reflexões, lições do dia e validação de leitura diária ·{" "}
+                <Link to="/history?aba=anotacoes" className="font-semibold text-purple-400 hover:underline">
+                  Ver anotações anteriores →
+                </Link>
               </p>
             </div>
             <div className="flex items-center gap-3">

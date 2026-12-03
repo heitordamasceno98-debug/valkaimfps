@@ -104,7 +104,10 @@ export interface DailySummary {
   target_dms: number;
   comp_played: number;
   target_comp_matches: number;
+  /** Partidas que contam na meta do dia: DM e competitiva valem o mesmo (1 cada). */
   effective_dms?: number;
+  /** Meta de partidas do dia = DMs + ranqueadas definidas no perfil. */
+  target_partidas?: number;
 
   // VOD & Análise
   vod_review_minutes: number;
@@ -497,6 +500,11 @@ export async function updateRoutineConfig(config: Partial<RoutineConfig>): Promi
 
 /* ─── Rotina diária ──────────────────────────────────── */
 
+/** Meta diária de partidas: DM e competitiva contam igual; a pessoa escolhe quantas de cada no perfil. */
+export function metaPartidas(m: { target_dms?: number; target_comp_matches?: number }): number {
+  return Math.max(0, m.target_dms || 0) + Math.max(0, m.target_comp_matches || 0);
+}
+
 function calcularDisciplina(p: {
   water: number;
   cardioDone: boolean;
@@ -516,6 +524,7 @@ function calcularDisciplina(p: {
   if (m.target_water_ml > 0) score += Math.min(1, p.water / m.target_water_ml) * 15;
 
   const fisicoAtivo = m.treino_fisico_ativo !== false;
+  const metaJogo = metaPartidas(m);
   if (fisicoAtivo) {
     const cardioOk = p.cardioDone || (m.target_cardio_minutes > 0 && p.cardioMin >= m.target_cardio_minutes);
     const pesoCardio = ehDiaDeSemana(p.date) ? 7.5 : 15;
@@ -529,12 +538,12 @@ function calcularDisciplina(p: {
   if (p.stretching) score += 4;
   if (m.the_range_ativo !== false && p.range) score += 4;
 
-  const efetivas = p.dms + p.comp * 0.5;
-  if (m.target_dms > 0) score += Math.min(1, efetivas / m.target_dms) * 15;
+  const partidas = p.dms + p.comp;
+  if (metaJogo > 0) score += Math.min(1, partidas / metaJogo) * 15;
   if (m.target_vod_minutes > 0) score += Math.min(1, p.vod / m.target_vod_minutes) * 20;
 
   // Itens desligados no perfil saem da conta: o que sobra vale 100 sozinho
-  const maximo = 100 - (m.the_range_ativo === false ? 4 : 0) - (fisicoAtivo ? 0 : 15);
+  const maximo = 100 - (m.the_range_ativo === false ? 4 : 0) - (fisicoAtivo ? 0 : 15) - (metaJogo > 0 ? 0 : 15);
   score = (score * 100) / maximo;
   return Math.min(100, Math.max(0, Math.round(score)));
 }
@@ -598,7 +607,8 @@ function resumoDoDia(date: string): DailySummary {
     target_dms: m.target_dms,
     comp_played: comp,
     target_comp_matches: m.target_comp_matches,
-    effective_dms: Math.round((dms + comp * 0.5) * 10) / 10,
+    effective_dms: dms + comp,
+    target_partidas: metaPartidas(m),
     vod_review_minutes: r.vod_review_minutes,
     target_vod_minutes: m.target_vod_minutes,
     vod_notes: r.vod_notes,
@@ -651,6 +661,7 @@ export interface DailyHistoryPoint {
   comp_played: number;
   effective_dms: number;
   target_dms: number;
+  target_partidas: number;
   vod_review_minutes: number;
   target_vod_minutes: number;
 }
@@ -691,6 +702,7 @@ export async function getDailyHistory(endDate: string, days: number = 14): Promi
       comp_played: s.comp_played,
       effective_dms: s.effective_dms ?? 0,
       target_dms: s.target_dms,
+      target_partidas: s.target_partidas ?? s.target_dms,
       vod_review_minutes: s.vod_review_minutes,
       target_vod_minutes: s.target_vod_minutes,
     });
@@ -764,6 +776,13 @@ export async function getRpgStatus(date?: string): Promise<RpgStatusResponse> {
   const alvo = date ?? hojeISO();
   const inicio = m.system_start_date || alvo;
   const fisicoAtivo = m.treino_fisico_ativo !== false;
+  const metaJogo = metaPartidas(m);
+  const metasAtivas =
+    (m.target_water_ml > 0 ? 1 : 0) +
+    (fisicoAtivo ? 1 : 0) +
+    (m.target_aim_minutes > 0 ? 1 : 0) +
+    (metaJogo > 0 ? 1 : 0) +
+    (m.target_vod_minutes > 0 ? 1 : 0);
 
   const somaPorData = <T extends { date: string }>(lista: T[], valor: (x: T) => number) => {
     const out = new Map<string, number>();
@@ -804,7 +823,7 @@ export async function getRpgStatus(date?: string): Promise<RpgStatusResponse> {
     const at = (alTempo.get(dia) ?? 0) + (r?.aimlab_time_minutes ?? 0);
     const aimDia = kt + at + (abTempo.get(dia) ?? 0) + (r?.aimbeast_time_minutes ?? 0);
     const aimQtd = (kovQtd.get(dia) ?? 0) + (alQtd.get(dia) ?? 0) + (abQtd.get(dia) ?? 0);
-    const efetivas = (dmsPorData.get(dia) ?? 0) + (compPorData.get(dia) ?? 0) * 0.5;
+    const efetivas = (dmsPorData.get(dia) ?? 0) + (compPorData.get(dia) ?? 0);
 
     let waterXp = Math.min(60, Math.floor(water / 50));
     if (m.target_water_ml > 0 && water >= m.target_water_ml) {
@@ -847,7 +866,7 @@ export async function getRpgStatus(date?: string): Promise<RpgStatusResponse> {
       aimXp += 20;
     }
     let combatXp = Math.floor(efetivas * 25);
-    if (m.target_dms > 0 && efetivas >= m.target_dms) {
+    if (metaJogo > 0 && efetivas >= metaJogo) {
       combatXp += 40;
       agi += 3;
     } else if (efetivas > 0) agi += Math.min(2, Math.floor(efetivas));
@@ -864,10 +883,10 @@ export async function getRpgStatus(date?: string): Promise<RpgStatusResponse> {
     if (m.target_water_ml > 0 && water >= m.target_water_ml) metasDia++;
     if (fisicoAtivo && (ehDiaDeSemana(dia) ? cardioOk && workout : cardioOk)) metasDia++;
     if (m.target_aim_minutes > 0 && aimDia >= m.target_aim_minutes) metasDia++;
-    if (m.target_dms > 0 && efetivas >= m.target_dms) metasDia++;
+    if (metaJogo > 0 && efetivas >= metaJogo) metasDia++;
     if (m.target_vod_minutes > 0 && vod >= m.target_vod_minutes) metasDia++;
-    // Dia cheio = 4 das 5 metas; sem treino físico, 3 das 4
-    if (metasDia >= (fisicoAtivo ? 4 : 3)) {
+    // Dia cheio = todas as metas ativas menos uma (4 de 5 com tudo ligado)
+    if (metasDia >= Math.max(1, metasAtivas - 1)) {
       dis += 4;
       seguidos++;
       streak = seguidos;
@@ -947,9 +966,9 @@ export async function getRpgStatus(date?: string): Promise<RpgStatusResponse> {
       title: "Prática Competitiva In-Game (DMs & Ranqueadas)",
       category: "Agilidade",
       current: efetivasHoje,
-      target: m.target_dms,
-      unit: "DMs equiv.",
-      completed: m.target_dms > 0 && efetivasHoje >= m.target_dms,
+      target: metaJogo,
+      unit: "partidas",
+      completed: metaJogo > 0 && efetivasHoje >= metaJogo,
       xp_reward: 50,
       attribute_reward: "+3 AGI",
       icon: "Swords",
@@ -966,7 +985,7 @@ export async function getRpgStatus(date?: string): Promise<RpgStatusResponse> {
       attribute_reward: "+3 PER",
       icon: "BookOpen",
     },
-  ];
+  ].filter((q) => q.target > 0); // meta zerada no perfil = missão desligada
   const tudo = quests.every((q) => q.completed);
   const nome = m.rpg_player_name || "Atleta";
   const logs = [
@@ -1199,7 +1218,28 @@ export async function getLatestExerciseStats(): Promise<Record<string, ExerciseH
   return out;
 }
 
+/* ─── Anotações do dia (histórico) ───────────────────── */
+
+export interface AnotacaoDia {
+  /** Número do dia (AAAAMMDD), só para servir de chave na lista. */
+  id: number;
+  date: string;
+  texto: string;
+  vod_minutes: number;
+}
+
+export async function getAnotacoes(): Promise<AnotacaoDia[]> {
+  return getDados()
+    .diario.filter((r) => (r.vod_notes ?? "").trim())
+    .map((r) => ({ id: Number(r.date.replace(/-/g, "")), date: r.date, texto: (r.vod_notes ?? "").trim(), vod_minutes: r.vod_review_minutes }))
+    .sort((a, b) => b.date.localeCompare(a.date));
+}
+
 /* ─── Diário de Mentalidade ──────────────────────────── */
+
+export async function getAllThoughtRecords(): Promise<ThoughtRecord[]> {
+  return getThoughtRecords(Infinity);
+}
 
 export async function getThoughtRecords(limit = 5): Promise<ThoughtRecord[]> {
   return [...getDados().mentalidade]

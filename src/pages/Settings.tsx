@@ -23,10 +23,12 @@ import {
   Upload,
   User,
   X,
+  Bell,
 } from "lucide-react";
 import Header from "@/components/layout/Header";
 import ValorantHenrik from "@/components/common/ValorantHenrik";
 import SincronizarAparelhos from "@/components/common/SincronizarAparelhos";
+import Notificacoes from "@/components/common/Notificacoes";
 import { configNuvem } from "@/data/nuvem";
 import { EscolhaTema } from "@/components/common/TemaControles";
 import InstalarApp from "@/components/common/InstalarApp";
@@ -94,8 +96,8 @@ type Aviso = { tipo: "ok" | "erro"; texto: string } | null;
 const CAMPOS_METAS: { chave: keyof Metas; rotulo: string; dica: string; passo: number }[] = [
   { chave: "target_water_ml", rotulo: "Água (ml)", dica: "Padrão: 3000 ml", passo: 250 },
   { chave: "target_aim_minutes", rotulo: "Treino de mira (min)", dica: "KovaaK's + Aim Lab + outros", passo: 5 },
-  { chave: "target_dms", rotulo: "Deathmatches por dia", dica: "1 ranqueada vale meia DM", passo: 1 },
-  { chave: "target_comp_matches", rotulo: "Ranqueadas por dia", dica: "Só para acompanhar", passo: 1 },
+  { chave: "target_dms", rotulo: "Deathmatches por dia", dica: "DM e ranqueada contam igual; 0 = não acompanho", passo: 1 },
+  { chave: "target_comp_matches", rotulo: "Ranqueadas por dia", dica: "Somam com as DMs na meta de partidas; 0 = não acompanho", passo: 1 },
   { chave: "target_vod_minutes", rotulo: "VOD / estudo (min)", dica: "Revisão de partida ou leitura", passo: 5 },
   { chave: "target_cardio_minutes", rotulo: "Cardio (min)", dica: "Esteira, bike, caminhada", passo: 5 },
 ];
@@ -416,6 +418,20 @@ export default function Settings() {
             </div>
           </div>
           <SincronizarAparelhos avisar={avisar} />
+        </section>
+
+        {/* ── Notificações ── */}
+        <section className={cartao}>
+          <div className={titulo}>
+            <Bell className="w-5 h-5 text-primary" />
+            <div>
+              <h3 className="font-bold text-foreground">Notificações</h3>
+              <p className="text-xs text-muted-foreground">
+                Escolha o que lembrar, em que horários e em quais dias. Vale só para este aparelho.
+              </p>
+            </div>
+          </div>
+          <Notificacoes avisar={avisar} />
         </section>
 
         {/* ── Seus dados ── */}
