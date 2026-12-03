@@ -16,7 +16,9 @@ import {
   BookOpen,
   RotateCcw,
   Activity,
-  Dumbbell
+  Dumbbell,
+  RefreshCw,
+  Loader2
 } from "lucide-react";
 import { 
   getDailySummary, 
@@ -38,6 +40,7 @@ import {
   playLevelUpSound
 } from "@/lib/soundEffects";
 import { getDados } from "@/data/store";
+import { configHenrik, sincronizarHenrik } from "@/data/henrikdev";
 import StatusWindow from "@/components/rpg/StatusWindow";
 import DailyQuestsCard from "@/components/rpg/DailyQuestsCard";
 import StretchingRoutineCard from "@/components/daily/StretchingRoutineCard";
@@ -56,6 +59,7 @@ export default function Dashboard() {
   
   const [selectedDate, setSelectedDate] = useState<string>(todayStr);
   const isToday = selectedDate === todayStr;
+  const fisicoAtivo = getDados().metas.treino_fisico_ativo !== false;
   
   const [summary, setSummary] = useState<DailySummary>({
     date: selectedDate,
@@ -358,6 +362,31 @@ export default function Dashboard() {
       await fetchRpgStatus();
     } catch (err) {
       console.error("Erro ao registrar partida:", err);
+    }
+  };
+
+  // Sincronizar DMs e ranqueadas pela HenrikDev (só aparece com chave salva nos Ajustes)
+  const temChaveHenrik = !!configHenrik()?.chave;
+  const [sincronizandoPartidas, setSincronizandoPartidas] = useState(false);
+  const [avisoSync, setAvisoSync] = useState<{ tipo: "ok" | "erro"; texto: string } | null>(null);
+  const handleSyncPartidas = async () => {
+    setSincronizandoPartidas(true);
+    setAvisoSync(null);
+    try {
+      const r = await sincronizarHenrik();
+      const entraram = r.novas + r.completadas;
+      setAvisoSync({
+        tipo: "ok",
+        texto: entraram
+          ? `${entraram} partida(s) sincronizada(s)${r.completadas ? `, ${r.completadas} lançada(s) à mão completada(s)` : ""}.`
+          : "Nenhuma partida nova. Tudo em dia.",
+      });
+      await fetchSummary();
+      await fetchRpgStatus();
+    } catch (err) {
+      setAvisoSync({ tipo: "erro", texto: err instanceof Error ? err.message : String(err) });
+    } finally {
+      setSincronizandoPartidas(false);
     }
   };
 
@@ -688,8 +717,8 @@ export default function Dashboard() {
             onToggle={() => isToday && handleToggleHabit('stretching_done')}
           />
 
-          {/* Sono e Treino Físico (Linha Inferior em 2 Colunas) */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* Sono e Treino Físico (Linha Inferior em 2 Colunas; só Sono quando o treino físico está desligado no perfil) */}
+          <div className={`grid grid-cols-1 gap-4 ${fisicoAtivo ? "md:grid-cols-2" : ""}`}>
             
             {/* Sono */}
             <div className="p-4 rounded-xl border border-border bg-secondary/40 flex flex-col justify-between space-y-3">
@@ -780,7 +809,8 @@ export default function Dashboard() {
               )}
             </div>
 
-            {/* Treino Físico: Cardio Diário & Musculação Seg-Sex */}
+            {/* Treino Físico: Cardio Diário & Musculação Seg-Sex (some quando desligado no perfil) */}
+            {fisicoAtivo && (
             <div className={`p-4 rounded-xl border flex flex-col justify-between space-y-3 transition-all ${
               (summary.is_weekday ? (summary.cardio_done && summary.workout_done) : summary.cardio_done)
                 ? 'bg-emerald-500/10 border-emerald-500/30' 
@@ -897,6 +927,7 @@ export default function Dashboard() {
                 </div>
               )}
             </div>
+            )}
 
           </div>
         </section>
@@ -1016,8 +1047,26 @@ export default function Dashboard() {
             <h3 className="font-semibold text-foreground flex items-center gap-2">
               <Crosshair className="w-5 h-5 text-rose-400" /> Prática no jogo (Valorant)
             </h3>
-            <span className="text-xs text-muted-foreground">1 ranqueada vale meia DM na meta</span>
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="text-xs text-muted-foreground">1 ranqueada vale meia DM na meta</span>
+              {temChaveHenrik && (
+                <button
+                  onClick={handleSyncPartidas}
+                  disabled={sincronizandoPartidas}
+                  title="Puxa seus últimos Deathmatches e Competitivos pela HenrikDev"
+                  className="px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 transition-colors disabled:opacity-50"
+                >
+                  {sincronizandoPartidas ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
+                  {sincronizandoPartidas ? "Sincronizando…" : "Sincronizar partidas"}
+                </button>
+              )}
+            </div>
           </div>
+          {avisoSync && (
+            <div className={`text-xs px-3 py-2 rounded-lg border ${avisoSync.tipo === "erro" ? "text-red-400 border-red-500/30 bg-red-500/10" : "text-muted-foreground border-border bg-secondary/30"}`}>
+              {avisoSync.texto}
+            </div>
+          )}
 
           {/* The Range Toggle (some quando a pessoa desliga no perfil) */}
           {getDados().metas.the_range_ativo !== false && (
