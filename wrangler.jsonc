@@ -1,0 +1,13 @@
+// Usado só quando o site sobe como Worker com arquivos estáticos (Workers Builds / `npx wrangler deploy`).
+// No Cloudflare Pages este arquivo é ignorado: lá o fallback de SPA já é automático (não há 404.html)
+// e a sincronização entre aparelhos roda pelas Pages Functions em functions/.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "valkaimfps",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    // Rotas como /history e /settings devolvem o index.html (app de página única)
+    "not_found_handling": "single-page-application"
+  }
+}
