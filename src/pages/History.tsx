@@ -1,11 +1,26 @@
 import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { 
   Trash2,
   Edit2,
   X,
-  Save
+  Save,
+  ArrowRight
 } from "lucide-react";
 import Header from "@/components/layout/Header";
+import ListaPorDia, { PERIODOS_HISTORICO, inicioDoPeriodo } from "@/components/common/ListaPorDia";
+import { cn } from "@/lib/utils";
+
+const CHAVE_PERIODO = "valkaim-historico-periodo";
+function periodoSalvo(): number {
+  try {
+    const v = Number(localStorage.getItem(CHAVE_PERIODO));
+    return PERIODOS_HISTORICO.some((p) => p.dias === v) ? v : 30;
+  } catch {
+    return 30;
+  }
+}
+const minutos = (lista: { play_time_minutes: number }[]) => Math.round(lista.reduce((t, x) => t + (x.play_time_minutes || 0), 0));
 import { 
   getValorantMatches, 
   getKovaaksSessions, 
@@ -18,14 +33,34 @@ import {
   updateValorantMatch,
   updateKovaaksSession,
   updateAimlabSession,
+  getAnotacoes,
+  getAllThoughtRecords,
+  deleteThoughtRecord,
+  type AnotacaoDia,
+  type ThoughtRecord,
   type ValorantMatchRecord,
   type KovaaksSession,
   type AimlabSession,
   type AimbeastSession
 } from "@/api/client";
 
+type Aba = 'valorant'|'kovaaks'|'aimlab'|'aimbeast'|'anotacoes'|'mentalidade';
+const ABAS: { id: Aba; nome: string; ativa: string }[] = [
+  { id: 'valorant', nome: 'Partidas de Valorant', ativa: 'border-primary text-primary' },
+  { id: 'kovaaks', nome: "Sessões de KovaaK's", ativa: 'border-primary text-primary' },
+  { id: 'aimlab', nome: 'Sessões de Aim Lab', ativa: 'border-emerald-400 text-emerald-400' },
+  { id: 'aimbeast', nome: 'Sessões de Aimbeast', ativa: 'border-purple-400 text-purple-400' },
+  { id: 'anotacoes', nome: 'Anotações', ativa: 'border-purple-400 text-purple-400' },
+  { id: 'mentalidade', nome: 'Mentalidade', ativa: 'border-sky-400 text-sky-400' },
+];
+
 export default function History() {
-  const [activeTab, setActiveTab] = useState<'valorant'|'kovaaks'|'aimlab'|'aimbeast'>('valorant');
+  const [params, setParams] = useSearchParams();
+  const abaDaUrl = params.get('aba') as Aba | null;
+  const activeTab: Aba = ABAS.some((a) => a.id === abaDaUrl) ? abaDaUrl! : 'valorant';
+  const setActiveTab = (aba: Aba) => setParams(aba === 'valorant' ? {} : { aba }, { replace: true });
+  const [anotacoes, setAnotacoes] = useState<AnotacaoDia[]>([]);
+  const [mentalidade, setMentalidade] = useState<ThoughtRecord[]>([]);
   
   const [valorantMatches, setValorantMatches] = useState<ValorantMatchRecord[]>([]);
   const [kovaaksSessions, setKovaaksSessions] = useState<KovaaksSession[]>([]);
@@ -35,6 +70,17 @@ export default function History() {
   const [editingValorant, setEditingValorant] = useState<ValorantMatchRecord | null>(null);
   const [editingKovaaks, setEditingKovaaks] = useState<KovaaksSession | null>(null);
   const [editingAimlab, setEditingAimlab] = useState<AimlabSession | null>(null);
+  const [periodo, setPeriodoState] = useState<number>(periodoSalvo);
+  const setPeriodo = (dias: number) => {
+    setPeriodoState(dias);
+    try {
+      localStorage.setItem(CHAVE_PERIODO, String(dias));
+    } catch {
+      /* sem localStorage: só não lembra */
+    }
+  };
+  const desde = inicioDoPeriodo(periodo);
+  const noPeriodo = <T extends { date: string }>(lista: T[]) => (desde ? lista.filter((x) => x.date >= desde) : lista);
 
   const fetchData = async () => {
     try {
@@ -45,10 +91,14 @@ export default function History() {
         const data = await getKovaaksSessions();
         setKovaaksSessions(data);
       } else if (activeTab === 'aimlab') {
-        const data = await getAimlabSessions(200);
+        const data = await getAimlabSessions(Infinity);
         setAimlabSessions(data);
       } else if (activeTab === 'aimbeast') {
-        setAimbeastSessions(await getAimbeastSessions(300));
+        setAimbeastSessions(await getAimbeastSessions(Infinity));
+      } else if (activeTab === 'anotacoes') {
+        setAnotacoes(await getAnotacoes());
+      } else if (activeTab === 'mentalidade') {
+        setMentalidade(await getAllThoughtRecords());
       }
     } catch (err) {
       console.error("Failed to fetch history", err);
@@ -74,6 +124,12 @@ export default function History() {
   const handleDeleteAimbeast = async (id: number) => {
     if (!confirm("Deletar esta run do Aimbeast? Se ela ainda estiver nos arquivos do jogo, volta na próxima sincronização.")) return;
     await deleteAimbeastSession(id);
+    await fetchData();
+  };
+
+  const handleDeleteMentalidade = async (id: number) => {
+    if (!confirm("Apagar este registro de mentalidade?")) return;
+    await deleteThoughtRecord(id);
     await fetchData();
   };
 
@@ -108,70 +164,62 @@ export default function History() {
     <div className="flex flex-col h-full overflow-hidden">
       <Header
         title="Histórico de Treinos"
-        subtitle="Visualize, edite e remova dados registrados incorretamente."
+        subtitle="Partidas, treinos, anotações e mentalidade, dia a dia. Edite ou remova o que entrou errado."
       />
 
       <div className="p-6 max-w-6xl mx-auto w-full flex-1 overflow-hidden flex flex-col">
         {/* Tabs */}
-        <div className="flex gap-4 border-b border-border mb-6">
-          <button 
-            onClick={() => setActiveTab('valorant')}
-            className={`px-4 py-3 font-medium text-sm transition-colors border-b-2 ${
-              activeTab === 'valorant' 
-                ? 'border-primary text-primary' 
-                : 'border-transparent text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            Partidas de Valorant
-          </button>
-          <button 
-            onClick={() => setActiveTab('kovaaks')}
-            className={`px-4 py-3 font-medium text-sm transition-colors border-b-2 ${
-              activeTab === 'kovaaks' 
-                ? 'border-primary text-primary' 
-                : 'border-transparent text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            Sessões de KovaaK's
-          </button>
-          <button 
-            onClick={() => setActiveTab('aimlab')}
-            className={`px-4 py-3 font-medium text-sm transition-colors border-b-2 ${
-              activeTab === 'aimlab' 
-                ? 'border-emerald-400 text-emerald-400' 
-                : 'border-transparent text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            Sessões de Aim Lab
-          </button>
-          <button 
-            onClick={() => setActiveTab('aimbeast')}
-            className={`px-4 py-3 font-medium text-sm transition-colors border-b-2 ${
-              activeTab === 'aimbeast' 
-                ? 'border-purple-400 text-purple-400' 
-                : 'border-transparent text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            Sessões de Aimbeast
-          </button>
+        <div className="flex gap-2 sm:gap-4 border-b border-border mb-4 overflow-x-auto">
+          {ABAS.map((aba) => (
+            <button
+              key={aba.id}
+              onClick={() => setActiveTab(aba.id)}
+              className={`px-3 sm:px-4 py-3 font-medium text-sm whitespace-nowrap transition-colors border-b-2 ${
+                activeTab === aba.id ? aba.ativa : 'border-transparent text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              {aba.nome}
+            </button>
+          ))}
         </div>
-        
+
+        {/* Período */}
+        <div className="flex flex-wrap items-center gap-2 mb-4">
+          {PERIODOS_HISTORICO.map((p) => (
+            <button
+              key={p.dias}
+              onClick={() => setPeriodo(p.dias)}
+              className={cn(
+                "px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-colors",
+                periodo === p.dias
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "bg-secondary/40 text-muted-foreground border-border hover:text-foreground",
+              )}
+            >
+              {p.nome}
+            </button>
+          ))}
+        </div>
+
         {/* Content */}
         <div className="flex-1 overflow-y-auto pr-2 pb-10">
           {activeTab === 'valorant' && (
-            <div className="space-y-3">
-              {valorantMatches.length === 0 && (
-                <div className="text-center p-10 text-muted-foreground">Nenhuma partida registrada.</div>
-              )}
-              {valorantMatches.map(match => (
-                <div key={match.id} className="bg-card border border-border p-4 rounded-xl flex items-center justify-between group">
+            <ListaPorDia
+              itens={noPeriodo(valorantMatches)}
+              vazio="Nenhuma partida nesse período."
+              resumo={(dia) => {
+                const dms = dia.filter((m) => m.match_type.toLowerCase() === "dm").length;
+                return `${dms} DM${dms === 1 ? "" : "s"} · ${dia.length - dms} comp${dia.length - dms === 1 ? "" : "s"}`;
+              }}
+              renderItem={match => (
+                <div key={match.id} className="bg-secondary/30 border border-border px-4 py-3 rounded-lg flex items-center justify-between group">
                   <div className="flex flex-col gap-1">
                     <span className="font-semibold flex items-center gap-2">
                       {match.map || "Mapa Desconhecido"} 
                       <span className="text-xs bg-muted text-muted-foreground px-2 py-0.5 rounded font-bold uppercase">{match.match_type}</span>
                     </span>
                     <span className="text-sm text-muted-foreground">
-                      Data: {match.date} | KDA: {match.kda} | HS: {match.hs_percent}% | Score: {match.score || 0}
+                      KDA: {match.kda} | HS: {match.hs_percent}% | Score: {match.score || 0}
                     </span>
                   </div>
                   <div className="flex items-center gap-2 opacity-50 group-hover:opacity-100 transition-opacity">
@@ -183,21 +231,21 @@ export default function History() {
                     </button>
                   </div>
                 </div>
-              ))}
-            </div>
+              )}
+            />
           )}
           
           {activeTab === 'kovaaks' && (
-            <div className="space-y-3">
-              {kovaaksSessions.length === 0 && (
-                <div className="text-center p-10 text-muted-foreground">Nenhuma sessão registrada.</div>
-              )}
-              {kovaaksSessions.map(session => (
-                <div key={session.id} className="bg-card border border-border p-4 rounded-xl flex items-center justify-between group">
+            <ListaPorDia
+              itens={noPeriodo(kovaaksSessions)}
+              vazio="Nenhuma sessão nesse período."
+              resumo={(dia) => `${dia.length} run(s) · ${minutos(dia)} min`}
+              renderItem={session => (
+                <div key={session.id} className="bg-secondary/30 border border-border px-4 py-3 rounded-lg flex items-center justify-between group">
                   <div className="flex flex-col gap-1">
                     <span className="font-semibold text-blue-400">{session.scenario_name}</span>
                     <span className="text-sm text-muted-foreground">
-                      Data: {session.date} | Score: {session.score} | Duração: {session.play_time_minutes} min
+                      Score: {session.score} | Duração: {session.play_time_minutes} min
                     </span>
                   </div>
                   <div className="flex items-center gap-2 opacity-50 group-hover:opacity-100 transition-opacity">
@@ -209,21 +257,21 @@ export default function History() {
                     </button>
                   </div>
                 </div>
-              ))}
-            </div>
+              )}
+            />
           )}
 
           {activeTab === 'aimlab' && (
-            <div className="space-y-3">
-              {aimlabSessions.length === 0 && (
-                <div className="text-center p-10 text-muted-foreground">Nenhuma sessão do Aim Lab registrada.</div>
-              )}
-              {aimlabSessions.map(session => (
-                <div key={session.id} className="bg-card border border-border p-4 rounded-xl flex items-center justify-between group">
+            <ListaPorDia
+              itens={noPeriodo(aimlabSessions)}
+              vazio="Nenhuma sessão do Aim Lab nesse período."
+              resumo={(dia) => `${dia.length} run(s) · ${minutos(dia)} min`}
+              renderItem={session => (
+                <div key={session.id} className="bg-secondary/30 border border-border px-4 py-3 rounded-lg flex items-center justify-between group">
                   <div className="flex flex-col gap-1">
                     <span className="font-semibold text-emerald-400">{session.task_name}</span>
                     <span className="text-sm text-muted-foreground">
-                      Data: {session.date} | Score: {Math.round(session.score).toLocaleString()} {session.accuracy !== null && session.accuracy !== undefined ? `| Precisão: ${session.accuracy}%` : ''} | Duração: {session.play_time_minutes} min
+                      Score: {Math.round(session.score).toLocaleString()} {session.accuracy !== null && session.accuracy !== undefined ? `| Precisão: ${session.accuracy}%` : ''} | Duração: {session.play_time_minutes} min
                     </span>
                   </div>
                   <div className="flex items-center gap-2 opacity-50 group-hover:opacity-100 transition-opacity">
@@ -235,24 +283,24 @@ export default function History() {
                     </button>
                   </div>
                 </div>
-              ))}
-            </div>
+              )}
+            />
           )}
 
           {activeTab === 'aimbeast' && (
-            <div className="space-y-3">
-              {aimbeastSessions.length === 0 && (
-                <div className="text-center p-10 text-muted-foreground">Nenhuma run do Aimbeast. Importe em Dados e ajustes.</div>
-              )}
-              {aimbeastSessions.map(session => (
-                <div key={session.id} className="bg-card border border-border p-4 rounded-xl flex items-center justify-between group">
+            <ListaPorDia
+              itens={noPeriodo(aimbeastSessions)}
+              vazio="Nenhuma run do Aimbeast nesse período. Importe em Dados e ajustes."
+              resumo={(dia) => `${dia.length} run(s) · ${minutos(dia)} min`}
+              renderItem={session => (
+                <div key={session.id} className="bg-secondary/30 border border-border px-4 py-3 rounded-lg flex items-center justify-between group">
                   <div className="flex flex-col gap-1">
                     <span className="font-semibold text-purple-400 flex items-center gap-2">
                       {session.scenario_name}
                       {session.modo && <span className="text-xs bg-muted text-muted-foreground px-2 py-0.5 rounded font-bold uppercase">{session.modo}</span>}
                     </span>
                     <span className="text-sm text-muted-foreground">
-                      Data: {session.date} | Score: {session.score} {session.accuracy !== null && session.accuracy !== undefined ? `| Precisão: ${session.accuracy}%` : ''} | Duração: {session.play_time_minutes} min
+                      Score: {session.score} {session.accuracy !== null && session.accuracy !== undefined ? `| Precisão: ${session.accuracy}%` : ''} | Duração: {session.play_time_minutes} min
                     </span>
                   </div>
                   <div className="flex items-center gap-2 opacity-50 group-hover:opacity-100 transition-opacity">
@@ -261,8 +309,58 @@ export default function History() {
                     </button>
                   </div>
                 </div>
-              ))}
-            </div>
+              )}
+            />
+          )}
+
+          {activeTab === 'anotacoes' && (
+            <ListaPorDia
+              itens={noPeriodo(anotacoes)}
+              vazio="Nenhuma anotação nesse período. Escreva no painel, em Anotações Diárias, e clique em Salvar Anotações."
+              resumo={(dia) => (dia[0].vod_minutes ? `${Math.round(dia[0].vod_minutes)} min de estudo` : "anotação")}
+              renderItem={(n) => (
+                <p key={n.id} className="bg-secondary/30 border border-border px-4 py-3 rounded-lg text-sm whitespace-pre-wrap break-words">
+                  {n.texto}
+                </p>
+              )}
+            />
+          )}
+
+          {activeTab === 'mentalidade' && (
+            <ListaPorDia
+              itens={noPeriodo(mentalidade)}
+              vazio="Nenhum registro de mentalidade nesse período. Registre no painel, em Diário de Mentalidade."
+              resumo={(dia) => `${dia.length} registro(s)`}
+              renderItem={(r) => (
+                <div key={r.id} className="bg-secondary/30 border border-border px-4 py-3 rounded-lg group flex items-start gap-3">
+                  <div className="flex-1 grid grid-cols-1 md:grid-cols-[1fr_auto_1fr_auto_1fr] gap-2 items-start text-xs">
+                    <div>
+                      <span className="block text-[10px] uppercase font-bold text-muted-foreground mb-0.5">Pensamento</span>
+                      <p className="text-rose-300 whitespace-pre-wrap break-words">{r.negative_thought}</p>
+                    </div>
+                    <ArrowRight className="hidden md:block w-3.5 h-3.5 mt-4 text-muted-foreground" />
+                    <div className="space-y-1.5">
+                      <span className="block text-[10px] uppercase font-bold text-muted-foreground">Prova</span>
+                      {r.evidence_text && <p className="text-amber-200 whitespace-pre-wrap break-words">{r.evidence_text}</p>}
+                      {r.evidence_image_url && (
+                        <a href={r.evidence_image_url} target="_blank" rel="noreferrer">
+                          <img src={r.evidence_image_url} alt="Prova" className="max-h-28 rounded-lg border border-border object-cover" />
+                        </a>
+                      )}
+                      {!r.evidence_text && !r.evidence_image_url && <p className="text-muted-foreground">–</p>}
+                    </div>
+                    <ArrowRight className="hidden md:block w-3.5 h-3.5 mt-4 text-muted-foreground" />
+                    <div>
+                      <span className="block text-[10px] uppercase font-bold text-muted-foreground mb-0.5">Pensamento útil</span>
+                      <p className="text-emerald-300 whitespace-pre-wrap break-words">{r.useful_thought}</p>
+                    </div>
+                  </div>
+                  <button onClick={() => handleDeleteMentalidade(r.id)} className="p-2 bg-secondary rounded hover:text-red-400 transition-colors opacity-50 group-hover:opacity-100" title="Apagar">
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              )}
+            />
           )}
         </div>
       </div>

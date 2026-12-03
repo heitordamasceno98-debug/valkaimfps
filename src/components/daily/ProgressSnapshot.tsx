@@ -201,7 +201,7 @@ export default function ProgressSnapshot({ selectedDate, rpgData, refreshKey, on
   const sleepPrev = previous.map((p) => p.sleep_hours).filter((v): v is number => v !== null);
   const sleepAvg7 = average(sleepPrev);
   const aimTarget = today.target_aim_time || 30;
-  const dmTarget = today.target_dms || 3;
+  const dmTarget = today.target_partidas;
   const cardioTarget = today.target_cardio_minutes || 30;
   const physicalDone = (today.cardio_minutes >= cardioTarget ? 1 : 0) + (today.workout_done ? 1 : 0);
   const physicalTotal = today.workout_required ? 2 : 1;
@@ -253,7 +253,7 @@ export default function ProgressSnapshot({ selectedDate, rpgData, refreshKey, on
     },
     {
       label: "DMs & Comp",
-      value: (p) => Math.min(1, p.effective_dms / (p.target_dms || 3)),
+      value: (p) => (p.target_partidas > 0 ? Math.min(1, p.effective_dms / p.target_partidas) : null),
       detail: (p) => `${p.dms_played} DMs · ${p.comp_played} comps`,
     },
     {
@@ -346,7 +346,7 @@ export default function ProgressSnapshot({ selectedDate, rpgData, refreshKey, on
           sub={`${today.dms_played} DMs · ${today.comp_played} comps · meta ${dmTarget}`}
           delta={deltaOf(today.effective_dms, previous.map((p) => p.effective_dms))}
           deltaUnit=""
-          progress={today.effective_dms / dmTarget}
+          progress={dmTarget > 0 ? today.effective_dms / dmTarget : 0}
           color="#f59e0b"
         />
         {fisicoAtivo && (

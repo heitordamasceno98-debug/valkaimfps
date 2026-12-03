@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { Brain, Loader2, Pencil, Trash2, X, Save, ArrowRight } from "lucide-react";
 import {
   getThoughtRecords,
@@ -211,7 +212,12 @@ export default function ThoughtRecordCard({ defaultDate }: ThoughtRecordCardProp
 
       {/* Últimos 5 registros */}
       <div className="space-y-2 pt-2 border-t border-border">
-        <span className="text-xs font-bold text-muted-foreground uppercase">Últimos registros</span>
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-bold text-muted-foreground uppercase">Últimos registros</span>
+          <Link to="/history?aba=mentalidade" className="text-xs font-semibold text-sky-300 hover:underline">
+            Ver todos →
+          </Link>
+        </div>
         {loading ? (
           <Loader2 className="w-5 h-5 animate-spin text-primary" />
         ) : records.length === 0 ? (
