@@ -8,7 +8,8 @@ import {
   ArrowRight
 } from "lucide-react";
 import Header from "@/components/layout/Header";
-import ListaPorDia, { PERIODOS_HISTORICO, inicioDoPeriodo } from "@/components/common/ListaPorDia";
+import ListaPorDia from "@/components/common/ListaPorDia";
+import { PERIODOS_HISTORICO, inicioDoPeriodo } from "@/lib/periodo";
 import { cn } from "@/lib/utils";
 
 const CHAVE_PERIODO = "valkaim-historico-periodo";
