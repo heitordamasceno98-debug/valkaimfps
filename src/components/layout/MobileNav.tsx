@@ -3,7 +3,6 @@ import {
   LayoutDashboard,
   Trophy,
   Settings,
-  Radar,
   Crosshair
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -19,7 +18,6 @@ const navItems: MobileNavItem[] = [
   { label: "VALOX", path: "/valox", icon: Crosshair },
   // "Treinos KovaaK's" (/training) saiu do menu: o Histórico já mostra KovaaK's, Aim Lab, Aimbeast e partidas.
   // A página continua no endereço /training.
-  { label: "Mira", path: "/analise", icon: Radar },
   { label: "Histórico", path: "/history", icon: Trophy },
   { label: "Ajustes", path: "/settings", icon: Settings },
 ];
