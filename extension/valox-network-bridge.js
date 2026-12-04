@@ -7,9 +7,9 @@
   ]);
   const NAME_KEYS = [
     "exercisename", "exercise_name", "drillname", "drill_name",
-    "activityname", "activity_name", "exercisetitle", "exercise_title",
-    "title", "exercise", "drill", "name"
+    "activityname", "activity_name", "exercisetitle", "exercise_title"
   ];
+  const GENERIC_NAME_KEYS = ["exercise", "drill", "title", "name"];
   const ID_KEYS = ["resultid", "result_id", "sessionid", "session_id", "attemptid", "attempt_id", "runid", "run_id", "id"];
   const MAP_KEYS = ["map", "mapname", "map_name", "mapid", "map_id"];
   const DURATION_KEYS = ["durationseconds", "duration_seconds", "duration", "time_seconds", "elapsedseconds", "elapsed_seconds"];
@@ -91,13 +91,9 @@
     const scoreField = findScore(obj);
     if (!scoreField) return null;
     let name = stringValue(getField(obj, NAME_KEYS));
-    if (!name) {
-      for (let i = ancestors.length - 1; i >= 0 && !name; i--) {
-        name = stringValue(getField(ancestors[i], NAME_KEYS));
-      }
-    }
-    if (!name) name = stringValue(contextName);
     const pathLooksLikeExercise = /exercise|drill|training|result|session|attempt|score|history|progress/i.test(path);
+    if (!name && contextName) name = stringValue(contextName);
+    if (!name && pathLooksLikeExercise) name = stringValue(getField(obj, GENERIC_NAME_KEYS));
     if (!name && !pathLooksLikeExercise) return null;
     if (!name) name = "Exercício VALOX";
 
