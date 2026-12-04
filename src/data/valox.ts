@@ -9,6 +9,9 @@ import {
 
 export type RoutineKey = "A" | "B" | "C";
 
+export const MAPAS_VALOX = ["Treino livre", "Ascent", "Split", "Haven", "Summit", "Lotus", "Abyss", "Corrode", "Bind", "Sunset"] as const;
+export const HABILIDADES_VALOX = ["Pre-aim", "Angle holding", "Anti-flash", "Outro"] as const;
+
 export const ROTINAS_VALOX: Record<RoutineKey, {
   title: string;
   focus: string;
@@ -134,6 +137,9 @@ export function importarBackupValoTrack(rawText: string): { adicionadas: number;
         source_id: sourceId,
         date: texto(raw.date),
         type: texto(raw.type) || "Treino",
+        map: texto(raw.map) || null,
+        location: texto(raw.location) || null,
+        skill: texto(raw.skill) || null,
         duration: Math.max(0, numero(raw.duration) ?? 0),
         energy: texto(raw.energy) || "Não informado",
         exercises,
@@ -155,6 +161,9 @@ export function importarBackupValoTrack(rawText: string): { adicionadas: number;
 export function salvarSessaoValox(input: {
   date: string;
   type: string;
+  map?: string;
+  location?: string;
+  skill?: string;
   duration: number;
   energy: string;
   exercises: ValoxExerciseResult[];
@@ -165,6 +174,9 @@ export function salvarSessaoValox(input: {
       id: novoId(),
       date: input.date,
       type: input.type,
+      map: input.map || null,
+      location: input.location?.trim() || null,
+      skill: input.skill || null,
       duration: Math.max(0, input.duration),
       energy: input.energy,
       exercises: input.exercises,
