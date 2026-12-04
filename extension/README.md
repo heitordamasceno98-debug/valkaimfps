@@ -1,34 +1,27 @@
 # Extensão ValkAim — Sincronização VALOX
 
-Extensão Manifest V3 para Google Chrome e Microsoft Edge. A extensão acompanha, localmente no navegador, chamadas de dados que o próprio VALOX faz durante o uso da conta.
+Extensão Manifest V3 para Chrome e Edge. A extensão acompanha localmente as respostas JSON que o próprio VALOX entrega ao navegador, sem capturar ou exportar credenciais.
 
 ## Instalação
 
-1. Extraia a pasta `valkaim-valox-sync-extension` do ZIP para um local permanente.
-2. No Chrome, abra `chrome://extensions`. No Edge, abra `edge://extensions`.
-3. Ative **Modo do desenvolvedor**.
-4. Clique em **Carregar sem compactação**.
-5. Selecione a pasta extraída que contém o arquivo `manifest.json`.
-6. Mantenha a extensão ativada. Não é necessário informar usuário ou senha do VALOX.
-7. Entre no VALOX normalmente e navegue pela conta, abra os exercícios/treinos e conclua um exercício.
-8. Abra o ícone da extensão para conferir o painel de diagnóstico. Abra o ValkAim em `https://valkaimfps.vercel.app/` para importar resultados reconhecidos em **Treinamento VALOX → Histórico**.
+1. Remova a versão antiga da extensão e extraia o ZIP da versão atual.
+2. Abra `chrome://extensions` (ou `edge://extensions`).
+3. Ative o **Modo do desenvolvedor**.
+4. Clique em **Carregar sem compactação** e selecione a pasta que contém `manifest.json`.
+5. Entre normalmente na sua conta VALOX e navegue pelos treinos/histórico.
+6. Abra o ícone da extensão para conferir a estrutura interna dos dados observados.
+7. Abra o ValkAim em `https://valkaimfps.vercel.app/` para receber os resultados identificados.
 
-## Como funciona
+## Captura e segurança
 
-A extensão observa respostas JSON e corpos JSON de chamadas `fetch` e `XMLHttpRequest` feitas pelo próprio domínio do VALOX e seus subdomínios. Se encontrar um registro que contenha campos reconhecíveis de exercício e pontuação, coloca apenas esses campos em uma fila local e os envia ao ValkAim quando ele estiver aberto.
+- A extensão não solicita nem lê senhas, cookies, cabeçalhos de autorização ou tokens.
+- O painel de diagnóstico guarda somente caminhos, métodos, nomes de campos, tipos e comprimentos de arrays — nunca os valores retornados.
+- A extensão não importa respostas de leitura pública do leaderboard nem o endpoint agregado `workshop-summary` como se fosse uma execução individual.
+- Só cria um treino automático quando encontra um campo de pontuação acompanhado de um nome de exercício reconhecível.
+- Os campos de resultado identificados ficam em uma fila local e são enviados ao ValkAim.
 
-O painel mostra rotas, métodos e nomes dos campos observados. Esses diagnósticos são armazenados localmente e não incluem valores das respostas.
+## Diagnóstico
 
-## Privacidade
+O endpoint `run-history/workshop-summary` devolve um envelope com `code`, `data`, `msg` e `local`. O painel mostra agora caminhos internos como `data...` e tipos de campos, para que o formato real de cada execução possa ser mapeado sem expor os valores privados.
 
-- Não solicita, lê ou armazena senha, cookies, cabeçalhos de autenticação ou tokens.
-- Não transmite respostas completas da conta para outro serviço.
-- Guarda apenas diagnósticos estruturais e os campos de resultado reconhecidos.
-- A fila fica no armazenamento local da extensão neste navegador.
-- Os resultados reconhecidos são enviados somente ao ValkAim em `https://valkaimfps.vercel.app/`.
-
-## Limitações
-
-O formato da API privada da conta VALOX ainda precisa ser confirmado com o uso real no navegador. Se os dados da conta vierem em um formato diferente dos campos comuns de pontuação, o painel mostrará os endpoints e nomes de campos observados para que possamos ajustar o mapeamento. Não há garantia de sincronização de todos os resultados até essa validação.
-
-Resultados que a própria conta VALOX marca como expirados ou inválidos podem não estar disponíveis para recuperação automática.
+Os formatos privados da API do VALOX ainda precisam ser confirmados com uma resposta real da conta. Se os registros estiverem em outro endpoint ou usarem identificadores que precisem de uma tabela de nomes, o mapeamento poderá ser ajustado a partir do diagnóstico.

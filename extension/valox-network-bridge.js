@@ -6,10 +6,32 @@
     "total_points", "bestscore", "best_score"
   ]);
   const NAME_KEYS = [
-    "exercisename", "exercise_name", "drillname", "drill_name",
-    "activityname", "activity_name", "exercisetitle", "exercise_title"
+    "exercisename", "exercise_name", "exercise", "exercisetitle", "exercise_title",
+    "drillname", "drill_name", "drill", "activityname", "activity_name",
+    "workshopname", "workshop_name", "workshoptitle", "workshop_title",
+    "scenename", "scene_name", "scenetitle", "scene_title",
+    "aimlabname", "aimlab_name", "aimlabtitle", "aimlab_title",
+    "scenarioname", "scenario_name", "challengename", "challenge_name",
+    "templatename", "template_name", "displayname", "display_name",
+    "displaytitle", "display_title", "title", "name"
+  ];
+  const ANCESTOR_NAME_KEYS = [
+    "exercisename", "exercise_name", "workshopname", "workshop_name",
+    "workshoptitle", "workshop_title", "scenename", "scene_name",
+    "scenetitle", "scene_title", "aimlabname", "aimlab_name",
+    "aimlabtitle", "aimlab_title", "scenarioname", "scenario_name",
+    "challengename", "challenge_name", "templatename", "template_name",
+    "displayname", "display_name", "displaytitle", "display_title"
   ];
   const GENERIC_NAME_KEYS = ["exercise", "drill", "title", "name"];
+  const NON_LABEL_CONTEXT_KEYS = new Set([
+    "id", "code", "score", "points", "totalscore", "totalpoints", "highscore",
+    "date", "createdat", "created_at", "completedat", "completed_at",
+    "timestamp", "duration", "map", "mapid", "userid", "user_id",
+    "exerciseid", "exercise_id", "workshopid", "workshop_id", "sessionid",
+    "session_id", "attemptid", "attempt_id", "rank", "accuracy", "count",
+    "total", "page", "limit", "offset", "status", "type"
+  ]);
   const ID_KEYS = ["resultid", "result_id", "sessionid", "session_id", "attemptid", "attempt_id", "runid", "run_id", "id"];
   const MAP_KEYS = ["map", "mapname", "map_name", "mapid", "map_id"];
   const DURATION_KEYS = ["durationseconds", "duration_seconds", "duration", "time_seconds", "elapsedseconds", "elapsed_seconds"];
@@ -91,11 +113,16 @@
     const scoreField = findScore(obj);
     if (!scoreField) return null;
     let name = stringValue(getField(obj, NAME_KEYS));
+    if (!name) {
+      for (let i = ancestors.length - 1; i >= 0 && !name; i--) {
+        name = stringValue(getField(ancestors[i], ANCESTOR_NAME_KEYS));
+      }
+    }
     const pathLooksLikeExercise = /exercise|drill|training|result|session|attempt|score|history|progress/i.test(path) || Boolean(allowLeaderboardSubmission);
     if (!name && contextName) name = stringValue(contextName);
-    if (!name && pathLooksLikeExercise) name = stringValue(getField(obj, GENERIC_NAME_KEYS));
-    if (!name && !pathLooksLikeExercise) return null;
-    if (!name) name = "Exercício VALOX";
+    // Never synthesize a generic exercise title: it hides a schema mismatch
+    // and creates misleading duplicate "Exercício VALOX" sessions.
+    if (!name || name.length < 3 || /^\d+$/.test(name) || /^(valox|history|workshop summary|summary|run history)$/i.test(name)) return null;
 
     const id = stringValue(getField(obj, ID_KEYS));
     const map = stringValue(getField(obj, MAP_KEYS));
@@ -138,10 +165,16 @@
         if (candidate) found.push(candidate);
       }
       const nextAncestors = Array.isArray(value) ? ancestors : ancestors.concat([value]);
-      const genericKeys = new Set(["data", "result", "results", "items", "records", "sessions", "exercises", "history", "payload", "response", "account", "user", "profile"]);
+      const genericKeys = new Set(["data", "result", "results", "items", "records", "sessions", "exercises", "history", "payload", "response", "account", "user", "profile", "local", "msg", "code"]);
       for (const [key, child] of Object.entries(value)) {
         if (!child || typeof child !== "object") continue;
-        const looksLikeExerciseKey = !/^\d+$/.test(key) && !genericKeys.has(keyNorm(key)) && key.length <= 60;
+        const normalizedKey = keyNorm(key);
+        const looksLikeExerciseKey =
+          !/^\d+$/.test(key) &&
+          !genericKeys.has(normalizedKey) &&
+          !NON_LABEL_CONTEXT_KEYS.has(normalizedKey) &&
+          key.length <= 60 &&
+          !/^[a-f0-9-]{16,}$/i.test(key);
         const nextContext = looksLikeExerciseKey ? key.replace(/[_-]+/g, " ").trim() : contextName;
         walk(child, nextAncestors, depth + 1, nextContext);
       }
@@ -150,15 +183,44 @@
     return found.slice(0, 20);
   }
   function shapeSummary(data) {
-    if (Array.isArray(data)) {
-      return {
-        root: "array",
-        count: data.length,
-        keys: data[0] && typeof data[0] === "object" ? Object.keys(data[0]).slice(0, 40) : []
-      };
+    const paths = [];
+    const visited = new WeakSet();
+    function walk(value, path, depth) {
+      if (!value || typeof value !== "object" || depth > 4 || paths.length >= 70) return;
+      if (visited.has(value)) return;
+      visited.add(value);
+      if (Array.isArray(value)) {
+        paths.push(path + "[]:array(" + value.length + ")");
+        const first = value.find(item => item && typeof item === "object");
+        if (first) walk(first, path + "[]", depth + 1);
+        return;
+      }
+      for (const [key, child] of Object.entries(value)) {
+        const childPath = path ? path + "." + key : key;
+        if (child === null) paths.push(childPath + ":null");
+        else if (Array.isArray(child)) {
+          paths.push(childPath + ":array(" + child.length + ")");
+          const first = child.find(item => item && typeof item === "object");
+          if (first) walk(first, childPath + "[]", depth + 1);
+        } else if (typeof child === "object") {
+          paths.push(childPath + ":object");
+          walk(child, childPath, depth + 1);
+        } else {
+          paths.push(childPath + ":" + typeof child);
+        }
+        if (paths.length >= 70) break;
+      }
     }
-    if (data && typeof data === "object") return { root: "object", keys: Object.keys(data).slice(0, 60) };
-    return { root: typeof data, keys: [] };
+    const root = Array.isArray(data) ? "array" : data && typeof data === "object" ? "object" : typeof data;
+    walk(data, "data", 0);
+    return {
+      root: root,
+      count: Array.isArray(data) ? data.length : 0,
+      keys: data && typeof data === "object"
+        ? Object.keys(data).slice(0, 60)
+        : [],
+      structure: paths
+    };
   }
   function sendDiagnostic(path, method, kind, summary, candidateCount) {
     chrome.runtime.sendMessage({
@@ -169,6 +231,7 @@
         kind: kind,
         root: summary.root,
         keys: summary.keys,
+        structure: summary.structure,
         count: summary.count || 0,
         candidateCount: candidateCount,
         at: new Date().toISOString()
@@ -189,7 +252,10 @@
       message.kind === "request" &&
       /^(POST|PUT|PATCH)$/i.test(String(message.method || ""));
     const isLeaderboardRead = /leaderboard/i.test(path) && !isLeaderboardSubmission;
-    const candidates = isLeaderboardRead ? [] : findCandidates(message.data, path, isLeaderboardSubmission);
+    const isAggregateWorkshopSummary = /workshop-summary/i.test(path);
+    const candidates = isLeaderboardRead || isAggregateWorkshopSummary
+      ? []
+      : findCandidates(message.data, path, isLeaderboardSubmission);
     sendDiagnostic(path, message.method, message.kind, summary, candidates.length);
 
     for (const payload of candidates) {

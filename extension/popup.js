@@ -46,9 +46,10 @@ function refresh() {
 
     if (diag.last) {
       routeNode.textContent = diag.last.method + " " + diag.last.path + " · " + diag.last.kind;
-      keysNode.textContent = Array.isArray(diag.last.keys) && diag.last.keys.length
-        ? diag.last.keys.join(", ")
-        : "(sem campos no objeto)";
+      const structure = Array.isArray(diag.last.structure) ? diag.last.structure : [];
+      keysNode.textContent = structure.length
+        ? structure.join(" · ").slice(0, 900)
+        : (Array.isArray(diag.last.keys) && diag.last.keys.length ? diag.last.keys.join(", ") : "(sem campos no objeto)");
     } else {
       routeNode.textContent = "Aguardando acesso ao VALOX";
       keysNode.textContent = "—";
