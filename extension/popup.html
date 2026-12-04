@@ -12,7 +12,7 @@
       <div class="mark">VA</div>
       <div>
         <h1>ValkAim Sync</h1>
-        <p>Sincronização com VALOX</p>
+        <p>Sincronização com a conta VALOX</p>
       </div>
     </header>
 
@@ -27,16 +27,31 @@
         <span class="number" id="pending">0</span>
         <span class="caption">Aguardando ValkAim</span>
       </div>
+      <div>
+        <span class="number" id="observed">0</span>
+        <span class="caption">Respostas do VALOX analisadas</span>
+      </div>
+      <div>
+        <span class="number" id="candidates">0</span>
+        <span class="caption">Registros com pontuação</span>
+      </div>
     </section>
 
     <section class="latest">
-      <h2>Último resultado</h2>
-      <p id="latest">Nenhum resultado capturado ainda.</p>
+      <h2>Último resultado capturado</h2>
+      <p id="latest">Nenhum resultado encontrado ainda.</p>
       <p class="error" id="error" hidden></p>
     </section>
 
+    <section class="diagnostics">
+      <h2>Diagnóstico da conta VALOX</h2>
+      <p class="diagnostic-line"><strong>Última rota:</strong> <span id="route">Aguardando acesso ao VALOX</span></p>
+      <p class="diagnostic-line"><strong>Campos retornados:</strong> <span id="keys">—</span></p>
+      <p class="help">A extensão analisa as respostas locais do site. Este painel mostra apenas rotas e nomes de campos, nunca cookies, tokens ou senhas.</p>
+    </section>
+
     <button id="open">Abrir ValkAim e sincronizar</button>
-    <p class="help">Finalize um exercício no VALOX. Mantenha esta extensão ativada e abra o ValkAim para importar os resultados pendentes.</p>
+    <p class="help">Deixe o VALOX aberto e navegue pela sua conta/treinos. Quando o VALOX retornar uma pontuação estruturada, ela entra na fila e será enviada ao ValkAim ao abrir o histórico.</p>
   </main>
   <script src="popup.js"></script>
 </body>
