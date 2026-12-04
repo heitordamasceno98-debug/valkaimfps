@@ -95,6 +95,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         keys: Array.isArray(incoming.keys)
           ? incoming.keys.filter(key => typeof key === "string").slice(0, 40).map(key => key.slice(0, 60))
           : [],
+        structure: Array.isArray(incoming.structure)
+          ? incoming.structure.filter(path => typeof path === "string").slice(0, 70).map(path => path.slice(0, 120))
+          : [],
         count: Math.max(0, Number(incoming.count) || 0),
         candidateCount: Math.max(0, Number(incoming.candidateCount) || 0),
         at: String(incoming.at || new Date().toISOString())
