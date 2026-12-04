@@ -1,12 +1,11 @@
 {
   "manifest_version": 3,
   "name": "ValkAim — VALOX Sync",
-  "version": "1.0.0",
-  "description": "Captura pontuações dos relatórios do VALOX e sincroniza com o ValkAim.",
+  "version": "1.1.0",
+  "description": "Sincroniza resultados da conta VALOX com o ValkAim, localmente no navegador.",
   "permissions": ["storage", "tabs"],
   "host_permissions": [
-    "https://valox.gg/*",
-    "https://www.valox.gg/*",
+    "https://*.valox.gg/*",
     "https://valkaimfps.vercel.app/*"
   ],
   "background": {
@@ -14,9 +13,16 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://valox.gg/*", "https://www.valox.gg/*"],
-      "js": ["valox-content.js"],
-      "run_at": "document_idle"
+      "matches": ["https://*.valox.gg/*"],
+      "js": ["valox-main-world.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://*.valox.gg/*"],
+      "js": ["valox-network-bridge.js"],
+      "run_at": "document_start",
+      "world": "ISOLATED"
     },
     {
       "matches": ["https://valkaimfps.vercel.app/*"],

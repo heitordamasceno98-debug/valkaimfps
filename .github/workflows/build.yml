@@ -15,5 +15,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Check browser extension JavaScript
+        run: for file in extension/*.js; do node --check "$file"; done
       - run: npm ci
       - run: npm run build

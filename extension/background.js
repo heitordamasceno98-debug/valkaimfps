@@ -1,15 +1,22 @@
 const QUEUE_KEY = "valoxPendingResults";
 const META_KEY = "valoxSyncMeta";
+const DIAG_KEY = "valoxNetworkDiagnostics";
 const VALKAIM_URL = "https://valkaimfps.vercel.app/";
 
 async function readState() {
-  const stored = await chrome.storage.local.get([QUEUE_KEY, META_KEY]);
+  const stored = await chrome.storage.local.get([QUEUE_KEY, META_KEY, DIAG_KEY]);
   return {
     queue: Array.isArray(stored[QUEUE_KEY]) ? stored[QUEUE_KEY] : [],
     meta: stored[META_KEY] && typeof stored[META_KEY] === "object" ? stored[META_KEY] : {
       capturedCount: 0,
       lastCapture: null,
       lastError: ""
+    },
+    diagnostics: stored[DIAG_KEY] && typeof stored[DIAG_KEY] === "object" ? stored[DIAG_KEY] : {
+      responseCount: 0,
+      candidateCount: 0,
+      last: null,
+      recent: []
     }
   };
 }
@@ -66,6 +73,42 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 
+  if (message.type === "VALOX_API_DIAGNOSTIC") {
+    (async () => {
+      const senderUrl = String(sender.url || "");
+      if (!/^https:\/\/(?:[a-z0-9-]+\.)*valox\.gg\//i.test(senderUrl)) {
+        sendResponse({ ok: false, error: "Origem do diagnóstico não reconhecida." });
+        return;
+      }
+      const stored = await chrome.storage.local.get(DIAG_KEY);
+      const diagnostics = stored[DIAG_KEY] && typeof stored[DIAG_KEY] === "object"
+        ? stored[DIAG_KEY]
+        : { responseCount: 0, candidateCount: 0, last: null, recent: [] };
+      const incoming = message.diagnostic && typeof message.diagnostic === "object"
+        ? message.diagnostic
+        : {};
+      const safeDiagnostic = {
+        path: String(incoming.path || "").slice(0, 180),
+        method: String(incoming.method || "GET").slice(0, 12),
+        kind: String(incoming.kind || "response").slice(0, 12),
+        root: String(incoming.root || "unknown").slice(0, 12),
+        keys: Array.isArray(incoming.keys)
+          ? incoming.keys.filter(key => typeof key === "string").slice(0, 40).map(key => key.slice(0, 60))
+          : [],
+        count: Math.max(0, Number(incoming.count) || 0),
+        candidateCount: Math.max(0, Number(incoming.candidateCount) || 0),
+        at: String(incoming.at || new Date().toISOString())
+      };
+      diagnostics.responseCount = (Number(diagnostics.responseCount) || 0) + 1;
+      diagnostics.candidateCount = (Number(diagnostics.candidateCount) || 0) + safeDiagnostic.candidateCount;
+      diagnostics.last = safeDiagnostic;
+      diagnostics.recent = [safeDiagnostic, ...(Array.isArray(diagnostics.recent) ? diagnostics.recent : [])].slice(0, 12);
+      await chrome.storage.local.set({ [DIAG_KEY]: diagnostics });
+      sendResponse({ ok: true });
+    })().catch(error => sendResponse({ ok: false, error: String(error?.message || error) }));
+    return true;
+  }
+
   if (message.type === "GET_PENDING") {
     readState()
       .then(({ queue }) => sendResponse({ queue }))
@@ -93,11 +136,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   if (message.type === "GET_STATUS") {
     readState()
-      .then(({ queue, meta }) => sendResponse({
+      .then(({ queue, meta, diagnostics }) => sendResponse({
         pending: queue.length,
         capturedCount: Number(meta.capturedCount) || 0,
         lastCapture: meta.lastCapture || null,
-        lastError: meta.lastError || ""
+        lastError: meta.lastError || "",
+        diagnostics
       }))
       .catch(error => sendResponse({ pending: 0, capturedCount: 0, lastCapture: null, lastError: String(error?.message || error) }));
     return true;

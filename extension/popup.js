@@ -1,7 +1,11 @@
 const statusNode = document.getElementById("status");
 const capturedNode = document.getElementById("captured");
 const pendingNode = document.getElementById("pending");
+const observedNode = document.getElementById("observed");
+const candidatesNode = document.getElementById("candidates");
 const latestNode = document.getElementById("latest");
+const routeNode = document.getElementById("route");
+const keysNode = document.getElementById("keys");
 const errorNode = document.getElementById("error");
 
 function formatDate(value) {
@@ -16,18 +20,38 @@ function refresh() {
       statusNode.textContent = "Não foi possível consultar a extensão.";
       return;
     }
+
     capturedNode.textContent = String(response.capturedCount || 0);
     pendingNode.textContent = String(response.pending || 0);
-    statusNode.textContent = response.pending > 0
-      ? "Extensão ativa — há resultados aguardando sincronização."
-      : "Extensão ativa — aguardando um exercício no VALOX.";
+
+    const diag = response.diagnostics || {};
+    observedNode.textContent = String(diag.responseCount || 0);
+    candidatesNode.textContent = String(diag.candidateCount || 0);
+
+    if (response.pending > 0) {
+      statusNode.textContent = "Extensão ativa — há resultados aguardando sincronização.";
+    } else if ((diag.responseCount || 0) > 0) {
+      statusNode.textContent = "Extensão ativa — respostas da conta VALOX estão sendo analisadas.";
+    } else {
+      statusNode.textContent = "Extensão ativa — abra o VALOX para iniciar a leitura da conta.";
+    }
 
     if (response.lastCapture) {
       latestNode.textContent = response.lastCapture.name + " — " +
         Number(response.lastCapture.score).toLocaleString("pt-BR") + " pontos" +
         (formatDate(response.lastCapture.capturedAt) ? " · " + formatDate(response.lastCapture.capturedAt) : "");
     } else {
-      latestNode.textContent = "Nenhum resultado capturado ainda.";
+      latestNode.textContent = "Nenhum resultado estruturado encontrado ainda.";
+    }
+
+    if (diag.last) {
+      routeNode.textContent = diag.last.method + " " + diag.last.path + " · " + diag.last.kind;
+      keysNode.textContent = Array.isArray(diag.last.keys) && diag.last.keys.length
+        ? diag.last.keys.join(", ")
+        : "(sem campos no objeto)";
+    } else {
+      routeNode.textContent = "Aguardando acesso ao VALOX";
+      keysNode.textContent = "—";
     }
 
     if (response.lastError) {
