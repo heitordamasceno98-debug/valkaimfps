@@ -4,15 +4,10 @@ import {
   CheckCircle2,
   Download,
   FileJson,
-  FolderOpen,
   HardDrive,
   Link2,
-  Loader2,
   Palette,
   Smartphone,
-  Plus,
-  RefreshCw,
-  RotateCcw,
   Save,
   Shield,
   CloudCog,
@@ -32,13 +27,8 @@ import Notificacoes from "@/components/common/Notificacoes";
 import { configNuvem } from "@/data/nuvem";
 import { EscolhaTema } from "@/components/common/TemaControles";
 import InstalarApp from "@/components/common/InstalarApp";
-import AvisoPastaBloqueada from "@/components/common/AvisoPastaBloqueada";
 import {
-  addWarmupScenario,
   getRoutineConfig,
-  getWarmupScenarios,
-  removeWarmupScenario,
-  resetWarmupScenarios,
   updateRoutineConfig,
 } from "@/api/client";
 import {
@@ -60,36 +50,6 @@ import {
   type Metas,
   type ValkData,
 } from "@/data/store";
-import {
-  escolherPasta,
-  esquecerPasta,
-  importarArquivos,
-  pastaLembrada,
-  sincronizarPasta,
-  suportaPasta,
-  type ResultadoImportacao,
-} from "@/data/kovaaks";
-import {
-  escolherPastaAimlab,
-  escolherPastaWorkshop,
-  esquecerPastaAimlab,
-  esquecerPastaWorkshop,
-  importarArquivoAimlab,
-  importarWorkshopArquivos,
-  mapaNomesSalvo,
-  pastaAimlabLembrada,
-  sincronizarPastaAimlab,
-  type ResultadoAimlab,
-} from "@/data/aimlab";
-import {
-  escolherPastaAimbeast,
-  esquecerPastaAimbeast,
-  importarArquivosAimbeast,
-  pastaAimbeastLembrada,
-  sincronizarPastaAimbeast,
-  type ResultadoAimbeast,
-} from "@/data/aimbeast";
-import { ultimaAutoSync } from "@/data/autosync";
 import { REPO_URL } from "@/lib/site";
 import { analisarBackupValoTrack, importarBackupValoTrack } from "@/data/valox";
 
@@ -126,39 +86,16 @@ export default function Settings() {
 
   const [aviso, setAviso] = useState<Aviso>(null);
   const [metas, setMetas] = useState<Metas | null>(null);
-  const [cenarios, setCenarios] = useState<{ id: number; scenario_name: string }[]>([]);
-  const [novoCenario, setNovoCenario] = useState("");
-  const [pasta, setPasta] = useState<string | null>(null);
-  const [dicaPasta, setDicaPasta] = useState(false);
-  const [kovaaksOcupado, setKovaaksOcupado] = useState(false);
-  const [pastaAimlab, setPastaAimlab] = useState<string | null>(null);
-  const [aimlabOcupado, setAimlabOcupado] = useState(false);
-  const [resultadoAimlab, setResultadoAimlab] = useState<ResultadoAimlab | null>(null);
-  const aimlabInput = useRef<HTMLInputElement>(null);
-  const [nomesWorkshop, setNomesWorkshop] = useState(0);
-  const workshopInput = useRef<HTMLInputElement | null>(null);
-  const [pastaAimbeast, setPastaAimbeast] = useState<string | null>(null);
-  const [aimbeastOcupado, setAimbeastOcupado] = useState(false);
-  const [resultadoAimbeast, setResultadoAimbeast] = useState<ResultadoAimbeast | null>(null);
-  const aimbeastInput = useRef<HTMLInputElement>(null);
-  const [resultado, setResultado] = useState<ResultadoImportacao | null>(null);
   const [importando, setImportando] = useState<ValkData | null>(null);
   const backupInput = useRef<HTMLInputElement>(null);
   const valoxBackupInput = useRef<HTMLInputElement>(null);
   const [valoxPreview, setValoxPreview] = useState<{ text: string; sessions: number; exercises: number; dates: string[] } | null>(null);
-  const kovaaksInput = useRef<HTMLInputElement>(null);
 
   const recarregar = async () => {
     setMetas((await getRoutineConfig()) as unknown as Metas);
-    setCenarios([...(await getWarmupScenarios())]);
   };
 
-  useEffect(() => {
-    recarregar();
-    pastaLembrada().then((h) => setPasta(h?.name ?? null));
-    pastaAimlabLembrada().then((h) => setPastaAimlab(h?.name ?? null));
-    mapaNomesSalvo().then((m) => setNomesWorkshop(Object.keys(m ?? {}).length));
-    pastaAimbeastLembrada().then((h) => setPastaAimbeast(h?.name ?? null));
+  useEffect(() => { void recarregar();
   }, []);
 
   const avisar = (tipo: "ok" | "erro", texto: string) => {
@@ -228,166 +165,12 @@ export default function Settings() {
     avisar("ok", "Dados apagados.");
   };
 
-  /* ─── KovaaK's ─── */
-
-  const mostrarResultado = (r: ResultadoImportacao) => {
-    setResultado(r);
-    avisar(
-      "ok",
-      `KovaaK's: ${r.novos} run(s) nova(s), ${r.repetidos} já estavam salvas` +
-        (r.atualizados ? `, ${r.atualizados} ganharam a duração real.` : "."),
-    );
-  };
-
-  const handleEscolherPasta = async () => {
-    try {
-      const h = await escolherPasta();
-      setPasta(h.name);
-      setKovaaksOcupado(true);
-      const r = await sincronizarPasta(h);
-      mostrarResultado(r);
-      if (r.lidos === 0) {
-        // Escolheu outra pasta (às vezes depois de o navegador recusar a de Program Files).
-        setDicaPasta(true);
-        avisar("erro", "Essa pasta não tem arquivos de stats do KovaaK's. Escolha a pasta FPSAimTrainer\\stats.");
-      } else setDicaPasta(false);
-    } catch (e) {
-      // O Chrome não avisa o site quando recusa uma pasta do sistema: a pessoa vê o alerta dele e fecha o seletor.
-      // Por isso, ao cancelar ou dar erro de permissão, abrimos o passo a passo de Program Files.
-      setDicaPasta(true);
-      if (e instanceof DOMException && (e.name === "SecurityError" || e.name === "NotAllowedError"))
-        avisar("erro", "O navegador bloqueou essa pasta. Veja abaixo como liberar a pasta stats.");
-      else if (!cancelado(e)) avisar("erro", msgErro(e));
-    } finally {
-      setKovaaksOcupado(false);
-    }
-  };
-
-  const handleSincronizar = async () => {
-    const h = await pastaLembrada();
-    if (!h) return handleEscolherPasta();
-    try {
-      setKovaaksOcupado(true);
-      mostrarResultado(await sincronizarPasta(h));
-    } catch (e) {
-      avisar("erro", msgErro(e));
-    } finally {
-      setKovaaksOcupado(false);
-    }
-  };
-
-  const handleArquivosKovaaks = async (files: FileList | null) => {
-    if (!files?.length) return;
-    try {
-      setKovaaksOcupado(true);
-      mostrarResultado(await importarArquivos([...files]));
-    } catch (e) {
-      avisar("erro", msgErro(e));
-    } finally {
-      setKovaaksOcupado(false);
-    }
-  };
-
-  /* ─── Aim Lab ─── */
-
-  const rodarAimlab = async (fn: () => Promise<ResultadoAimlab>) => {
-    try {
-      setAimlabOcupado(true);
-      const r = await fn();
-      setResultadoAimlab(r);
-      avisar(
-        "ok",
-        `Aim Lab: ${r.novos} run(s) nova(s), ${r.repetidos} já estavam salvas` +
-          (r.renomeados ? `, ${r.renomeados} ganharam o nome completo.` : "."),
-      );
-    } catch (e) {
-      if (!cancelado(e)) avisar("erro", msgErro(e));
-    } finally {
-      setAimlabOcupado(false);
-    }
-  };
-
-  const handleEscolherPastaAimlab = () =>
-    rodarAimlab(async () => {
-      const h = await escolherPastaAimlab();
-      setPastaAimlab(h.name);
-      return sincronizarPastaAimlab(h);
-    });
-
-  /** Depois de carregar os nomes da Workshop, relê o Aim Lab para renomear as runs já salvas. */
-  const aplicarNomes = async (n: number) => {
-    setNomesWorkshop(n);
-    const h = await pastaAimlabLembrada();
-    if (h) {
-      await rodarAimlab(() => sincronizarPastaAimlab(h));
-    } else {
-      avisar("ok", `${n} nomes completos carregados. Sincronize o Aim Lab para aplicar.`);
-    }
-  };
-
-  const handleEscolherWorkshop = async () => {
-    try {
-      setAimlabOcupado(true);
-      const n = await escolherPastaWorkshop();
-      setAimlabOcupado(false);
-      await aplicarNomes(n);
-    } catch (e) {
-      if (!cancelado(e)) avisar("erro", msgErro(e));
-    } finally {
-      setAimlabOcupado(false);
-    }
-  };
-
-  const handleSincronizarAimlab = async () => {
-    const h = await pastaAimlabLembrada();
-    if (!h) return handleEscolherPastaAimlab();
-    return rodarAimlab(() => sincronizarPastaAimlab(h));
-  };
-
-  /* ─── Aimbeast ─── */
-
-  const rodarAimbeast = async (fn: () => Promise<ResultadoAimbeast>) => {
-    try {
-      setAimbeastOcupado(true);
-      const r = await fn();
-      setResultadoAimbeast(r);
-      avisar("ok", `Aimbeast: ${r.novos} run(s) nova(s), ${r.repetidos} já estavam salvas.`);
-    } catch (e) {
-      if (!cancelado(e)) avisar("erro", msgErro(e));
-    } finally {
-      setAimbeastOcupado(false);
-    }
-  };
-
-  const handleEscolherPastaAimbeast = () =>
-    rodarAimbeast(async () => {
-      const h = await escolherPastaAimbeast();
-      setPastaAimbeast(h.name);
-      return sincronizarPastaAimbeast(h);
-    });
-
-  const handleSincronizarAimbeast = async () => {
-    const h = await pastaAimbeastLembrada();
-    if (!h) return handleEscolherPastaAimbeast();
-    return rodarAimbeast(() => sincronizarPastaAimbeast(h));
-  };
-
   /* ─── Metas e aquecimento ─── */
 
   const salvarMetas = async () => {
     if (!metas) return;
     await updateRoutineConfig(metas as never);
     avisar("ok", "Metas salvas.");
-  };
-
-  const adicionarCenario = async () => {
-    try {
-      await addWarmupScenario(novoCenario);
-      setNovoCenario("");
-      recarregar();
-    } catch (e) {
-      avisar("erro", msgErro(e));
-    }
   };
 
   const arq = estadoArquivo();
@@ -656,359 +439,6 @@ export default function Settings() {
           )}
         </section>
 
-        {false && (<>
-        {/* ── KovaaK's ── */}
-        <section className={cartao}>
-          <div className={titulo}>
-            <FolderOpen className="w-5 h-5 text-rose-400" />
-            <div>
-              <h3 className="font-bold text-foreground">Importar do KovaaK's</h3>
-              <p className="text-xs text-muted-foreground">
-                Lê os arquivos da pasta <code className="text-rose-300">FPSAimTrainer\stats</code> do seu PC. Nada é
-                enviado.
-              </p>
-            </div>
-          </div>
-          <p className="text-xs text-muted-foreground">
-            Onde fica: na Steam, clique com o direito em KovaaK's → Gerenciar → Ver arquivos locais → pasta{" "}
-            <code>FPSAimTrainer\stats</code>.
-          </p>
-
-          {suportaPasta() ? (
-            <div className="flex flex-wrap items-center gap-2">
-              {pasta ? (
-                <>
-                  <button
-                    onClick={handleSincronizar}
-                    disabled={kovaaksOcupado}
-                    className={`${botao} bg-primary text-primary-foreground hover:bg-primary/90`}
-                  >
-                    {kovaaksOcupado ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
-                    Sincronizar agora
-                  </button>
-                  <span className="text-xs text-muted-foreground">Pasta: {pasta}</span>
-                  <button
-                    onClick={async () => {
-                      await esquecerPasta();
-                      setPasta(null);
-                    }}
-                    className={`${botao} bg-secondary border border-border`}
-                  >
-                    Trocar pasta
-                  </button>
-                </>
-              ) : (
-                <button
-                  onClick={handleEscolherPasta}
-                  disabled={kovaaksOcupado}
-                  className={`${botao} bg-primary text-primary-foreground hover:bg-primary/90`}
-                >
-                  {kovaaksOcupado ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FolderOpen className="w-3.5 h-3.5" />}
-                  Escolher a pasta stats
-                </button>
-              )}
-            </div>
-          ) : (
-            <p className="text-xs text-muted-foreground">
-              No Chrome ou Edge dá pra escolher a pasta uma vez e só clicar em sincronizar. Aqui, selecione os arquivos.
-            </p>
-          )}
-
-          {suportaPasta() && (!pasta || dicaPasta) && <AvisoPastaBloqueada destaque={dicaPasta} />}
-
-          <div>
-            <button
-              onClick={() => kovaaksInput.current?.click()}
-              disabled={kovaaksOcupado}
-              className={`${botao} bg-secondary hover:bg-secondary/80 border border-border`}
-            >
-              <Upload className="w-3.5 h-3.5" /> Selecionar arquivos .csv
-            </button>
-            <input
-              ref={kovaaksInput}
-              type="file"
-              multiple
-              accept=".csv"
-              className="hidden"
-              onChange={(e) => {
-                handleArquivosKovaaks(e.target.files);
-                e.target.value = "";
-              }}
-            />
-          </div>
-
-          {resultado && (
-            <div className="text-xs rounded-xl border border-border bg-secondary/20 p-3 space-y-1">
-              <div>
-                {resultado.lidos} arquivo(s) lido(s): <strong>{resultado.novos} novo(s)</strong>, {resultado.repetidos} já
-                salvos{resultado.atualizados ? `, ${resultado.atualizados} completado(s) com a duração real` : ""},{" "}
-                {resultado.invalidos} ignorado(s).
-              </div>
-              {resultado.recordes.length > 0 && (
-                <div className="text-emerald-400">
-                  Recordes: {resultado.recordes.slice(0, 8).map((r) => `${r.scenario_name} (${r.score})`).join(", ")}
-                  {resultado.recordes.length > 8 ? ` e mais ${resultado.recordes.length - 8}` : ""}
-                </div>
-              )}
-            </div>
-          )}
-        </section>
-
-        {/* ── Aim Lab ── */}
-        <section className={cartao}>
-          <div className={titulo}>
-            <FolderOpen className="w-5 h-5 text-rose-400" />
-            <div>
-              <h3 className="font-bold text-foreground">Importar do Aim Lab</h3>
-              <p className="text-xs text-muted-foreground">
-                Lê o banco do jogo (<code className="text-rose-300">Klutch.bytes</code>) no seu PC. Nada é enviado.
-              </p>
-            </div>
-          </div>
-          <p className="text-xs text-muted-foreground">
-            Onde fica: no seletor de pasta, cole <code>%USERPROFILE%\AppData\LocalLow\Statespace</code> na barra de
-            endereço, aperte Enter e escolha a pasta <code>aimlab_tb</code>. Sincronize com o Aim Lab fechado para pegar
-            as últimas runs.
-          </p>
-
-          {suportaPasta() ? (
-            <div className="flex flex-wrap items-center gap-2">
-              {pastaAimlab ? (
-                <>
-                  <button
-                    onClick={handleSincronizarAimlab}
-                    disabled={aimlabOcupado}
-                    className={`${botao} bg-primary text-primary-foreground hover:bg-primary/90`}
-                  >
-                    {aimlabOcupado ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
-                    Sincronizar agora
-                  </button>
-                  <span className="text-xs text-muted-foreground">Pasta: {pastaAimlab}</span>
-                  <button
-                    onClick={async () => {
-                      await esquecerPastaAimlab();
-                      setPastaAimlab(null);
-                    }}
-                    className={`${botao} bg-secondary border border-border`}
-                  >
-                    Trocar pasta
-                  </button>
-                </>
-              ) : (
-                <button
-                  onClick={handleEscolherPastaAimlab}
-                  disabled={aimlabOcupado}
-                  className={`${botao} bg-primary text-primary-foreground hover:bg-primary/90`}
-                >
-                  {aimlabOcupado ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FolderOpen className="w-3.5 h-3.5" />}
-                  Escolher a pasta aimlab_tb
-                </button>
-              )}
-            </div>
-          ) : (
-            <p className="text-xs text-muted-foreground">
-              No Chrome ou Edge dá pra escolher a pasta uma vez e só clicar em sincronizar. Aqui, selecione o arquivo
-              Klutch.bytes (fica em aimlab_tb\Users\&lt;número&gt;\LocalDB).
-            </p>
-          )}
-
-          <div>
-            <button
-              onClick={() => aimlabInput.current?.click()}
-              disabled={aimlabOcupado}
-              className={`${botao} bg-secondary hover:bg-secondary/80 border border-border`}
-            >
-              <Upload className="w-3.5 h-3.5" /> Selecionar o Klutch.bytes
-            </button>
-            <input
-              ref={aimlabInput}
-              type="file"
-              accept=".bytes"
-              className="hidden"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) rodarAimlab(() => importarArquivoAimlab(f));
-                e.target.value = "";
-              }}
-            />
-          </div>
-
-
-          <div className="rounded-xl border border-border bg-secondary/20 p-3 space-y-2">
-            <p className="text-xs text-muted-foreground">
-              <strong className="text-foreground">Nomes completos (opcional).</strong> O Aim Lab guarda o nome dos cenários
-              da Workshop cortado ("VT Float"). Escolha a pasta{" "}
-              <code>steamapps\workshop\content\714010</code> da sua biblioteca Steam para trocar pelo nome inteiro ("VT
-              Floatshot VALORANT"). Cenários nativos (Gridshot, Sixshot...) já vêm certos.
-            </p>
-            <div className="flex flex-wrap items-center gap-2">
-              {suportaPasta() && (
-                <button
-                  onClick={handleEscolherWorkshop}
-                  disabled={aimlabOcupado}
-                  className={`${botao} bg-secondary hover:bg-secondary/80 border border-border`}
-                >
-                  <FolderOpen className="w-3.5 h-3.5" /> {nomesWorkshop ? "Trocar a pasta 714010" : "Escolher a pasta 714010"}
-                </button>
-              )}
-              <button
-                onClick={() => workshopInput.current?.click()}
-                disabled={aimlabOcupado}
-                className={`${botao} bg-secondary hover:bg-secondary/80 border border-border`}
-              >
-                <Upload className="w-3.5 h-3.5" /> {suportaPasta() ? "Ou enviar a pasta uma vez" : "Selecionar a pasta 714010"}
-              </button>
-              <input
-                ref={(el) => {
-                  workshopInput.current = el;
-                  if (el) el.setAttribute("webkitdirectory", "");
-                }}
-                type="file"
-                multiple
-                className="hidden"
-                onChange={async (e) => {
-                  const files = e.target.files ? [...e.target.files] : [];
-                  e.target.value = "";
-                  if (!files.length) return;
-                  try {
-                    const n = await importarWorkshopArquivos(files);
-                    if (!n) return avisar("erro", "Não achei cenários nessa pasta. Escolha a 714010.");
-                    await aplicarNomes(n);
-                  } catch (err) {
-                    avisar("erro", msgErro(err));
-                  }
-                }}
-              />
-              {nomesWorkshop > 0 && (
-                <>
-                  <span className="text-xs text-emerald-400">{nomesWorkshop} nomes conhecidos</span>
-                  <button
-                    onClick={async () => {
-                      await esquecerPastaWorkshop();
-                      setNomesWorkshop(0);
-                    }}
-                    className="text-xs text-muted-foreground underline"
-                  >
-                    esquecer
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
-
-          {resultadoAimlab && (
-            <div className="text-xs rounded-xl border border-border bg-secondary/20 p-3 space-y-1">
-              <div>
-                {resultadoAimlab.lidos} run(s) no banco: <strong>{resultadoAimlab.novos} nova(s)</strong>,{" "}
-                {resultadoAimlab.repetidos} já salvas
-                {resultadoAimlab.renomeados ? `, ${resultadoAimlab.renomeados} renomeada(s)` : ""}.
-              </div>
-              {resultadoAimlab.recordes.length > 0 && (
-                <div className="text-emerald-400">
-                  Recordes: {resultadoAimlab.recordes.slice(0, 8).map((r) => `${r.task_name} (${r.score})`).join(", ")}
-                  {resultadoAimlab.recordes.length > 8 ? ` e mais ${resultadoAimlab.recordes.length - 8}` : ""}
-                </div>
-              )}
-            </div>
-          )}
-        </section>
-
-        {/* ── Aimbeast ── */}
-        <section className={cartao}>
-          <div className={titulo}>
-            <FolderOpen className="w-5 h-5 text-rose-400" />
-            <div>
-              <h3 className="font-bold text-foreground">Importar do Aimbeast</h3>
-              <p className="text-xs text-muted-foreground">
-                Lê as estatísticas e o tempo de treino da pasta <code className="text-rose-300">Aimbeast\Trainer</code>. Nada
-                é enviado.
-              </p>
-            </div>
-          </div>
-          <p className="text-xs text-muted-foreground">
-            Onde fica: na Steam, clique com o direito em Aimbeast → Gerenciar → Ver arquivos locais → pasta{" "}
-            <code>Aimbeast\Trainer</code>. Entram as runs de Normal, Ranked e Custom, com score, precisão e o tempo jogado
-            em cada dia.
-          </p>
-
-          {suportaPasta() && (
-            <div className="flex flex-wrap items-center gap-2">
-              {pastaAimbeast ? (
-                <>
-                  <button
-                    onClick={handleSincronizarAimbeast}
-                    disabled={aimbeastOcupado}
-                    className={`${botao} bg-primary text-primary-foreground hover:bg-primary/90`}
-                  >
-                    {aimbeastOcupado ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
-                    Sincronizar agora
-                  </button>
-                  <span className="text-xs text-muted-foreground">Pasta: {pastaAimbeast}</span>
-                  <button
-                    onClick={async () => {
-                      await esquecerPastaAimbeast();
-                      setPastaAimbeast(null);
-                    }}
-                    className={`${botao} bg-secondary border border-border`}
-                  >
-                    Trocar pasta
-                  </button>
-                </>
-              ) : (
-                <button
-                  onClick={handleEscolherPastaAimbeast}
-                  disabled={aimbeastOcupado}
-                  className={`${botao} bg-primary text-primary-foreground hover:bg-primary/90`}
-                >
-                  {aimbeastOcupado ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FolderOpen className="w-3.5 h-3.5" />}
-                  Escolher a pasta Trainer
-                </button>
-              )}
-            </div>
-          )}
-
-          <div>
-            <button
-              onClick={() => aimbeastInput.current?.click()}
-              disabled={aimbeastOcupado}
-              className={`${botao} bg-secondary hover:bg-secondary/80 border border-border`}
-            >
-              <Upload className="w-3.5 h-3.5" /> {suportaPasta() ? "Ou enviar a pasta Trainer uma vez" : "Selecionar a pasta Trainer"}
-            </button>
-            <input
-              ref={(el) => {
-                aimbeastInput.current = el;
-                if (el) el.setAttribute("webkitdirectory", "");
-              }}
-              type="file"
-              multiple
-              className="hidden"
-              onChange={(e) => {
-                const files = e.target.files ? [...e.target.files] : [];
-                if (files.length) rodarAimbeast(() => importarArquivosAimbeast(files));
-                e.target.value = "";
-              }}
-            />
-          </div>
-
-          {resultadoAimbeast && (
-            <div className="text-xs rounded-xl border border-border bg-secondary/20 p-3 space-y-1">
-              <div>
-                {resultadoAimbeast.lidos} run(s) nos arquivos: <strong>{resultadoAimbeast.novos} nova(s)</strong>,{" "}
-                {resultadoAimbeast.repetidos} já salvas.
-              </div>
-              {resultadoAimbeast.recordes.length > 0 && (
-                <div className="text-emerald-400">
-                  Recordes: {resultadoAimbeast.recordes.slice(0, 8).map((r) => `${r.scenario_name} (${r.score})`).join(", ")}
-                  {resultadoAimbeast.recordes.length > 8 ? ` e mais ${resultadoAimbeast.recordes.length - 8}` : ""}
-                </div>
-              )}
-            </div>
-          )}
-        </section>
-
-        </>)}
-
         {/* ── Valorant (HenrikDev) ── */}
         <section className={cartao}>
           <div className={titulo}>
@@ -1022,41 +452,6 @@ export default function Settings() {
           </div>
           <ValorantHenrik avisar={avisar} />
         </section>
-
-        {/* ── Sincronização automática ── */}
-        {suportaPasta() && (
-          <section className={cartao}>
-            <div className={titulo}>
-              <RefreshCw className="w-5 h-5 text-rose-400" />
-              <div>
-                <h3 className="font-bold text-foreground">Sincronização automática</h3>
-                <p className="text-xs text-muted-foreground">
-                  Com as pastas escolhidas, o ValkAim lê de novo o KovaaK's, o Aim Lab e o Aimbeast sempre que você abre o site ou
-                  volta para a aba.
-                </p>
-              </div>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Para não precisar clicar: na primeira vez que o navegador perguntar se libera a pasta, escolha{" "}
-              <strong>"Permitir em todas as visitas"</strong>. Se ele só oferecer "Permitir desta vez", a sincronização
-              automática fica parada até você clicar em "Sincronizar agora".
-            </p>
-            <p className="text-xs text-muted-foreground">
-              Última automática:{" "}
-              {(() => {
-                const u = ultimaAutoSync();
-                if (!u) return "ainda não rodou";
-                const partes = [
-                  u.kovaaks !== null ? `KovaaK's +${u.kovaaks}` : null,
-                  u.aimlab !== null ? `Aim Lab +${u.aimlab}` : null,
-                  u.aimbeast != null ? `Aimbeast +${u.aimbeast}` : null,
-                  u.valorant != null ? `Partidas +${u.valorant}` : null,
-                ].filter(Boolean);
-                return `${dataHora(u.quando)} (${partes.join(", ")})`;
-              })()}
-            </p>
-          </section>
-        )}
 
         {/* ── Perfil e metas ── */}
         {metas && (
@@ -1150,60 +545,6 @@ export default function Settings() {
             </button>
           </section>
         )}
-
-        {false && (<>
-        {/* ── Aquecimento ── */}
-        <section className={cartao}>
-          <div className={titulo}>
-            <Target className="w-5 h-5 text-blue-400" />
-            <div>
-              <h3 className="font-bold text-foreground">Cenários do aquecimento</h3>
-              <p className="text-xs text-muted-foreground">
-                O aquecimento conta como feito quando todos estes cenários aparecem no KovaaK's ou no Aim Lab do dia
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {cenarios.map((c) => (
-              <span key={c.id} className="flex items-center gap-1.5 text-xs bg-secondary/40 border border-border rounded-lg pl-2.5 pr-1 py-1">
-                {c.scenario_name}
-                <button
-                  onClick={async () => {
-                    await removeWarmupScenario(c.id);
-                    recarregar();
-                  }}
-                  className="p-0.5 rounded hover:bg-rose-500/20 text-muted-foreground hover:text-rose-400"
-                  title="Remover"
-                >
-                  <X className="w-3 h-3" />
-                </button>
-              </span>
-            ))}
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <input
-              value={novoCenario}
-              onChange={(e) => setNovoCenario(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && adicionarCenario()}
-              placeholder="Nome do cenário, ex.: VT PasuTS Intermediate"
-              className="flex-1 min-w-[220px] bg-card border border-border rounded-lg px-3 py-2 text-sm"
-            />
-            <button onClick={adicionarCenario} className={`${botao} bg-secondary border border-border`}>
-              <Plus className="w-3.5 h-3.5" /> Adicionar
-            </button>
-            <button
-              onClick={async () => {
-                await resetWarmupScenarios();
-                recarregar();
-              }}
-              className={`${botao} bg-secondary border border-border`}
-            >
-              <RotateCcw className="w-3.5 h-3.5" /> Voltar ao RAMP padrão
-            </button>
-          </div>
-        </section>
-
-        </>)}
 
         {/* ── Privacidade ── */}
         <section className={cartao}>
