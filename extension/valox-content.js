@@ -2,17 +2,48 @@
   let lastFingerprint = "";
 
   function parseLocalizedNumber(raw, integer = false) {
-    if (!raw) return null;
+    if (raw === null || raw === undefined || String(raw).trim() === "") return null;
     const cleaned = String(raw).trim().replace(/\s/g, "");
-    const normalized = integer ? cleaned.replace(/[.,]/g, "") : cleaned.replace(",", ".");
+    const normalized = integer ? cleaned.replace(/[^\d]/g, "") : cleaned.replace(",", ".");
     const value = Number(normalized);
     return Number.isFinite(value) ? value : null;
+  }
+
+  function extractMainScore(bodyText) {
+    const lines = bodyText.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    const pointsIndex = lines.findIndex(line => /^Points\b/i.test(line) || /\bPoints\b/i.test(line));
+    const completionIndex = lines.findIndex(line => /^Completion\s+time\b/i.test(line));
+    const markerIndex = lines.findIndex(line => /COMMUNITY\s+EXERCISE\s+COMPLETE/i.test(line));
+
+    // VALOX report layout places the large score number ABOVE the "Points"
+    // label, with the run-history chart in between. Do not require adjacency.
+    const startIndex = completionIndex >= 0
+      ? completionIndex + 1
+      : Math.max(0, markerIndex + 1);
+    const endIndex = pointsIndex >= 0 ? pointsIndex : lines.length;
+    const searchLines = lines.slice(startIndex, endIndex);
+
+    for (const line of searchLines) {
+      // Accept either a plain score (132045) or a grouped score (132,045 / 132.045).
+      if (!/^\d[\d.,\s]*\d$/.test(line) && !/^\d{5,}$/.test(line)) continue;
+      const digits = line.replace(/[^\d]/g, "");
+      if (digits.length >= 5) return Number(digits);
+    }
+
+    // Fallback for DOMs that join the score with adjacent text on the same line.
+    const beforePoints = pointsIndex >= 0
+      ? lines.slice(startIndex, pointsIndex).join(" ")
+      : lines.slice(startIndex).join(" ");
+    const token = beforePoints.match(/\b\d{5,}\b/);
+    if (token) return Number(token[0]);
+
+    return null;
   }
 
   function metricAfter(text, labelPattern) {
     const expression = new RegExp(
       labelPattern.source + "[\\s\\S]{0,70}?(\\d+(?:[.,]\\d+)?)\\s*(%|ms)?",
-      "ig"
+      "igm"
     );
     let match;
     let lastMatch = null;
@@ -24,13 +55,11 @@
     const bodyText = document.body?.innerText || "";
     if (!/COMMUNITY\s+EXERCISE\s+COMPLETE/i.test(bodyText)) return null;
 
-    const scoreMatch =
-      bodyText.match(/(?:^|\n)\s*([0-9][0-9,.\s]*)\s*(?:\r?\n)+\s*Points\b/im) ||
-      bodyText.match(/Points\s*[:\n]+\s*([0-9][0-9,.]*)/i);
-    if (!scoreMatch) return null;
-
-    const score = parseLocalizedNumber(scoreMatch[1], true);
-    if (score === null) return null;
+    const score = extractMainScore(bodyText);
+    if (score === null || !Number.isFinite(score)) {
+      console.warn("[ValkAim Sync] Relatório final reconhecido, mas a pontuação principal não foi encontrada.");
+      return null;
+    }
 
     const headings = Array.from(document.querySelectorAll("h1, h2, h3"))
       .map(node => (node.textContent || "").trim())
@@ -44,7 +73,8 @@
       const marker = lines.findIndex(line => /COMMUNITY\s+EXERCISE\s+COMPLETE/i.test(line));
       if (marker >= 0) {
         name = lines.slice(marker + 1).find(line =>
-          !/^(completion time|time up|last \d+ runs|best \d|this round|points?)\b/i.test(line)
+          !/^(completion time|time up|last \d+ runs|best \d|this round|points?)\b/i.test(line) &&
+          !/^\d[\d,.\s]*$/.test(line)
         ) || "";
       }
     }
