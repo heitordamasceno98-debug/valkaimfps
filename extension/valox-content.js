@@ -10,18 +10,23 @@
   }
 
   function metricAfter(text, labelPattern) {
-    const match = text.match(new RegExp(labelPattern.source + "[\\s\\S]{0,45}?(\\d+(?:[.,]\\d+)?)\\s*(%|ms)?", "i"));
-    if (!match) return null;
-    return parseLocalizedNumber(match[1], false);
+    const expression = new RegExp(
+      labelPattern.source + "[\\s\\S]{0,70}?(\\d+(?:[.,]\\d+)?)\\s*(%|ms)?",
+      "ig"
+    );
+    let match;
+    let lastMatch = null;
+    while ((match = expression.exec(text)) !== null) lastMatch = match;
+    return lastMatch ? parseLocalizedNumber(lastMatch[1], false) : null;
   }
 
   function extractResult() {
     const bodyText = document.body?.innerText || "";
-    if (!/COMMUNITY\\s+EXERCISE\\s+COMPLETE/i.test(bodyText)) return null;
+    if (!/COMMUNITY\s+EXERCISE\s+COMPLETE/i.test(bodyText)) return null;
 
     const scoreMatch =
-      bodyText.match(/(?:^|\\n)\\s*([0-9][0-9,.\\s]*)\\s*(?:\\r?\\n)+\\s*Points\\b/im) ||
-      bodyText.match(/Points\\s*[:\\n]+\\s*([0-9][0-9,.]*)/i);
+      bodyText.match(/(?:^|\n)\s*([0-9][0-9,.\s]*)\s*(?:\r?\n)+\s*Points\b/im) ||
+      bodyText.match(/Points\s*[:\n]+\s*([0-9][0-9,.]*)/i);
     if (!scoreMatch) return null;
 
     const score = parseLocalizedNumber(scoreMatch[1], true);
@@ -35,35 +40,30 @@
     ) || "";
 
     if (!name) {
-      const lines = bodyText.split(/\\r?\\n/).map(line => line.trim()).filter(Boolean);
-      const marker = lines.findIndex(line => /COMMUNITY\\s+EXERCISE\\s+COMPLETE/i.test(line));
+      const lines = bodyText.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+      const marker = lines.findIndex(line => /COMMUNITY\s+EXERCISE\s+COMPLETE/i.test(line));
       if (marker >= 0) {
         name = lines.slice(marker + 1).find(line =>
-          !/^(completion time|time up|last \\d+ runs|best \\d|this round|points?)\\b/i.test(line)
+          !/^(completion time|time up|last \d+ runs|best \d|this round|points?)\b/i.test(line)
         ) || "";
       }
     }
     if (!name) return null;
-    name = name.replace(/[.]$/, "").trim();
+    name = name.replace(/[.]$/, "").replace(/\s+/g, " ").trim();
 
-    const completionMatch = bodyText.match(/Completion\\s+time\\s*([0-9]+(?:[.,][0-9]+)?)\\s*s/i);
+    const completionMatch = bodyText.match(/Completion\s+time\s*([0-9]+(?:[.,][0-9]+)?)\s*s/i);
     const durationSeconds = completionMatch
       ? parseLocalizedNumber(completionMatch[1], false)
       : null;
 
     const metrics = {
       accuracyPercent: metricAfter(bodyText, /Accuracy/i),
-      averageTimeToKillMs: metricAfter(bodyText, /Average\\s+time\\s+to\\s+kill/i),
-      firstShotAccuracyPercent: metricAfter(bodyText, /First[- ]shot\\s+accuracy/i),
-      flickOvershootPercent: metricAfter(bodyText, /Flick\\s+overshoot/i)
+      averageTimeToKillMs: metricAfter(bodyText, /Average\s+time\s+to\s+kill/i),
+      firstShotAccuracyPercent: metricAfter(bodyText, /First[- ]shot\s+accuracy/i),
+      flickOvershootPercent: metricAfter(bodyText, /Flick\s+overshoot/i)
     };
 
-    return {
-      name,
-      score,
-      durationSeconds,
-      metrics
-    };
+    return { name, score, durationSeconds, metrics };
   }
 
   function checkForResult() {
@@ -120,7 +120,6 @@
     });
   }
 
-  // Algumas páginas de exercício atualizam o relatório via navegação interna.
   window.addEventListener("pageshow", checkForResult);
   window.addEventListener("popstate", checkForResult);
 })();
