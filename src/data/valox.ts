@@ -2,6 +2,7 @@ import {
   alterar,
   getDados,
   novoId,
+  hojeISO,
   type ValoxExerciseResult,
   type ValoxRankedSummary,
   type ValoxTrainingSession,
@@ -200,4 +201,85 @@ export function historicoValox(): ValoxTrainingSession[] {
   return [...getDados().valox_sessions].sort((a, b) =>
     b.date.localeCompare(a.date) || b.id - a.id,
   );
+}
+
+
+/**
+ * Recebe um resultado capturado pela extensão de navegador.
+ * O source_id torna a importação idempotente: reabrir o ValkAim ou repetir a
+ * mensagem da extensão não cria uma segunda sessão para o mesmo resultado.
+ */
+export function importarResultadoValoxAutomatico(raw: unknown): {
+  status: "saved" | "duplicate" | "invalid";
+  sessionId?: number;
+  message: string;
+} {
+  if (!raw || typeof raw !== "object") {
+    return { status: "invalid", message: "Resultado recebido em formato inválido." };
+  }
+
+  const payload = raw as Record<string, unknown>;
+  const parsed = payload.parsed && typeof payload.parsed === "object"
+    ? payload.parsed as Record<string, unknown>
+    : {};
+  const captureId = texto(payload.captureId).trim();
+  const name = texto(parsed.name || parsed.exerciseName || payload.pageTitle).trim();
+  const value = numero(parsed.score);
+
+  if (!captureId || !name || value === null || value < 0) {
+    return { status: "invalid", message: "Não foi possível identificar exercício e pontuação." };
+  }
+
+  const sourceId = `valox-extension:${captureId}`;
+  if (getDados().valox_sessions.some((session) => session.source_id === sourceId)) {
+    return { status: "duplicate", message: "Esse resultado já estava no histórico." };
+  }
+
+  const capturedAt = new Date(texto(payload.capturedAt));
+  const date = Number.isNaN(capturedAt.getTime())
+    ? hojeISO()
+    : [
+        capturedAt.getFullYear(),
+        String(capturedAt.getMonth() + 1).padStart(2, "0"),
+        String(capturedAt.getDate()).padStart(2, "0"),
+      ].join("-");
+  const durationMinutes = numero(parsed.durationMinutes);
+  const durationSeconds = numero(parsed.durationSeconds);
+  const duration = durationMinutes !== null
+    ? Math.max(0, durationMinutes)
+    : durationSeconds !== null
+      ? Math.max(0, durationSeconds / 60)
+      : 0;
+
+  const session = alterar((d) => {
+    const novo: ValoxTrainingSession = {
+      id: novoId(),
+      source_id: sourceId,
+      date,
+      type: "VALOX automático",
+      map: texto(parsed.map).trim() || null,
+      location: texto(parsed.location).trim() || null,
+      skill: texto(parsed.skill).trim() || null,
+      duration: Number(duration.toFixed(2)),
+      energy: "Não informado",
+      exercises: [{
+        name,
+        value,
+        unit: "pontuação",
+        kind: "score",
+      }],
+      ranked: null,
+      error: "",
+      focus: "",
+      notes: "Resultado capturado automaticamente pela extensão ValkAim.",
+    };
+    d.valox_sessions.push(novo);
+    return novo;
+  });
+
+  return {
+    status: "saved",
+    sessionId: session.id,
+    message: "Resultado VALOX adicionado ao histórico.",
+  };
 }
