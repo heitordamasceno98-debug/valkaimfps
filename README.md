@@ -14,7 +14,7 @@ Acesse **VALOX** no menu para usar as rotinas:
 
 Ao registrar uma sessão, informe a pontuação exibida pelo exercício. O ValkAim mantém pontuação separada do tempo de sessão. Na aba **Evolução**, cada exercício mostra a última pontuação, recorde pessoal e mediana das últimas cinco sessões registradas com o mesmo nome.
 
-A página pública do VALOX é https://valox.gg/aim. O ValkAim não lê diretamente o armazenamento local desse outro site; resultados precisam ser registrados manualmente ou importados por um formato de backup compatível.
+A página pública do VALOX é https://valox.gg/aim. Para registrar resultados automaticamente, instale a extensão descrita em [extension/README.md](extension/README.md). Ela tenta ler o relatório final e sincroniza quando o ValkAim está aberto; resultados não reconhecidos ficam aguardando revisão.
 
 ## Migrar histórico do ValoTrack
 
@@ -49,3 +49,8 @@ npm run build    # gera o site em dist/
 O backup é um JSON documentado em [docs/formato-dados.md](docs/formato-dados.md). O campo `valox_sessions` guarda as sessões VALOX e os resultados individuais dos exercícios.
 
 O ValkAim não é endossado pela Riot Games e não reflete as opiniões da Riot Games nem de ninguém envolvido na produção ou gestão de Valorant.
+
+
+## Extensão de sincronização VALOX
+
+A integração com o navegador mantém uma fila local dos resultados capturados no VALOX e os importa no módulo VALOX do ValkAim. Consulte [extension/README.md](extension/README.md) para instalar e configurar a extensão.
