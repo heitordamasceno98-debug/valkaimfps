@@ -76,7 +76,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === "VALOX_API_DIAGNOSTIC") {
     (async () => {
       const senderUrl = String(sender.url || "");
-      if (!/^https:\/\/(?:www\.)?valox\.gg\//i.test(senderUrl)) {
+      if (!/^https:\/\/(?:[a-z0-9-]+\.)*valox\.gg\//i.test(senderUrl)) {
         sendResponse({ ok: false, error: "Origem do diagnóstico não reconhecida." });
         return;
       }
