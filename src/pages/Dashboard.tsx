@@ -528,8 +528,8 @@ export default function Dashboard() {
           <span className="text-rose-300">
             Registre seus treinos e pontuações do VALOX no histórico dedicado.
           </span>
-          <Link to="/settings" className="font-bold text-rose-400 hover:underline">
-            Importar / sincronizar →
+          <Link to="/valox" className="font-bold text-rose-400 hover:underline">
+            Abrir treinamento VALOX →
           </Link>
         </div>
 
