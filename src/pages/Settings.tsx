@@ -91,6 +91,7 @@ import {
 } from "@/data/aimbeast";
 import { ultimaAutoSync } from "@/data/autosync";
 import { REPO_URL } from "@/lib/site";
+import { analisarBackupValoTrack, importarBackupValoTrack } from "@/data/valox";
 
 type Aviso = { tipo: "ok" | "erro"; texto: string } | null;
 
@@ -191,6 +192,23 @@ export default function Settings() {
     recarregar();
   };
 
+  const escolherBackupValoTrack = async (file: File) => {
+    try {
+      const text = await file.text();
+      const preview = analisarBackupValoTrack(text);
+      setValoxPreview({ text, ...preview });
+      avisar("ok", "Backup ValoTrack reconhecido. Confira a prévia antes de importar.");
+    } catch (e) {
+      avisar("erro", msgErro(e));
+    }
+  };
+
+  const confirmarImportacaoValoTrack = () => {
+    if (!valoxPreview) return;
+    const resultado = importarBackupValoTrack(valoxPreview.text);
+    avisar("ok", "VALOX: " + resultado.adicionadas + " sessão(ões) importada(s), " + resultado.ignoradas + " duplicada(s) ignorada(s), " + resultado.exercicios + " resultado(s) de exercício.");
+    setValoxPreview(null);
+  };
   const handleLigarArquivo = async () => {
     try {
       await ligarArquivo();
