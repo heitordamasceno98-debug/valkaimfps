@@ -237,7 +237,7 @@ export default function ProgressSnapshot({ selectedDate, rpgData, refreshKey, on
       detail: (p) => `${(p.water_ml / 1000).toFixed(2)}L`,
     },
     {
-      label: "Aquecimento RAMP",
+      label: "Treino VALOX",
       value: (p) => (p.warmup_done ? 1 : p.warmup_total ? p.warmup_completed / p.warmup_total : 0),
       detail: (p) => `${p.warmup_completed}/${p.warmup_total} cenários`,
     },
