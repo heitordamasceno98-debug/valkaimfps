@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { CalendarDays, Check, Clock3, Crosshair, History, Target, Trash2, Trophy } from "lucide-react";
 import Header from "@/components/layout/Header";
-import { aoMudar, getDados, hojeISO } from "@/data/store";
+import { aoMudar, hojeISO } from "@/data/store";
 import {
   excluirSessaoValox,
   historicoValox,
