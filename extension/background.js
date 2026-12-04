@@ -4,7 +4,7 @@ const DIAG_KEY = "valoxNetworkDiagnostics";
 const VALKAIM_URL = "https://valkaimfps.vercel.app/";
 
 async function readState() {
-  const stored = await chrome.storage.local.get([QUEUE_KEY, META_KEY]);
+  const stored = await chrome.storage.local.get([QUEUE_KEY, META_KEY, DIAG_KEY]);
   return {
     queue: Array.isArray(stored[QUEUE_KEY]) ? stored[QUEUE_KEY] : [],
     meta: stored[META_KEY] && typeof stored[META_KEY] === "object" ? stored[META_KEY] : {
@@ -136,12 +136,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   if (message.type === "GET_STATUS") {
     readState()
-      .then(({ queue, meta }) => sendResponse({
+      .then(({ queue, meta, diagnostics }) => sendResponse({
         pending: queue.length,
         capturedCount: Number(meta.capturedCount) || 0,
         lastCapture: meta.lastCapture || null,
         lastError: meta.lastError || "",
-        diagnostics: (await chrome.storage.local.get(DIAG_KEY))[DIAG_KEY] || { responseCount: 0, candidateCount: 0, last: null, recent: [] }
+        diagnostics
       }))
       .catch(error => sendResponse({ pending: 0, capturedCount: 0, lastCapture: null, lastError: String(error?.message || error) }));
     return true;
