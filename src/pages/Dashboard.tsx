@@ -77,6 +77,7 @@ export default function Dashboard() {
     cardio_type: "Esteira",
     target_cardio_minutes: 30,
     workout_done: false,
+    valox_time: 0,
     kovaaks_time: 0,
     aimlab_time: 0,
     aimbeast_time: 0,
@@ -401,7 +402,7 @@ export default function Dashboard() {
   const discBadge = getDisciplineBadge(summary.discipline_score);
   const waterPercent = Math.min(100, Math.round((summary.water_ml / (summary.water_target_ml || 3000)) * 100));
 
-  // Treino de Mira Total & Excedente
+  // Treino VALOX Total & Excedente
   const targetAim = summary.target_aim_time || 60;
   const totalAim = Math.round(summary.total_aim_time);
   const rawAimPercent = targetAim > 0 ? Math.round((totalAim / targetAim) * 100) : 0;
@@ -525,10 +526,10 @@ export default function Dashboard() {
         {/* ── Importar treinos do KovaaK's ── */}
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-xl border border-rose-500/20 bg-rose-500/5 text-xs">
           <span className="text-rose-300">
-            Treinos do KovaaK's entram pela pasta <code className="text-rose-400">FPSAimTrainer/stats</code>.
+            Registre seus treinos e pontuações do VALOX no histórico dedicado.
           </span>
-          <Link to="/settings" className="font-bold text-rose-400 hover:underline">
-            Importar / sincronizar →
+          <Link to="/valox" className="font-bold text-rose-400 hover:underline">
+            Abrir treinamento VALOX →
           </Link>
         </div>
 
@@ -631,9 +632,7 @@ export default function Dashboard() {
             </div>
 
             <div className="text-[11px] text-muted-foreground flex justify-between pt-1 border-t border-border/40">
-              <span>Kv: {Math.round(summary.kovaaks_time)}m</span>
-              <span>Al: {Math.round(summary.aimlab_time)}m</span>
-              <span>Ab: {Math.round(summary.aimbeast_time)}m</span>
+              <span>VALOX: {Math.round(summary.valox_time)}m</span>
             </div>
           </div>
 
@@ -937,6 +936,25 @@ export default function Dashboard() {
           </div>
         </section>
 
+        {/* ── Treinamento VALOX ── */}
+        <section className="rounded-2xl border border-primary/30 bg-card p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="flex items-center gap-2 font-semibold text-foreground"><Target className="h-5 w-5 text-primary" /> Treinamento VALOX</h3>
+              <p className="mt-1 text-xs text-muted-foreground">Registre as pontuações por exercício, mapa e localização. A evolução fica no módulo VALOX.</p>
+            </div>
+            <div className="text-right">
+              <div className="text-2xl font-bold text-foreground">{Math.round(summary.valox_time)} min</div>
+              <div className="text-xs text-muted-foreground">de treino hoje</div>
+            </div>
+          </div>
+          <Link to="/valox" className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground hover:bg-primary/90">
+            Abrir VALOX e registrar pontuações →
+          </Link>
+        </section>
+
+        {false && (
+          <>
         {/* ── Section: Treino de Mira (Multi-Software) ──────────────────── */}
         <section className="bg-card border border-border p-5 rounded-2xl space-y-4">
           <div className="flex flex-wrap justify-between items-center gap-2">
@@ -1045,6 +1063,8 @@ export default function Dashboard() {
 
           </div>
         </section>
+          </>
+        )}
 
         {/* ── Section: Prática no jogo (registro manual) ─────────── */}
         <section className="bg-card border border-border p-5 rounded-2xl space-y-4">

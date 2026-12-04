@@ -4,7 +4,6 @@ import {
   LayoutDashboard,
   Settings,
   History,
-  Radar,
   ExternalLink
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -19,10 +18,10 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { label: "Painel", path: "/", icon: LayoutDashboard },
+  { label: "VALOX", path: "/valox", icon: Crosshair },
   { label: "Histórico", path: "/history", icon: History },
   // "Treinos KovaaK's" (/training) saiu do menu: o Histórico já mostra KovaaK's, Aim Lab, Aimbeast e partidas.
   // A página continua no endereço /training.
-  { label: "Análise de mira", path: "/analise", icon: Radar },
   { label: "Dados e ajustes", path: "/settings", icon: Settings },
 ];
 

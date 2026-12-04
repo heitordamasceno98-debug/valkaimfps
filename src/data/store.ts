@@ -162,6 +162,43 @@ export interface CenarioAquecimento {
   scenario_name: string;
 }
 
+export interface ValoxExerciseResult {
+  name: string;
+  value: number;
+  /** Result type: VALOX drill results are always points; time-only activities stay time. */
+  unit: "pontuação" | "min" | "s";
+  kind: "score" | "duration";
+}
+
+export interface ValoxRankedSummary {
+  played: number;
+  wins: number;
+  rr: number | null;
+  acs: number | null;
+  kd: number | null;
+  hs: number | null;
+  reviewed: boolean;
+  tired: boolean;
+}
+
+export interface ValoxTrainingSession {
+  id: number;
+  /** Original ValoTrack id, used to avoid importing the same session twice. */
+  source_id?: string | null;
+  date: string;
+  type: string;
+  map?: string | null;
+  location?: string | null;
+  skill?: string | null;
+  duration: number;
+  energy: string;
+  exercises: ValoxExerciseResult[];
+  ranked: ValoxRankedSummary | null;
+  error: string;
+  focus: string;
+  notes: string;
+}
+
 export interface ValkData {
   formato: typeof FORMATO;
   versao: number;
@@ -176,6 +213,8 @@ export interface ValkData {
   mentalidade: RegistroMentalidade[];
   treino_forca: TreinoForca[];
   aquecimento: CenarioAquecimento[];
+  /** VALOX practice sessions imported from ValoTrack or entered directly in ValkAim. */
+  valox_sessions: ValoxTrainingSession[];
   /** Categoria escolhida à mão por cenário (chave = nome em minúsculas). Sobrepõe a automática. */
   classificacao: Record<string, ClassificacaoManual>;
   /** Rotina de alongamento editada pela pessoa; null = sugestão padrão. */
@@ -261,6 +300,7 @@ export function dadosVazios(): ValkData {
     mentalidade: [],
     treino_forca: [],
     aquecimento,
+    valox_sessions: [],
     classificacao: {},
     alongamento: null,
     proximo_id: aquecimento.length + 1,
@@ -504,7 +544,7 @@ function normalizar(bruto: Partial<ValkData>): ValkData {
     versao: VERSAO,
     metas: { ...base.metas, ...(bruto.metas ?? {}) },
   };
-  for (const k of ["diario", "kovaaks", "aimlab", "aimbeast", "partidas", "reacao", "mentalidade", "treino_forca", "aquecimento"] as const) {
+  for (const k of ["diario", "kovaaks", "aimlab", "aimbeast", "partidas", "reacao", "mentalidade", "treino_forca", "aquecimento", "valox_sessions"] as const) {
     if (!Array.isArray(d[k])) (d as unknown as Record<string, unknown[]>)[k] = [];
   }
   d.diario = d.diario.map((r) => ({ ...diaPadrao(r.date), ...r }));
@@ -516,7 +556,7 @@ function normalizar(bruto: Partial<ValkData>): ValkData {
   d.treino_forca = d.treino_forca.map((t) => ({ ...t, exercises: Array.isArray(t.exercises) ? t.exercises : [] }));
   const maior = Math.max(
     0,
-    ...[d.kovaaks, d.aimlab, d.aimbeast, d.partidas, d.reacao, d.mentalidade, d.treino_forca, d.aquecimento].flatMap((l) =>
+    ...[d.kovaaks, d.aimlab, d.aimbeast, d.partidas, d.reacao, d.mentalidade, d.treino_forca, d.aquecimento, d.valox_sessions].flatMap((l) =>
       (l as { id: number }[]).map((x) => Number(x.id) || 0),
     ),
   );
@@ -592,6 +632,7 @@ export function juntarEm(d: ValkData, novo: ValkData): number {
   juntar(d.mentalidade, novo.mentalidade, (x) => `${x.date}|${x.negative_thought}`);
   juntar(d.treino_forca, novo.treino_forca, (x) => x.date);
   juntar(d.aquecimento, novo.aquecimento, (x) => x.scenario_name.toLowerCase());
+  juntar(d.valox_sessions, novo.valox_sessions, (x) => x.source_id || `${x.date}|${x.type}|${x.duration}|${x.exercises.map((e) => e.name + ":" + e.value).join(",")}`);
   if (!d.alongamento && novo.alongamento) d.alongamento = novo.alongamento;
   for (const [k, v] of Object.entries(novo.classificacao ?? {})) {
     if (!d.classificacao[k]) {

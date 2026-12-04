@@ -9,7 +9,6 @@ import {
   type DiaRegistro,
   type Metas,
 } from "@/data/store";
-import { playedCores, isWarmupDone } from "@/data/warmup";
 
 
 /* ─── Interfaces ─────────────────────────────────────── */
@@ -89,6 +88,7 @@ export interface DailySummary {
   total_physical_minutes?: number;
 
   // Treino de Mira
+  valox_time: number;
   kovaaks_time: number;
   aimlab_time: number;
   aimbeast_time: number;
@@ -553,27 +553,18 @@ function resumoDoDia(date: string): DailySummary {
   const m = metas();
   const r = acharDia(date) ?? diaVazio(date);
 
-  const kov = d.kovaaks.filter((k) => k.date === date);
-  const al = d.aimlab.filter((a) => a.date === date);
-  const ab = d.aimbeast.filter((a) => a.date === date);
-  const kovaaksTime = kov.reduce((s, k) => s + (k.play_time_minutes || 0), 0);
-  const aimlabTime = r.aimlab_time_minutes + al.reduce((s, a) => s + (a.play_time_minutes || 0), 0);
+  const valoxTime = d.valox_sessions.filter((session) => session.date === date).reduce((sum, session) => sum + (Number(session.duration) || 0), 0);
   const partidas = d.partidas.filter((p) => p.date === date);
   const dms = partidas.filter((p) => p.match_type.toLowerCase() === "dm").length;
   const comp = partidas.filter((p) => p.match_type.toLowerCase() === "comp").length;
 
-  const cores = playedCores([...kov.map((k) => k.scenario_name), ...al.map((a) => a.task_name), ...ab.map((a) => a.scenario_name)]);
-  const aimbeastTime = r.aimbeast_time_minutes + ab.reduce((s, a) => s + (a.play_time_minutes || 0), 0);
-  const warmupScenarios = d.aquecimento.map((w) => ({
-    scenario_name: w.scenario_name,
-    completed: isWarmupDone(w.scenario_name, cores),
-  }));
-  const autoWarmup = warmupScenarios.length > 0 && warmupScenarios.every((w) => w.completed);
+  const warmupScenarios = [{ scenario_name: "Treino VALOX", completed: valoxTime > 0 }];
+  const autoWarmup = valoxTime > 0;
   const warmup = r.warmup_done || autoWarmup;
 
   const treino = d.treino_forca.find((t) => t.date === date);
   const workoutDone = r.workout_done || !!treino;
-  const totalAim = kovaaksTime + aimlabTime + aimbeastTime;
+  const totalAim = valoxTime;
 
   return {
     date,
@@ -595,9 +586,10 @@ function resumoDoDia(date: string): DailySummary {
     target_cardio_minutes: m.target_cardio_minutes,
     workout_done: workoutDone,
     total_physical_minutes: r.cardio_minutes + (workoutDone ? 15 : 0),
-    kovaaks_time: kovaaksTime,
-    aimlab_time: aimlabTime,
-    aimbeast_time: aimbeastTime,
+    valox_time: valoxTime,
+    kovaaks_time: 0,
+    aimlab_time: 0,
+    aimbeast_time: 0,
     aimlab_manual_minutes: r.aimlab_time_minutes,
     aimbeast_manual_minutes: r.aimbeast_time_minutes,
     total_aim_time: totalAim,
@@ -644,6 +636,7 @@ export interface DailyHistoryPoint {
   water_ml: number;
   water_target_ml: number;
   total_aim_time: number;
+  valox_time: number;
   kovaaks_time: number;
   aimlab_time: number;
   aimbeast_time: number;
@@ -685,6 +678,7 @@ export async function getDailyHistory(endDate: string, days: number = 14): Promi
       water_ml: s.water_ml,
       water_target_ml: s.water_target_ml,
       total_aim_time: r1(s.total_aim_time),
+      valox_time: r1(s.valox_time),
       kovaaks_time: r1(s.kovaaks_time),
       aimlab_time: r1(s.aimlab_time),
       aimbeast_time: r1(s.aimbeast_time),

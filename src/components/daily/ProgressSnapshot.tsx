@@ -85,7 +85,7 @@ function ChartTooltip({ active, payload, unit, format }: any) {
       </p>
       {format === undefined && unit === " min" && (
         <p className="text-muted-foreground mt-0.5">
-          Kv {Math.round(point.kovaaks_time)} · Al {Math.round(point.aimlab_time)} · Ab {Math.round(point.aimbeast_time)}
+          VALOX {Math.round(point.valox_time)} min
         </p>
       )}
     </div>
@@ -237,12 +237,12 @@ export default function ProgressSnapshot({ selectedDate, rpgData, refreshKey, on
       detail: (p) => `${(p.water_ml / 1000).toFixed(2)}L`,
     },
     {
-      label: "Aquecimento RAMP",
+      label: "Treino VALOX",
       value: (p) => (p.warmup_done ? 1 : p.warmup_total ? p.warmup_completed / p.warmup_total : 0),
       detail: (p) => `${p.warmup_completed}/${p.warmup_total} cenários`,
     },
     {
-      label: "Treino de mira",
+      label: "Treino VALOX",
       value: (p) => Math.min(1, p.total_aim_time / (p.target_aim_time || 30)),
       detail: (p) => `${Math.round(p.total_aim_time)}/${p.target_aim_time} min`,
     },
@@ -388,7 +388,7 @@ export default function ProgressSnapshot({ selectedDate, rpgData, refreshKey, on
 
         <ChartCard
           icon={Crosshair}
-          title="Treino de mira (min)"
+          title="Treino VALOX (min)"
           caption={`${Math.round(aimTotal14)} min em 14d · linha = meta`}
           color={COLOR.aim}
         >
