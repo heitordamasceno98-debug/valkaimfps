@@ -115,7 +115,7 @@ export function analisarBackupValoTrack(rawText: string): {
 
 /** Importa sem apagar nada e ignora IDs de origem já presentes no ValkAim. */
 export function importarBackupValoTrack(rawText: string): { adicionadas: number; ignoradas: number; exercicios: number } {
-  const resumo = analisarBackupValoTrack(rawText);
+  analisarBackupValoTrack(rawText);
   const parsed = JSON.parse(rawText) as { sessions: Record<string, unknown>[] };
   let adicionadas = 0;
   let ignoradas = 0;
