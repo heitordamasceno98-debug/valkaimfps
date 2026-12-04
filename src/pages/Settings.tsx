@@ -32,6 +32,7 @@ import Notificacoes from "@/components/common/Notificacoes";
 import { configNuvem } from "@/data/nuvem";
 import { EscolhaTema } from "@/components/common/TemaControles";
 import InstalarApp from "@/components/common/InstalarApp";
+import AvisoPastaBloqueada from "@/components/common/AvisoPastaBloqueada";
 import {
   addWarmupScenario,
   getRoutineConfig,
@@ -129,6 +130,7 @@ export default function Settings() {
   const [cenarios, setCenarios] = useState<{ id: number; scenario_name: string }[]>([]);
   const [novoCenario, setNovoCenario] = useState("");
   const [pasta, setPasta] = useState<string | null>(null);
+  const [dicaPasta, setDicaPasta] = useState(false);
   const [kovaaksOcupado, setKovaaksOcupado] = useState(false);
   const [pastaAimlab, setPastaAimlab] = useState<string | null>(null);
   const [aimlabOcupado, setAimlabOcupado] = useState(false);
@@ -224,9 +226,20 @@ export default function Settings() {
       const h = await escolherPasta();
       setPasta(h.name);
       setKovaaksOcupado(true);
-      mostrarResultado(await sincronizarPasta(h));
+      const r = await sincronizarPasta(h);
+      mostrarResultado(r);
+      if (r.lidos === 0) {
+        // Escolheu outra pasta (às vezes depois de o navegador recusar a de Program Files).
+        setDicaPasta(true);
+        avisar("erro", "Essa pasta não tem arquivos de stats do KovaaK's. Escolha a pasta FPSAimTrainer\\stats.");
+      } else setDicaPasta(false);
     } catch (e) {
-      if (!cancelado(e)) avisar("erro", msgErro(e));
+      // O Chrome não avisa o site quando recusa uma pasta do sistema: a pessoa vê o alerta dele e fecha o seletor.
+      // Por isso, ao cancelar ou dar erro de permissão, abrimos o passo a passo de Program Files.
+      setDicaPasta(true);
+      if (e instanceof DOMException && (e.name === "SecurityError" || e.name === "NotAllowedError"))
+        avisar("erro", "O navegador bloqueou essa pasta. Veja abaixo como liberar a pasta stats.");
+      else if (!cancelado(e)) avisar("erro", msgErro(e));
     } finally {
       setKovaaksOcupado(false);
     }
@@ -639,6 +652,8 @@ export default function Settings() {
               No Chrome ou Edge dá pra escolher a pasta uma vez e só clicar em sincronizar. Aqui, selecione os arquivos.
             </p>
           )}
+
+          {suportaPasta() && (!pasta || dicaPasta) && <AvisoPastaBloqueada destaque={dicaPasta} />}
 
           <div>
             <button
