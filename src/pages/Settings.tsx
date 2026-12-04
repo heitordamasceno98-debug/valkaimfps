@@ -559,7 +559,7 @@ export default function Settings() {
               Se você ligar a sincronização entre aparelhos, vai para a nuvem só uma cópia criptografada no seu navegador
               com a sua frase. Sem a frase, ninguém consegue ler.
             </li>
-            <li>Os arquivos do KovaaK's, do Aim Lab e do Aimbeast são lidos no seu PC e nunca são enviados.</li>
+            <li>O ValkAim não lê dados do VALOX automaticamente; você pode registrar as pontuações no módulo VALOX ou importar o backup do ValoTrack.</li>
             <li>
               O código é aberto
               {REPO_URL ? (
