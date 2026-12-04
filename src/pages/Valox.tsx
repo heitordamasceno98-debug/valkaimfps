@@ -35,7 +35,7 @@ function resultadosPorExercicio(sessions: ValoxTrainingSession[]) {
     map: string;
     location: string;
     skill: string;
-    entries: { date: string; value: number }[];
+    entries: { date: string; id: number; value: number }[];
   }>();
   for (const session of sessions) {
     for (const exercise of session.exercises) {
@@ -46,13 +46,13 @@ function resultadosPorExercicio(sessions: ValoxTrainingSession[]) {
       const skill = session.skill ?? "";
       const key = [nameKey, map, location, skill].join("|");
       const group = grouped.get(key) ?? { key, name: exercise.name, map, location, skill, entries: [] };
-      group.entries.push({ date: session.date, value: exercise.value });
+      group.entries.push({ date: session.date, id: session.id, value: exercise.value });
       grouped.set(key, group);
     }
   }
   return [...grouped.values()]
     .map((group) => {
-      const entries = [...group.entries].sort((a, b) => a.date.localeCompare(b.date));
+      const entries = [...group.entries].sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
       const recent = entries.slice(-5).map((entry) => entry.value);
       return {
         key: group.key,
@@ -297,6 +297,7 @@ export default function Valox() {
                   ))}
                 </div>
                 {session.ranked && session.ranked.played > 0 && <p className="mt-3 text-xs text-muted-foreground">Partidas após a sessão: {session.ranked.played} jogos · {session.ranked.wins} vitórias · ACS {session.ranked.acs ?? "—"} · K/D {session.ranked.kd ?? "—"} · HS {session.ranked.hs ?? "—"}% · RR {session.ranked.rr ?? "—"}</p>}
+                {session.focus && <p className="mt-3 text-sm text-muted-foreground">Foco: {session.focus}</p>}
                 {session.notes && <p className="mt-3 whitespace-pre-wrap border-t border-border pt-3 text-sm text-muted-foreground">{session.notes}</p>}
                 {session.error && <p className="mt-2 text-xs text-rose-400">Erros anotados: {session.error}</p>}
               </article>
