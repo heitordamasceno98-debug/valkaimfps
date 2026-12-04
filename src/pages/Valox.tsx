@@ -284,7 +284,7 @@ export default function Valox() {
                   <div>
                     <div className="flex items-center gap-2 text-xs font-semibold text-primary"><CalendarDays className="h-3.5 w-3.5" /> {fmtDate(session.date)} · {session.type}</div>
                     <h3 className="mt-1 font-bold">{session.exercises.length} resultado(s) registrado(s)</h3>
-                    <p className="text-xs text-muted-foreground">{session.duration} min · Energia: {session.energy}{session.map ? " · " + session.map : ""}{session.location ? " / " + session.location : ""}{session.skill ? " · " + session.skill : ""}{session.source_id ? " · Importado do ValoTrack" : ""}</p>
+                    <p className="text-xs text-muted-foreground">{session.duration} min · Energia: {session.energy}{session.map ? " · " + session.map : ""}{session.location ? " / " + session.location : ""}{session.skill ? " · " + session.skill : ""}{session.source_id?.startsWith("valox-extension:") ? " · Sincronizado do VALOX" : session.source_id ? " · Importado do ValoTrack" : ""}</p>
                   </div>
                   <button onClick={() => excluir(session)} title="Excluir sessão" className="rounded-lg p-2 text-muted-foreground hover:bg-red-500/10 hover:text-red-400"><Trash2 className="h-4 w-4" /></button>
                 </div>
