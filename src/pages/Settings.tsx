@@ -97,7 +97,7 @@ type Aviso = { tipo: "ok" | "erro"; texto: string } | null;
 
 const CAMPOS_METAS: { chave: keyof Metas; rotulo: string; dica: string; passo: number }[] = [
   { chave: "target_water_ml", rotulo: "Água (ml)", dica: "Padrão: 3000 ml", passo: 250 },
-  { chave: "target_aim_minutes", rotulo: "Treino VALOX (min)", dica: "KovaaK's + Aim Lab + outros", passo: 5 },
+  { chave: "target_aim_minutes", rotulo: "Treino VALOX (min)", dica: "Duração total das sessões registradas no VALOX", passo: 5 },
   { chave: "target_dms", rotulo: "Deathmatches por dia", dica: "DM e ranqueada contam igual; 0 = não acompanho", passo: 1 },
   { chave: "target_comp_matches", rotulo: "Ranqueadas por dia", dica: "Somam com as DMs na meta de partidas; 0 = não acompanho", passo: 1 },
   { chave: "target_vod_minutes", rotulo: "VOD / estudo (min)", dica: "Revisão de partida ou leitura", passo: 5 },
