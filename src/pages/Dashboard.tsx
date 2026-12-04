@@ -77,6 +77,7 @@ export default function Dashboard() {
     cardio_type: "Esteira",
     target_cardio_minutes: 30,
     workout_done: false,
+    valox_time: 0,
     kovaaks_time: 0,
     aimlab_time: 0,
     aimbeast_time: 0,
@@ -401,7 +402,7 @@ export default function Dashboard() {
   const discBadge = getDisciplineBadge(summary.discipline_score);
   const waterPercent = Math.min(100, Math.round((summary.water_ml / (summary.water_target_ml || 3000)) * 100));
 
-  // Treino de Mira Total & Excedente
+  // Treino VALOX Total & Excedente
   const targetAim = summary.target_aim_time || 60;
   const totalAim = Math.round(summary.total_aim_time);
   const rawAimPercent = targetAim > 0 ? Math.round((totalAim / targetAim) * 100) : 0;
@@ -525,7 +526,7 @@ export default function Dashboard() {
         {/* ── Importar treinos do KovaaK's ── */}
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-xl border border-rose-500/20 bg-rose-500/5 text-xs">
           <span className="text-rose-300">
-            Treinos do KovaaK's entram pela pasta <code className="text-rose-400">FPSAimTrainer/stats</code>.
+            Registre seus treinos e pontuações do VALOX no histórico dedicado.
           </span>
           <Link to="/settings" className="font-bold text-rose-400 hover:underline">
             Importar / sincronizar →
