@@ -87,11 +87,11 @@
     }
     return null;
   }
-  function candidateFromObject(obj, ancestors, path, contextName) {
+  function candidateFromObject(obj, ancestors, path, contextName, allowLeaderboardSubmission) {
     const scoreField = findScore(obj);
     if (!scoreField) return null;
     let name = stringValue(getField(obj, NAME_KEYS));
-    const pathLooksLikeExercise = /exercise|drill|training|result|session|attempt|score|history|progress/i.test(path);
+    const pathLooksLikeExercise = /exercise|drill|training|result|session|attempt|score|history|progress/i.test(path) || Boolean(allowLeaderboardSubmission);
     if (!name && contextName) name = stringValue(contextName);
     if (!name && pathLooksLikeExercise) name = stringValue(getField(obj, GENERIC_NAME_KEYS));
     if (!name && !pathLooksLikeExercise) return null;
@@ -123,7 +123,7 @@
       source: "valox-account-network"
     };
   }
-  function findCandidates(data, path) {
+  function findCandidates(data, path, allowLeaderboardSubmission) {
     const found = [];
     const visited = new WeakSet();
     const maxNodes = 5000;
@@ -134,7 +134,7 @@
       visited.add(value);
       visitedCount++;
       if (!Array.isArray(value)) {
-        const candidate = candidateFromObject(value, ancestors, path, contextName);
+        const candidate = candidateFromObject(value, ancestors, path, contextName, allowLeaderboardSubmission);
         if (candidate) found.push(candidate);
       }
       const nextAncestors = Array.isArray(value) ? ancestors : ancestors.concat([value]);
@@ -184,7 +184,12 @@
     if (!path || path.includes("?") || path.includes("#")) return;
 
     const summary = shapeSummary(message.data);
-    const candidates = findCandidates(message.data, path);
+    const isLeaderboardSubmission =
+      /leaderboard/i.test(path) &&
+      message.kind === "request" &&
+      /^(POST|PUT|PATCH)$/i.test(String(message.method || ""));
+    const isLeaderboardRead = /leaderboard/i.test(path) && !isLeaderboardSubmission;
+    const candidates = isLeaderboardRead ? [] : findCandidates(message.data, path, isLeaderboardSubmission);
     sendDiagnostic(path, message.method, message.kind, summary, candidates.length);
 
     for (const payload of candidates) {
