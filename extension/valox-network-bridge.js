@@ -141,7 +141,7 @@
       const genericKeys = new Set(["data", "result", "results", "items", "records", "sessions", "exercises", "history", "payload", "response", "account", "user", "profile"]);
       for (const [key, child] of Object.entries(value)) {
         if (!child || typeof child !== "object") continue;
-        const looksLikeExerciseKey = !/^\\d+$/.test(key) && !genericKeys.has(keyNorm(key)) && key.length <= 60;
+        const looksLikeExerciseKey = !/^\d+$/.test(key) && !genericKeys.has(keyNorm(key)) && key.length <= 60;
         const nextContext = looksLikeExerciseKey ? key.replace(/[_-]+/g, " ").trim() : contextName;
         walk(child, nextAncestors, depth + 1, nextContext);
       }
