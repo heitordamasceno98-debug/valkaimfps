@@ -25,6 +25,7 @@ function ValoxExtensionBridge() {
         type: "VALOX_RESULT_ACK",
         captureId: String(message.captureId || ""),
         status: result.status,
+        message: result.message,
       }, window.location.origin);
     };
 
