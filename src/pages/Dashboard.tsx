@@ -954,6 +954,7 @@ export default function Dashboard() {
         </section>
 
         {false && (
+          <>
         {/* ── Section: Treino de Mira (Multi-Software) ──────────────────── */}
         <section className="bg-card border border-border p-5 rounded-2xl space-y-4">
           <div className="flex flex-wrap justify-between items-center gap-2">
@@ -1062,7 +1063,7 @@ export default function Dashboard() {
 
           </div>
         </section>
-
+          </>
         )}
 
         {/* ── Section: Prática no jogo (registro manual) ─────────── */}
