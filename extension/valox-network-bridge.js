@@ -87,7 +87,7 @@
     }
     return null;
   }
-  function candidateFromObject(obj, ancestors, path) {
+  function candidateFromObject(obj, ancestors, path, contextName) {
     const scoreField = findScore(obj);
     if (!scoreField) return null;
     let name = stringValue(getField(obj, NAME_KEYS));
@@ -96,6 +96,7 @@
         name = stringValue(getField(ancestors[i], NAME_KEYS));
       }
     }
+    if (!name) name = stringValue(contextName);
     const pathLooksLikeExercise = /exercise|drill|training|result|session|attempt|score|history|progress/i.test(path);
     if (!name && !pathLooksLikeExercise) return null;
     if (!name) name = "Exercício VALOX";
@@ -131,21 +132,25 @@
     const visited = new WeakSet();
     const maxNodes = 5000;
     let visitedCount = 0;
-    function walk(value, ancestors, depth) {
+    function walk(value, ancestors, depth, contextName) {
       if (!value || typeof value !== "object" || depth > 8 || visitedCount >= maxNodes) return;
       if (visited.has(value)) return;
       visited.add(value);
       visitedCount++;
       if (!Array.isArray(value)) {
-        const candidate = candidateFromObject(value, ancestors, path);
+        const candidate = candidateFromObject(value, ancestors, path, contextName);
         if (candidate) found.push(candidate);
       }
       const nextAncestors = Array.isArray(value) ? ancestors : ancestors.concat([value]);
-      for (const child of Object.values(value)) {
-        if (child && typeof child === "object") walk(child, nextAncestors, depth + 1);
+      const genericKeys = new Set(["data", "result", "results", "items", "records", "sessions", "exercises", "history", "payload", "response", "account", "user", "profile"]);
+      for (const [key, child] of Object.entries(value)) {
+        if (!child || typeof child !== "object") continue;
+        const looksLikeExerciseKey = !/^\\d+$/.test(key) && !genericKeys.has(keyNorm(key)) && key.length <= 60;
+        const nextContext = looksLikeExerciseKey ? key.replace(/[_-]+/g, " ").trim() : contextName;
+        walk(child, nextAncestors, depth + 1, nextContext);
       }
     }
-    walk(data, [], 0);
+    walk(data, [], 0, null);
     return found.slice(0, 20);
   }
   function shapeSummary(data) {
