@@ -187,6 +187,9 @@ export interface ValoxTrainingSession {
   source_id?: string | null;
   date: string;
   type: string;
+  map?: string | null;
+  location?: string | null;
+  skill?: string | null;
   duration: number;
   energy: string;
   exercises: ValoxExerciseResult[];
