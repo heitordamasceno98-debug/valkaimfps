@@ -94,12 +94,6 @@ export default function History() {
     await fetchData();
   };
 
-  const handleDeleteAimlab = async (id: number) => {
-    if (!confirm("Deletar esta sessão do Aim Lab?")) return;
-    await deleteAimlabSession(id);
-    await fetchData();
-  };
-
   const handleSaveValorant = async () => {
     if (!editingValorant) return;
     await updateValorantMatch(editingValorant.id, editingValorant);
