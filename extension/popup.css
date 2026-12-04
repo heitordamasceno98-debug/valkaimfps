@@ -1,0 +1,36 @@
+* { box-sizing: border-box; }
+body {
+  width: 330px;
+  margin: 0;
+  padding: 18px;
+  background: #0d1420;
+  color: #e9eef7;
+  font: 14px/1.45 Arial, sans-serif;
+}
+header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.mark {
+  display: grid; place-items: center; width: 42px; height: 42px;
+  border-radius: 12px; background: #2588f5; color: white; font-weight: 800;
+}
+h1 { margin: 0; font-size: 17px; }
+header p { margin: 2px 0 0; color: #96a6ba; font-size: 12px; }
+.status {
+  padding: 9px 11px; border: 1px solid #1f8b61; border-radius: 9px;
+  background: #102a26; color: #8ee0bd; font-weight: 700; font-size: 12px;
+}
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 13px 0; }
+.stats > div {
+  padding: 12px; border: 1px solid #263244; border-radius: 10px; background: #151f2d;
+}
+.number { display: block; font-size: 24px; font-weight: 800; }
+.caption { display: block; margin-top: 2px; color: #9caec2; font-size: 11px; }
+.latest { padding: 12px; border: 1px solid #263244; border-radius: 10px; background: #151f2d; }
+h2 { margin: 0 0 6px; font-size: 12px; color: #aabbd0; text-transform: uppercase; letter-spacing: .06em; }
+.latest p { margin: 0; font-size: 12px; overflow-wrap: anywhere; }
+.error { margin-top: 8px !important; color: #ff9a9a; }
+button {
+  width: 100%; margin-top: 14px; padding: 11px 12px; border: 0; border-radius: 9px;
+  background: #2588f5; color: white; font-weight: 700; cursor: pointer;
+}
+button:hover { background: #1677df; }
+.help { margin: 12px 1px 0; color: #91a1b5; font-size: 11px; }
