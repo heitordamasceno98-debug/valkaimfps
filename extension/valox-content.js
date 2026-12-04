@@ -57,7 +57,7 @@
       : null;
 
     const metrics = {
-      accuracyPercent: metricAfter(bodyText, /Accuracy/i),
+      accuracyPercent: metricAfter(bodyText, /(?:^|\\n)\\s*Accuracy\\b/i),
       averageTimeToKillMs: metricAfter(bodyText, /Average\s+time\s+to\s+kill/i),
       firstShotAccuracyPercent: metricAfter(bodyText, /First[- ]shot\s+accuracy/i),
       flickOvershootPercent: metricAfter(bodyText, /Flick\s+overshoot/i)
