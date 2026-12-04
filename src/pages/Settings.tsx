@@ -106,9 +106,7 @@ const CAMPOS_METAS: { chave: keyof Metas; rotulo: string; dica: string; passo: n
 function contar(d: ValkData) {
   return [
     ["dias no diário", d.diario.length],
-    ["runs do KovaaK's", d.kovaaks.length],
-    ["runs do Aim Lab", d.aimlab.length],
-    ["runs do Aimbeast", d.aimbeast.length],
+    ["sessões VALOX", d.valox_sessions.length],
     ["partidas", d.partidas.length],
     ["testes de reação", d.reacao.length],
     ["registros de mentalidade", d.mentalidade.length],
