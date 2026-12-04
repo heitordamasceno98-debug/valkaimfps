@@ -96,7 +96,7 @@ type Aviso = { tipo: "ok" | "erro"; texto: string } | null;
 
 const CAMPOS_METAS: { chave: keyof Metas; rotulo: string; dica: string; passo: number }[] = [
   { chave: "target_water_ml", rotulo: "Água (ml)", dica: "Padrão: 3000 ml", passo: 250 },
-  { chave: "target_aim_minutes", rotulo: "Treino de mira (min)", dica: "KovaaK's + Aim Lab + outros", passo: 5 },
+  { chave: "target_aim_minutes", rotulo: "Treino VALOX (min)", dica: "KovaaK's + Aim Lab + outros", passo: 5 },
   { chave: "target_dms", rotulo: "Deathmatches por dia", dica: "DM e ranqueada contam igual; 0 = não acompanho", passo: 1 },
   { chave: "target_comp_matches", rotulo: "Ranqueadas por dia", dica: "Somam com as DMs na meta de partidas; 0 = não acompanho", passo: 1 },
   { chave: "target_vod_minutes", rotulo: "VOD / estudo (min)", dica: "Revisão de partida ou leitura", passo: 5 },
@@ -145,6 +145,8 @@ export default function Settings() {
   const [resultado, setResultado] = useState<ResultadoImportacao | null>(null);
   const [importando, setImportando] = useState<ValkData | null>(null);
   const backupInput = useRef<HTMLInputElement>(null);
+  const valoxBackupInput = useRef<HTMLInputElement>(null);
+  const [valoxPreview, setValoxPreview] = useState<{ text: string; sessions: number; exercises: number; dates: string[] } | null>(null);
   const kovaaksInput = useRef<HTMLInputElement>(null);
 
   const recarregar = async () => {
@@ -1133,6 +1135,7 @@ export default function Settings() {
           </section>
         )}
 
+        {false && (<>
         {/* ── Aquecimento ── */}
         <section className={cartao}>
           <div className={titulo}>
@@ -1183,6 +1186,8 @@ export default function Settings() {
             </button>
           </div>
         </section>
+
+        </>)}
 
         {/* ── Privacidade ── */}
         <section className={cartao}>
