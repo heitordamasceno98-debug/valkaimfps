@@ -250,6 +250,21 @@ export function importarResultadoValoxAutomatico(raw: unknown): {
     : durationSeconds !== null
       ? Math.max(0, durationSeconds / 60)
       : 0;
+  const metrics = parsed.metrics && typeof parsed.metrics === "object"
+    ? parsed.metrics as Record<string, unknown>
+    : {};
+  const metricLine = (label: string, key: string, suffix: string) => {
+    const metricValue = numero(metrics[key]);
+    return metricValue === null ? "" : `${label}: ${metricValue}${suffix}`;
+  };
+  const notes = [
+    "Resultado capturado automaticamente pela extensão ValkAim.",
+    durationSeconds !== null ? `Tempo do exercício: ${durationSeconds}s.` : "",
+    metricLine("Precisão", "accuracyPercent", "%"),
+    metricLine("Tempo médio para eliminar", "averageTimeToKillMs", " ms"),
+    metricLine("Precisão do primeiro tiro", "firstShotAccuracyPercent", "%"),
+    metricLine("Flick overshoot", "flickOvershootPercent", "%"),
+  ].filter(Boolean).join("\\n");
 
   const session = alterar((d) => {
     const novo: ValoxTrainingSession = {
@@ -271,7 +286,7 @@ export function importarResultadoValoxAutomatico(raw: unknown): {
       ranked: null,
       error: "",
       focus: "",
-      notes: "Resultado capturado automaticamente pela extensão ValkAim.",
+      notes,
     };
     d.valox_sessions.push(novo);
     return novo;
