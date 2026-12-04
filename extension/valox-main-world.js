@@ -9,7 +9,7 @@
   function endpointPath(rawUrl) {
     try {
       const url = new URL(rawUrl, location.href);
-      if (url.origin !== location.origin) return null;
+      if (url.protocol !== "https:" || !(url.hostname === "valox.gg" || url.hostname.endsWith(".valox.gg"))) return null;
       const path = url.pathname || "/";
       if (!WATCH_PATH.test(path) || SKIP_PATH.test(path)) return null;
       return path;
