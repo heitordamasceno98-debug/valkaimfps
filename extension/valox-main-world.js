@@ -2,7 +2,7 @@
   if (window.__valkaimValoxNetworkObserverInstalled) return;
   window.__valkaimValoxNetworkObserverInstalled = true;
   const SIGNAL = "VALKAIM_VALOX_NETWORK_DATA";
-  const WATCH_PATH = /(?:api|result|exercise|session|account|history|score|training|aim|performance|progress|sync|stat|record)/i;
+  const WATCH_PATH = /(?:api|result|exercise|session|account|history|score|training|aim|performance|progress|sync|stat|record|leaderboard)/i;
   const SKIP_PATH = /(?:leaderboard|favorites|\/maps?(?:\/|$)|\/assets?\/|\.m?js$|\.css$|\.svg$|\.png$|\.jpe?g$|\.webp$|\.woff2?$)/i;
   const MAX_BODY_CHARS = 600000;
 
