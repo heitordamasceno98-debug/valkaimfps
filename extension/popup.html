@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ValkAim — VALOX Sync</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div class="mark">VA</div>
+      <div>
+        <h1>ValkAim Sync</h1>
+        <p>Sincronização com VALOX</p>
+      </div>
+    </header>
+
+    <div class="status" id="status">Verificando extensão…</div>
+
+    <section class="stats">
+      <div>
+        <span class="number" id="captured">0</span>
+        <span class="caption">Resultados capturados</span>
+      </div>
+      <div>
+        <span class="number" id="pending">0</span>
+        <span class="caption">Aguardando ValkAim</span>
+      </div>
+    </section>
+
+    <section class="latest">
+      <h2>Último resultado</h2>
+      <p id="latest">Nenhum resultado capturado ainda.</p>
+      <p class="error" id="error" hidden></p>
+    </section>
+
+    <button id="open">Abrir ValkAim e sincronizar</button>
+    <p class="help">Finalize um exercício no VALOX. Mantenha esta extensão ativada e abra o ValkAim para importar os resultados pendentes.</p>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>
