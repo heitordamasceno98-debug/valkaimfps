@@ -20,7 +20,8 @@ Datas são texto `AAAA-MM-DD` no horário local de quem registrou. Horários com
 | `reacao` | lista | Sessões do teste de reação. |
 | `mentalidade` | lista | Diário de mentalidade em 3 colunas. |
 | `treino_forca` | lista | Treinos de musculação. |
-| `aquecimento` | lista | Cenários do aquecimento. |
+| `aquecimento` | lista | Cenários do aquecimento legado. |
+| `valox_sessions` | lista | Sessões VALOX e resultados individuais. Backups antigos sem essa lista continuam válidos. |
 | `classificacao` | objeto | Tipo de mira escolhido à mão por cenário. Opcional; backups antigos sem ele continuam válidos. |
 | `proximo_id` | número | Próximo id livre. |
 
@@ -71,6 +72,18 @@ Campos que faltarem são preenchidos com o padrão na importação; campos desco
 | `leitura` (KovaaK's) | número | Versão do leitor que gerou a run. Runs com versão menor que a atual (hoje 3) são relidas uma vez na próxima sincronização para ganhar a duração real. |
 | `accuracy`, `task_id` (Aim Lab) | número ou null | `task_id` é o id da run no banco do Aim Lab; evita importar duas vezes. |
 | `accuracy`, `modo`, `chave` (Aimbeast) | | `modo` é `"Normal"`, `"Ranked"` ou `"Custom"`; `chave` identifica a run e evita duplicar. O tempo vem do `training_data` do jogo, dividido entre as runs do dia. |
+
+## `valox_sessions[]`
+
+Cada item representa uma sessão de treino e contém:
+- `id`: número único no backup.
+- `source_id`: identificador da sessão no ValoTrack, quando importada; evita duplicar a mesma sessão.
+- `date`, `type`, `duration`, `energy`: data, rotina/tipo de sessão, duração em minutos e energia registrada.
+- `exercises[]`: resultados individuais, com `name`, `value`, `unit` e `kind`. Resultados de exercício usam `unit: "pontuação"` e `kind: "score"`. Atividades cuja medida original é tempo podem usar `unit: "min"` ou `"s"` e `kind: "duration"`.
+- `ranked`: resumo opcional de partidas associadas à sessão (`played`, `wins`, `rr`, `acs`, `kd`, `hs`, `reviewed`, `tired`).
+- `error`, `focus`, `notes`: anotações do registro original.
+
+A importação ValoTrack aceita o JSON com a lista `sessions`, faz uma prévia e junta os registros sem substituir dados existentes. Valores anteriormente rotulados como acertos ou repetições limpas passam a ser tratados como pontuação; minutos e segundos continuam sendo unidades de tempo.
 
 ## `partidas[]`
 
