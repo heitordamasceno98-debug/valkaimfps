@@ -77,20 +77,15 @@
       : Math.max(0, markerIndex + 1);
     const endIndex = pointsIndex >= 0 ? pointsIndex : lines.length;
     const candidateText = lines.slice(startIndex, endIndex).join(" ");
+    // The large score is before the chart caption "Last 12 runs"; chart
+    // values and the "Best" label must not be mistaken for this round.
+    const scoreRegion = candidateText.split(/Last\s+\d+\s+runs/i)[0];
+    const match = scoreRegion.match(/\b\d{5,10}\b/);
+    if (match) return Number(match[0]);
 
-    const matches = candidateText.match(/\b\d{5,10}\b/g) || [];
-    if (!matches.length) return null;
-
-    // When only flattened text is available, avoid the "Best" record and
-    // favour the first large standalone result before the Points label.
-    const bestLine = lines.findIndex(line => /^Best\b/i.test(line));
-    const choices = matches.map(value => Number(value));
-    if (bestLine >= 0) {
-      const bestValue = Number((lines[bestLine].match(/\d{5,10}/) || [])[0]);
-      const filtered = choices.filter(value => value !== bestValue);
-      if (filtered.length) return filtered[0];
-    }
-    return choices[0];
+    // Fallback for small markup changes where the chart caption is absent.
+    const fallback = candidateText.match(/\b\d{5,10}\b/);
+    return fallback ? Number(fallback[0]) : null;
   }
 
   function metricAfter(text, labelPattern) {
@@ -106,7 +101,12 @@
 
   function extractResult() {
     const bodyText = document.body?.innerText || "";
-    if (!/COMMUNITY\s+EXERCISE\s+COMPLETE/i.test(bodyText)) return null;
+    const visibleMarker = Array.from(document.querySelectorAll("body *")).some(element => {
+      if (!isVisible(element)) return false;
+      const text = directText(element) || (element.childElementCount === 0 ? (element.textContent || "").trim() : "");
+      return /COMMUNITY\s+EXERCISE\s+COMPLETE/i.test(text);
+    });
+    if (!visibleMarker) return null;
 
     // First use the actual visible large-number element; it is robust to
     // VALOX's chart layout. Text fallback handles minor DOM markup changes.
