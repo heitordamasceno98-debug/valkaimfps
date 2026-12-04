@@ -9,35 +9,83 @@
     return Number.isFinite(value) ? value : null;
   }
 
-  function extractMainScore(bodyText) {
+  function isVisible(element) {
+    const style = window.getComputedStyle(element);
+    const rect = element.getBoundingClientRect();
+    return style.display !== "none" &&
+      style.visibility !== "hidden" &&
+      Number(style.opacity || 1) > 0 &&
+      rect.width > 0 &&
+      rect.height > 0 &&
+      element.getClientRects().length > 0;
+  }
+
+  function directText(element) {
+    return Array.from(element.childNodes || [])
+      .filter(node => node.nodeType === Node.TEXT_NODE)
+      .map(node => node.textContent || "")
+      .join(" ")
+      .trim();
+  }
+
+  function extractVisibleScore() {
+    const candidates = [];
+
+    for (const element of document.querySelectorAll("body *")) {
+      if (!isVisible(element)) continue;
+
+      const text = directText(element);
+      if (!text || !/^\d[\d.,\s]*$/.test(text)) continue;
+
+      const digits = text.replace(/[^\d]/g, "");
+      if (digits.length < 5 || digits.length > 10) continue;
+
+      const fontSize = Number.parseFloat(window.getComputedStyle(element).fontSize) || 0;
+      const rect = element.getBoundingClientRect();
+
+      // The main result is the prominent large score. Small chart labels such
+      // as "Best 209061" and ticks are intentionally ignored.
+      if (fontSize < 24) continue;
+
+      candidates.push({
+        score: Number(digits),
+        fontSize,
+        area: rect.width * rect.height,
+        top: rect.top,
+        left: rect.left
+      });
+    }
+
+    candidates.sort((a, b) =>
+      b.fontSize - a.fontSize ||
+      b.area - a.area ||
+      a.top - b.top ||
+      a.left - b.left
+    );
+
+    return candidates[0]?.score ?? null;
+  }
+
+  function extractScoreFromText(bodyText) {
     const lines = bodyText.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
-    const pointsIndex = lines.findIndex(line => /^Points\b/i.test(line) || /\bPoints\b/i.test(line));
+    const pointsIndex = lines.findIndex(line => /\bPoints\b/i.test(line));
     const completionIndex = lines.findIndex(line => /^Completion\s+time\b/i.test(line));
     const markerIndex = lines.findIndex(line => /COMMUNITY\s+EXERCISE\s+COMPLETE/i.test(line));
 
-    // VALOX report layout places the large score number ABOVE the "Points"
-    // label, with the run-history chart in between. Do not require adjacency.
     const startIndex = completionIndex >= 0
       ? completionIndex + 1
       : Math.max(0, markerIndex + 1);
     const endIndex = pointsIndex >= 0 ? pointsIndex : lines.length;
-    const searchLines = lines.slice(startIndex, endIndex);
+    const candidateText = lines.slice(startIndex, endIndex).join(" ");
+    // The large score is before the chart caption "Last 12 runs"; chart
+    // values and the "Best" label must not be mistaken for this round.
+    const scoreRegion = candidateText.split(/Last\s+\d+\s+runs/i)[0];
+    const match = scoreRegion.match(/\b\d{5,10}\b/);
+    if (match) return Number(match[0]);
 
-    for (const line of searchLines) {
-      // Accept either a plain score (132045) or a grouped score (132,045 / 132.045).
-      if (!/^\d[\d.,\s]*\d$/.test(line) && !/^\d{5,}$/.test(line)) continue;
-      const digits = line.replace(/[^\d]/g, "");
-      if (digits.length >= 5) return Number(digits);
-    }
-
-    // Fallback for DOMs that join the score with adjacent text on the same line.
-    const beforePoints = pointsIndex >= 0
-      ? lines.slice(startIndex, pointsIndex).join(" ")
-      : lines.slice(startIndex).join(" ");
-    const token = beforePoints.match(/\b\d{5,}\b/);
-    if (token) return Number(token[0]);
-
-    return null;
+    // Fallback for small markup changes where the chart caption is absent.
+    const fallback = candidateText.match(/\b\d{5,10}\b/);
+    return fallback ? Number(fallback[0]) : null;
   }
 
   function metricAfter(text, labelPattern) {
@@ -53,15 +101,20 @@
 
   function extractResult() {
     const bodyText = document.body?.innerText || "";
-    if (!/COMMUNITY\s+EXERCISE\s+COMPLETE/i.test(bodyText)) return null;
+    const visibleMarker = Array.from(document.querySelectorAll("body *")).some(element => {
+      if (!isVisible(element)) return false;
+      const text = directText(element) || (element.childElementCount === 0 ? (element.textContent || "").trim() : "");
+      return /COMMUNITY\s+EXERCISE\s+COMPLETE/i.test(text);
+    });
+    if (!visibleMarker) return null;
 
-    const score = extractMainScore(bodyText);
-    if (score === null || !Number.isFinite(score)) {
-      console.warn("[ValkAim Sync] Relatório final reconhecido, mas a pontuação principal não foi encontrada.");
-      return null;
-    }
+    // First use the actual visible large-number element; it is robust to
+    // VALOX's chart layout. Text fallback handles minor DOM markup changes.
+    const score = extractVisibleScore() ?? extractScoreFromText(bodyText);
+    if (score === null || !Number.isFinite(score)) return null;
 
     const headings = Array.from(document.querySelectorAll("h1, h2, h3"))
+      .filter(isVisible)
       .map(node => (node.textContent || "").trim())
       .filter(Boolean);
     let name = headings.find(value =>
