@@ -9,7 +9,6 @@ import {
   type DiaRegistro,
   type Metas,
 } from "@/data/store";
-import { playedCores, isWarmupDone } from "@/data/warmup";
 
 
 /* ─── Interfaces ─────────────────────────────────────── */
@@ -554,23 +553,13 @@ function resumoDoDia(date: string): DailySummary {
   const m = metas();
   const r = acharDia(date) ?? diaVazio(date);
 
-  const kov = d.kovaaks.filter((k) => k.date === date);
-  const al = d.aimlab.filter((a) => a.date === date);
-  const ab = d.aimbeast.filter((a) => a.date === date);
   const valoxTime = d.valox_sessions.filter((session) => session.date === date).reduce((sum, session) => sum + (Number(session.duration) || 0), 0);
-  const kovaaksTime = 0;
-  const aimlabTime = 0;
   const partidas = d.partidas.filter((p) => p.date === date);
   const dms = partidas.filter((p) => p.match_type.toLowerCase() === "dm").length;
   const comp = partidas.filter((p) => p.match_type.toLowerCase() === "comp").length;
 
-  const cores = playedCores([...kov.map((k) => k.scenario_name), ...al.map((a) => a.task_name), ...ab.map((a) => a.scenario_name)]);
-  const aimbeastTime = 0;
-  const warmupScenarios = d.aquecimento.map((w) => ({
-    scenario_name: w.scenario_name,
-    completed: isWarmupDone(w.scenario_name, cores),
-  }));
-  const autoWarmup = warmupScenarios.length > 0 && warmupScenarios.every((w) => w.completed);
+  const warmupScenarios = [{ scenario_name: "Treino VALOX", completed: valoxTime > 0 }];
+  const autoWarmup = valoxTime > 0;
   const warmup = r.warmup_done || autoWarmup;
 
   const treino = d.treino_forca.find((t) => t.date === date);
@@ -598,9 +587,9 @@ function resumoDoDia(date: string): DailySummary {
     workout_done: workoutDone,
     total_physical_minutes: r.cardio_minutes + (workoutDone ? 15 : 0),
     valox_time: valoxTime,
-    kovaaks_time: kovaaksTime,
-    aimlab_time: aimlabTime,
-    aimbeast_time: aimbeastTime,
+    kovaaks_time: 0,
+    aimlab_time: 0,
+    aimbeast_time: 0,
     aimlab_manual_minutes: r.aimlab_time_minutes,
     aimbeast_manual_minutes: r.aimbeast_time_minutes,
     total_aim_time: totalAim,
