@@ -85,7 +85,7 @@ function ChartTooltip({ active, payload, unit, format }: any) {
       </p>
       {format === undefined && unit === " min" && (
         <p className="text-muted-foreground mt-0.5">
-          Kv {Math.round(point.kovaaks_time)} · Al {Math.round(point.aimlab_time)} · Ab {Math.round(point.aimbeast_time)}
+          VALOX {Math.round(point.valox_time)} min
         </p>
       )}
     </div>
