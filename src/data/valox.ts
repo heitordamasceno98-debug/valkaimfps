@@ -264,7 +264,7 @@ export function importarResultadoValoxAutomatico(raw: unknown): {
     metricLine("Tempo médio para eliminar", "averageTimeToKillMs", " ms"),
     metricLine("Precisão do primeiro tiro", "firstShotAccuracyPercent", "%"),
     metricLine("Flick overshoot", "flickOvershootPercent", "%"),
-  ].filter(Boolean).join("\\n");
+  ].filter(Boolean).join("\n");
 
   const session = alterar((d) => {
     const novo: ValoxTrainingSession = {
