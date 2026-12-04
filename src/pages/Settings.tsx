@@ -381,7 +381,7 @@ export default function Settings() {
 
   return (
     <div className="flex flex-col h-full overflow-y-auto">
-      <Header title="Dados e ajustes" subtitle="Backup, importação do KovaaK's, Aim Lab e Aimbeast, metas e aquecimento" />
+      <Header title="Dados e ajustes" subtitle="Backup, histórico VALOX, partidas e preferências do ValkAim." />
 
       <div className="p-6 max-w-4xl space-y-6">
         {aviso && (
@@ -596,6 +596,49 @@ export default function Settings() {
           </div>
         </section>
 
+
+        {/* ── VALOX / ValoTrack ── */}
+        <section className={cartao}>
+          <div className={titulo}>
+            <Target className="w-5 h-5 text-primary" />
+            <div>
+              <h3 className="font-bold text-foreground">Importar histórico do ValoTrack</h3>
+              <p className="text-xs text-muted-foreground">Migre seu histórico para o diário VALOX do ValkAim. Os dados são importados neste navegador.</p>
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Selecione o backup JSON exportado do ValoTrack. A importação preserva datas, rotinas, pontuações, energia, anotações e resumo das partidas. Não apaga seus dados atuais.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button onClick={() => valoxBackupInput.current?.click()} className={`${botao} bg-primary text-primary-foreground hover:bg-primary/90`}>
+              <Upload className="w-3.5 h-3.5" /> Selecionar backup ValoTrack (.json)
+            </button>
+            <input ref={valoxBackupInput} type="file" accept="application/json,.json" className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) void escolherBackupValoTrack(file);
+                e.target.value = "";
+              }}
+            />
+          </div>
+          {valoxPreview && (
+            <div className="space-y-3 rounded-xl border border-primary/30 bg-primary/5 p-4">
+              <div className="text-sm font-semibold">Prévia da importação</div>
+              <div className="grid grid-cols-2 gap-2 text-center sm:grid-cols-3">
+                <div className="rounded-lg bg-secondary/50 p-2"><div className="text-xl font-bold">{valoxPreview.sessions}</div><div className="text-[11px] text-muted-foreground">sessões</div></div>
+                <div className="rounded-lg bg-secondary/50 p-2"><div className="text-xl font-bold">{valoxPreview.exercises}</div><div className="text-[11px] text-muted-foreground">resultados</div></div>
+                <div className="col-span-2 rounded-lg bg-secondary/50 p-2 sm:col-span-1"><div className="text-sm font-bold">{valoxPreview.dates.length ? valoxPreview.dates[0] + " a " + valoxPreview.dates[valoxPreview.dates.length - 1] : "—"}</div><div className="text-[11px] text-muted-foreground">período do arquivo</div></div>
+              </div>
+              <p className="text-xs text-muted-foreground">A ferramenta ignora sessões cujo ID de origem já esteja registrado. Os resultados de exercícios são normalizados para a unidade pontuação; atividades registradas em minutos ou segundos continuam como tempo.</p>
+              <div className="flex flex-wrap gap-2">
+                <button onClick={confirmarImportacaoValoTrack} className={`${botao} bg-primary text-primary-foreground`}>Importar sem apagar dados</button>
+                <button onClick={() => setValoxPreview(null)} className={`${botao} bg-secondary border border-border`}>Cancelar</button>
+              </div>
+            </div>
+          )}
+        </section>
+
+        {false && (<>
         {/* ── KovaaK's ── */}
         <section className={cartao}>
           <div className={titulo}>
@@ -945,6 +988,8 @@ export default function Settings() {
             </div>
           )}
         </section>
+
+        </>)}
 
         {/* ── Valorant (HenrikDev) ── */}
         <section className={cartao}>
