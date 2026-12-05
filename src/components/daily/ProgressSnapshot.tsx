@@ -330,7 +330,6 @@ export default function ProgressSnapshot({ selectedDate, rpgData, refreshKey, on
           progress={dmTarget > 0 ? today.effective_dms / dmTarget : 0}
           color="#f59e0b"
         />
-        )}
       </div>
 
       {/* ── Gráficos dos últimos dias ── */}
