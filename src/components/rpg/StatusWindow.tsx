@@ -4,7 +4,6 @@ import {
   Activity,
   Sparkles,
   Flame,
-  Droplets,
   Target,
   BookOpen
 } from "lucide-react";
@@ -21,8 +20,8 @@ export default function StatusWindow({ rpgData, isLoading }: StatusWindowProps) 
       <div className="relative overflow-hidden rounded-2xl border border-cyan-500/20 bg-background/90 p-6 shadow-2xl backdrop-blur-xl animate-pulse">
         <div className="h-6 w-48 rounded bg-cyan-500/20 mb-4" />
         <div className="h-20 w-full rounded bg-white/5 mb-6" />
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-          {[1, 2, 3, 4, 5].map((i) => (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {[1, 2, 3].map((i) => (
             <div key={i} className="h-24 rounded-xl bg-white/5" />
           ))}
         </div>
@@ -49,8 +48,6 @@ export default function StatusWindow({ rpgData, isLoading }: StatusWindowProps) 
   } = rpgData;
 
   const statIcons: Record<string, any> = {
-    VIT: Droplets,
-    FOR: Flame,
     AGI: Target,
     PER: BookOpen,
     DIS: Shield
@@ -179,8 +176,8 @@ export default function StatusWindow({ rpgData, isLoading }: StatusWindowProps) 
           </h3>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
-          {Object.entries(attributes).map(([key, stat]) => {
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+          {Object.entries(attributes).filter(([key]) => key !== "VIT" && key !== "FOR").map(([key, stat]) => {
             const Icon = statIcons[key] || Zap;
             const displayName = stat.name.split(" ")[0].replace(/[&,()]/g, "");
 

@@ -1,41 +1,34 @@
 import { useState, useEffect } from "react";
 import { formatarSono, horasDeSono } from "@/lib/utils";
 import { Link } from "react-router-dom";
-import { 
-  CheckCircle2, 
-  Circle, 
-  Target, 
-  Crosshair, 
-  Flame, 
+import {
+  CheckCircle2,
+  Circle,
+  Target,
+  Crosshair,
+  Flame,
   ChevronLeft,
   ChevronRight,
   CalendarDays,
-  Droplets,
   Moon,
   Zap,
   BookOpen,
   RotateCcw,
-  Activity,
-  Dumbbell,
   RefreshCw,
   Loader2
 } from "lucide-react";
-import { 
-  getDailySummary, 
-  addDailyWater, 
+import {
+  getDailySummary,
   updateDailyHabits,
   addValorantMatch,
   removeLastValorantMatch,
   resetWarmupScenarios,
   getRpgStatus,
-  type DailySummary, 
+  type DailySummary,
   type RpgStatusResponse
 } from "@/api/client";
 import {
-  playWaterDropSound,
-  playWaterPourSound,
   playTactilePop,
-  playResetSound,
   playGoalAchievedSound,
   playLevelUpSound
 } from "@/lib/soundEffects";
@@ -44,9 +37,7 @@ import { configHenrik, sincronizarHenrik } from "@/data/henrikdev";
 import StatusWindow from "@/components/rpg/StatusWindow";
 import DailyQuestsCard from "@/components/rpg/DailyQuestsCard";
 import StretchingRoutineCard from "@/components/daily/StretchingRoutineCard";
-import WorkoutLogModal from "@/components/daily/WorkoutLogModal";
 import ProgressSnapshot from "@/components/daily/ProgressSnapshot";
-import ThoughtRecordCard from "@/components/daily/ThoughtRecordCard";
 import ReactionTestCard from "@/components/daily/ReactionTestCard";
 
 function formatDateStr(date: Date): string {
@@ -59,7 +50,6 @@ export default function Dashboard() {
   
   const [selectedDate, setSelectedDate] = useState<string>(todayStr);
   const isToday = selectedDate === todayStr;
-  const fisicoAtivo = getDados().metas.treino_fisico_ativo !== false;
   
   const [summary, setSummary] = useState<DailySummary>({
     date: selectedDate,
@@ -101,7 +91,6 @@ export default function Dashboard() {
   // ── Solo Leveling RPG State ──
   const [rpgData, setRpgData] = useState<RpgStatusResponse | null>(null);
   const [isRpgLoading, setIsRpgLoading] = useState<boolean>(true);
-  const [isWorkoutModalOpen, setIsWorkoutModalOpen] = useState<boolean>(false);
 
   // Navigation helpers
   const goToPreviousDay = () => {
@@ -179,49 +168,12 @@ export default function Dashboard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedDate]);
 
-  // Water handlers with synthesized fluid sounds
-  const handleAddWater = async (amount: number) => {
-    // Sound feedback
-    if (amount >= 500) {
-      playWaterPourSound();
-    } else {
-      playWaterDropSound();
-    }
-
-    // Check if hitting target
-    const prevWater = summary.water_ml;
-    const target = summary.water_target_ml || 2500;
-    if (prevWater < target && prevWater + amount >= target) {
-      setTimeout(() => playGoalAchievedSound(), 300);
-    }
-
-    try {
-      await addDailyWater(selectedDate, amount);
-      await fetchSummary();
-      await fetchRpgStatus();
-    } catch (err) {
-      console.error("Erro ao adicionar água:", err);
-    }
-  };
-
-  const handleResetWater = async () => {
-    if (!confirm("Deseja zerar o contador de água de hoje?")) return;
-    playResetSound();
-    try {
-      await updateDailyHabits(selectedDate, { water_ml: 0 });
-      await fetchSummary();
-      await fetchRpgStatus();
-    } catch (err) {
-      console.error("Erro ao resetar água:", err);
-    }
-  };
-
   // Habit toggles
-  const handleToggleHabit = async (habitKey: 'warmup_done' | 'stretching_done' | 'the_range_done' | 'workout_done') => {
+  const handleToggleHabit = async (habitKey: 'warmup_done' | 'stretching_done' | 'the_range_done') => {
     playTactilePop();
     const newVal = !summary[habitKey];
     setSummary(prev => ({ ...prev, [habitKey]: newVal }));
-    if (newVal && (habitKey === 'workout_done' || habitKey === 'the_range_done')) {
+    if (newVal && habitKey === 'the_range_done') {
       playGoalAchievedSound();
     }
     try {
@@ -230,53 +182,6 @@ export default function Dashboard() {
       await fetchRpgStatus();
     } catch (err) {
       console.error("Erro ao atualizar hábito:", err);
-    }
-  };
-
-  // Cardio / Treino Físico (Esteira) handlers
-  const handleToggleCardio = async () => {
-    playTactilePop();
-    const newVal = !summary.cardio_done;
-    setSummary(prev => ({ ...prev, cardio_done: newVal }));
-    if (newVal) playGoalAchievedSound();
-    try {
-      await updateDailyHabits(selectedDate, { cardio_done: newVal });
-      await fetchSummary();
-      await fetchRpgStatus();
-    } catch (err) {
-      console.error("Erro ao atualizar cardio:", err);
-    }
-  };
-
-  const handleAddCardio = async (minutes: number) => {
-    playTactilePop();
-    const current = summary.cardio_minutes || 0;
-    const target = summary.target_cardio_minutes || 30;
-    const newVal = current + minutes;
-    if (current < target && newVal >= target) {
-      setTimeout(() => playGoalAchievedSound(), 250);
-    }
-    try {
-      await updateDailyHabits(selectedDate, { 
-        cardio_minutes: newVal,
-        cardio_done: newVal >= target ? true : summary.cardio_done
-      });
-      await fetchSummary();
-      await fetchRpgStatus();
-    } catch (err) {
-      console.error("Erro ao adicionar cardio:", err);
-    }
-  };
-
-  const handleResetCardio = async () => {
-    if (!confirm("Deseja zerar o tempo de cardio/esteira de hoje?")) return;
-    playResetSound();
-    try {
-      await updateDailyHabits(selectedDate, { cardio_minutes: 0, cardio_done: false });
-      await fetchSummary();
-      await fetchRpgStatus();
-    } catch (err) {
-      console.error("Erro ao resetar cardio:", err);
     }
   };
 
@@ -400,7 +305,6 @@ export default function Dashboard() {
   };
 
   const discBadge = getDisciplineBadge(summary.discipline_score);
-  const waterPercent = Math.min(100, Math.round((summary.water_ml / (summary.water_target_ml || 3000)) * 100));
 
   // Treino VALOX Total & Excedente
   const targetAim = summary.target_aim_time || 60;
@@ -428,7 +332,8 @@ export default function Dashboard() {
   const mostrarComp = summary.target_comp_matches > 0 || summary.comp_played > 0 || summary.target_dms === 0;
 
   const vodPercent = Math.min(100, Math.round((summary.vod_review_minutes / (summary.target_vod_minutes || 30)) * 100));
-  const targetPhysical = summary.target_cardio_minutes || 30;
+
+  const questsVisiveis = (rpgData?.daily_quests ?? []).filter((quest) => quest.id !== "quest_water" && quest.id !== "quest_cardio");
 
   return (
     <div className="flex flex-col h-full overflow-y-auto">
@@ -511,15 +416,10 @@ export default function Dashboard() {
         {/* ── Solo Leveling RPG System: Status Window & Daily Quests ── */}
         <StatusWindow rpgData={rpgData} isLoading={isRpgLoading} />
 
-        {rpgData && (
+        {rpgData && questsVisiveis.length > 0 && (
           <DailyQuestsCard
-            quests={rpgData.daily_quests}
-            allCompleted={rpgData.all_daily_quests_completed}
-            workoutDone={summary.workout_done}
-            onQuickAddWater={() => handleAddWater(250)}
-            onQuickToggleCardio={handleToggleCardio}
-            onQuickToggleWorkout={() => handleToggleHabit('workout_done')}
-            onOpenWorkoutModal={() => setIsWorkoutModalOpen(true)}
+            quests={questsVisiveis}
+            allCompleted={questsVisiveis.every((quest) => quest.completed)}
           />
         )}
 
@@ -534,39 +434,8 @@ export default function Dashboard() {
         </div>
 
         {/* ── Overview Grid: 3 Core Pillars ─────────────────────── */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           
-          {/* Hidratação */}
-          <div className="bg-card border border-border p-4 rounded-2xl flex flex-col justify-between space-y-3">
-            <div className="flex justify-between items-center">
-              <span className="text-xs font-semibold text-muted-foreground uppercase flex items-center gap-1.5">
-                <Droplets className="w-4 h-4 text-rose-400" /> Hidratação
-              </span>
-              <span className="text-xs font-bold text-rose-400">{waterPercent}%</span>
-            </div>
-            <div>
-              <div className="text-xl font-bold text-foreground">
-                {(summary.water_ml / 1000).toFixed(2)}L <span className="text-xs text-muted-foreground font-normal">/ {(summary.water_target_ml / 1000).toFixed(1)}L</span>
-              </div>
-              <div className="w-full bg-secondary h-2 rounded-full mt-2 overflow-hidden">
-                <div className="bg-rose-500 h-full transition-all duration-500" style={{ width: `${waterPercent}%` }} />
-              </div>
-            </div>
-            {isToday && (
-              <div className="flex gap-2 pt-1">
-                <button onClick={() => handleAddWater(250)} className="flex-1 py-1.5 text-xs font-semibold bg-rose-500/10 text-rose-300 hover:bg-rose-500/20 rounded-lg transition-colors">
-                  +250ml
-                </button>
-                <button onClick={() => handleAddWater(500)} className="flex-1 py-1.5 text-xs font-semibold bg-rose-500/10 text-rose-300 hover:bg-rose-500/20 rounded-lg transition-colors">
-                  +500ml
-                </button>
-                <button onClick={handleResetWater} className="p-1.5 text-muted-foreground hover:text-rose-400 rounded-lg transition-colors" title="Resetar água">
-                  <RotateCcw className="w-4 h-4" />
-                </button>
-              </div>
-            )}
-          </div>
-
           {/* Treino de Mira Total */}
           <div className={`bg-card border p-4 rounded-2xl flex flex-col justify-between space-y-3 transition-all ${
             isAimOverachieved ? 'border-cyan-500/40 shadow-[0_0_20px_rgba(6,182,212,0.08)]' : 'border-border'
@@ -722,7 +591,7 @@ export default function Dashboard() {
           />
 
           {/* Sono e Treino Físico (Linha Inferior em 2 Colunas; só Sono quando o treino físico está desligado no perfil) */}
-          <div className={`grid grid-cols-1 gap-4 ${fisicoAtivo ? "md:grid-cols-2" : ""}`}>
+          <div className="grid grid-cols-1 gap-4">
             
             {/* Sono */}
             <div className="p-4 rounded-xl border border-border bg-secondary/40 flex flex-col justify-between space-y-3">
@@ -813,125 +682,7 @@ export default function Dashboard() {
               )}
             </div>
 
-            {/* Treino Físico: Cardio Diário & Musculação Seg-Sex (some quando desligado no perfil) */}
-            {fisicoAtivo && (
-            <div className={`p-4 rounded-xl border flex flex-col justify-between space-y-3 transition-all ${
-              (summary.is_weekday ? (summary.cardio_done && summary.workout_done) : summary.cardio_done)
-                ? 'bg-emerald-500/10 border-emerald-500/30' 
-                : 'bg-secondary/40 border-border'
-            }`}>
-              <div className="flex items-center justify-between">
-                <div 
-                  onClick={() => isToday && handleToggleCardio()} 
-                  className="flex items-center gap-2 cursor-pointer group"
-                  title="Clique para alternar status concluído/pendente do cardio"
-                >
-                  <div className={summary.cardio_done ? "text-emerald-400" : "text-muted-foreground/40 group-hover:text-emerald-400/80 transition-colors"}>
-                    {summary.cardio_done ? <CheckCircle2 className="w-5 h-5" /> : <Circle className="w-5 h-5" />}
-                  </div>
-                  <div>
-                    <div className="text-sm font-semibold text-foreground flex items-center gap-1.5">
-                      <Activity className="w-3.5 h-3.5 text-emerald-400" />
-                      <span>Condicionamento Físico</span>
-                    </div>
-                    <div className="text-[10px] text-muted-foreground">
-                      {summary.is_weekday ? "Meta Seg a Sex: Cardio + Musculação" : "Fim de Semana: Apenas Cardio"}
-                    </div>
-                  </div>
-                </div>
 
-                <span className={`text-[11px] font-bold px-2 py-0.5 rounded ${
-                  (summary.is_weekday ? (summary.cardio_done && summary.workout_done) : summary.cardio_done)
-                    ? 'bg-emerald-500/20 text-emerald-400' 
-                    : 'bg-amber-500/20 text-amber-300'
-                }`}>
-                  {(summary.is_weekday ? (summary.cardio_done && summary.workout_done) : summary.cardio_done)
-                    ? "Meta Batida ✅" 
-                    : summary.is_weekday 
-                      ? (summary.cardio_done || summary.workout_done ? "1/2 Feito (50%)" : "Pendente (0/2)") 
-                      : "Cardio Pendente"}
-                </span>
-              </div>
-
-              {/* Status Cardio (Esteira) */}
-              <div className="space-y-1">
-                <div className="flex justify-between items-center text-xs">
-                  <span className="text-muted-foreground font-mono flex items-center gap-1">
-                    🏃 Cardio (Esteira): <strong className="text-foreground">{summary.cardio_minutes || 0}m</strong> / {targetPhysical}m
-                  </span>
-                  <span className={`text-[10px] font-bold font-mono ${summary.cardio_done || (summary.cardio_minutes || 0) >= targetPhysical ? 'text-emerald-400' : 'text-muted-foreground'}`}>
-                    {summary.cardio_done || (summary.cardio_minutes || 0) >= targetPhysical ? "Concluído ✓" : "Em andamento"}
-                  </span>
-                </div>
-                <div className="w-full bg-secondary h-1.5 rounded-full overflow-hidden">
-                  <div 
-                    className="bg-emerald-500 h-full transition-all duration-500" 
-                    style={{ width: `${Math.min(100, Math.round(((summary.cardio_minutes || 0) / targetPhysical) * 100))}%` }} 
-                  />
-                </div>
-              </div>
-
-              {/* Status Musculação */}
-              <div className="space-y-1.5 pt-1">
-                <button
-                  type="button"
-                  onClick={() => setIsWorkoutModalOpen(true)}
-                  className={`w-full py-2 px-3 rounded-lg border text-xs font-bold transition-all flex items-center justify-between text-left group ${
-                    summary.workout_done
-                      ? "bg-purple-500/20 border-purple-500/40 text-purple-200 hover:bg-purple-500/30"
-                      : summary.is_weekday
-                        ? "bg-purple-500/10 hover:bg-purple-500/20 border-purple-500/30 text-purple-300 animate-pulse"
-                        : "bg-secondary/70 hover:bg-purple-500/10 border-border text-muted-foreground hover:text-purple-300"
-                  }`}
-                  title="Abrir registro de treino de musculação e acompanhamento de cargas"
-                >
-                  <div className="flex items-center gap-2 truncate">
-                    <Dumbbell className="w-4 h-4 text-purple-400 shrink-0" />
-                    <div className="truncate">
-                      <div className="truncate font-semibold">
-                        {summary.workout_done
-                          ? `🏋️ Musculação concluída${summary.strength_workout_type ? ` · ${summary.strength_workout_type}` : ""}`
-                          : summary.is_weekday ? "🏋️ Registrar Musculação (Meta Seg-Sex)" : "🏋️ Musculação Fim de Semana (Opcional)"}
-                      </div>
-                      <div className="text-[10px] text-purple-300/70 font-mono">
-                        {summary.workout_done
-                          ? `${summary.strength_workout_exercise_count || 0} exercícios • Ver cargas e RPE`
-                          : "Preencher cargas, reps e metas"}
-                      </div>
-                    </div>
-                  </div>
-                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-purple-500/30 text-purple-200 shrink-0">
-                    {summary.workout_done ? "Ver/Editar" : "+ Preencher"}
-                  </span>
-                </button>
-              </div>
-
-              {isToday && (
-                <div className="flex items-center gap-1.5 pt-1 border-t border-border/50">
-                  <span className="text-[10px] text-muted-foreground font-mono">Esteira rápida:</span>
-                  <button 
-                    onClick={() => handleAddCardio(15)} 
-                    className="flex-1 py-1 text-[11px] font-bold bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 rounded-md transition-colors"
-                  >
-                    +15m
-                  </button>
-                  <button 
-                    onClick={() => handleAddCardio(30)} 
-                    className="flex-1 py-1 text-[11px] font-bold bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 rounded-md transition-colors"
-                  >
-                    +30m
-                  </button>
-                  <button 
-                    onClick={handleResetCardio} 
-                    className="p-1 text-muted-foreground hover:text-rose-400 rounded-md transition-colors" 
-                    title="Zerar minutos de esteira"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              )}
-            </div>
-            )}
 
           </div>
         </section>
@@ -1235,23 +986,9 @@ export default function Dashboard() {
           </div>
         </section>
 
-        {/* ── Section: Diário de Mentalidade (3 colunas) ─────────────── */}
-        <ThoughtRecordCard defaultDate={selectedDate} />
-
-
       </div>
       </div>
 
-      {/* ── Modal de Registro de Treino de Musculação & Cargas ── */}
-      <WorkoutLogModal
-        isOpen={isWorkoutModalOpen}
-        onClose={() => setIsWorkoutModalOpen(false)}
-        selectedDate={selectedDate}
-        onSaved={async () => {
-          await fetchSummary();
-          await fetchRpgStatus();
-        }}
-      />
     </div>
   );
 }

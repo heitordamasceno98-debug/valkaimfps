@@ -8,11 +8,11 @@ Painel pessoal de treino e acompanhamento para VALORANT, com módulo de treiname
 
 O módulo VALOX traz três rotinas de 35 minutos para executar após as partidas ranqueadas:
 
-- **A — Pré-mira e ângulos:** Pre-Aim Bind (8 min), Pre-Aim Sunset (8 min), Peek practice (8 min), Quick fine-tune (7 min) e Revisão (4 min). Foco em altura da mira, pré-mira e isolamento de ângulos.
-- **B — Reação e primeiro disparo:** Pre-Aim Bind ou Sunset (8 min), Boaster — Angle Holding (Easy + Hard) (10 min), Quick-paced target confirmation (8 min), Strafe Duel (7 min) e Revisão (2 min). Foco em antecipação, reação, primeiro disparo e controle dos duelos.
-- **C — Controle e duelos:** Pre-Aim — outros mapas (8 min), Move Counter-strafe Sheriff practice (7 min), Accurate recognition (6 min), Fire in reposition! (5 min), DESTINY — Guangxi bot duel V2 (7 min) e Revisão (2 min).
+- **A — Pré-mira e ângulos:** Pre-Aim Bind (9 min), Pre-Aim Sunset (9 min), Peek practice (9 min) e Quick fine-tune (8 min). Foco em altura da mira, pré-mira e isolamento de ângulos.
+- **B — Reação e primeiro disparo:** Pre-Aim Bind ou Sunset (8 min), Boaster — Angle Holding (Easy + Hard) (11 min), Quick-paced target confirmation (8 min) e Strafe Duel (8 min). Foco em antecipação, reação, primeiro disparo e controle dos duelos.
+- **C — Controle e duelos:** Pre-Aim — outros mapas (7 min), Move Counter-strafe Sheriff practice (6 min), Accurate recognition (5 min), Fire in reposition! (5 min), DESTINY — Guangxi bot duel V2 (7 min) e TRACKING / KOzzy Tracking practice (5 min). Foco em controle mecânico, duelos e tracking contínuo.
 
-Ao registrar uma sessão, informe a pontuação exibida por cada exercício. Os blocos de Revisão fazem parte dos 35 minutos, mas não pedem pontuação; registre suas observações nas anotações. O ValkAim mantém pontuação separada do tempo total da sessão. Na aba **Evolução**, cada exercício mostra a última pontuação, recorde pessoal e mediana das últimas cinco sessões registradas com o mesmo nome.
+Não há mais bloco de Revisão nas rotinas. Ao registrar uma sessão, informe a pontuação exibida por cada exercício. O ValkAim mantém pontuação separada do tempo total da sessão. Na aba **Evolução**, cada exercício mostra a última pontuação, recorde pessoal e mediana das últimas cinco sessões registradas com o mesmo nome.
 
 A página pública do VALOX é https://valox.gg/aim. Para registrar resultados automaticamente, instale a extensão descrita em [extension/README.md](extension/README.md). Ela tenta ler o relatório final e sincroniza quando o ValkAim está aberto; resultados não reconhecidos ficam aguardando revisão.
 ## Migrar histórico do ValoTrack
