@@ -80,8 +80,9 @@
     return null;
   }
   const GENERIC_LABELS = new Set([
-    "valox", "exercicio", "exercicio valox", "exercise", "exercise valox",
-    "treino", "treinamento", "workshop", "history", "run history",
+    "valox", "exercicio", "exercicio valox", "exercise", "exercise valox", "name", "title",
+    "exercise name", "drill name", "activity name", "workshop name", "scenario", "task",
+    "treino", "treinamento", "workshop", "activity", "history", "run history",
     "workshop summary", "summary", "sync", "result", "resultado",
     "resultado valox", "aimlab", "leaderboard", "unknown", "undefined"
   ]);
