@@ -6,6 +6,7 @@ const candidatesNode = document.getElementById("candidates");
 const latestNode = document.getElementById("latest");
 const routeNode = document.getElementById("route");
 const keysNode = document.getElementById("keys");
+const recentNode = document.getElementById("recent");
 const errorNode = document.getElementById("error");
 
 function formatDate(value) {
@@ -48,11 +49,24 @@ function refresh() {
       routeNode.textContent = diag.last.method + " " + diag.last.path + " · " + diag.last.kind;
       const structure = Array.isArray(diag.last.structure) ? diag.last.structure : [];
       keysNode.textContent = structure.length
-        ? structure.join(" · ").slice(0, 900)
+        ? structure.join(" · ").slice(0, 1800)
         : (Array.isArray(diag.last.keys) && diag.last.keys.length ? diag.last.keys.join(", ") : "(sem campos no objeto)");
     } else {
       routeNode.textContent = "Aguardando acesso ao VALOX";
       keysNode.textContent = "—";
+    }
+
+    if (recentNode) {
+      const recent = Array.isArray(diag.recent) ? diag.recent.slice(0, 6) : [];
+      recentNode.textContent = recent.length
+        ? recent.map(item => {
+            const structure = Array.isArray(item.structure) && item.structure.length
+              ? item.structure.join(" · ")
+              : (Array.isArray(item.keys) ? item.keys.join(", ") : "(sem campos)");
+            const newline = String.fromCharCode(10);
+            return item.method + " " + item.path + " · " + item.kind + newline + structure;
+          }).join(String.fromCharCode(10) + String.fromCharCode(10)).slice(0, 2600)
+        : "Nenhuma chamada recente.";
     }
 
     if (response.lastError) {
