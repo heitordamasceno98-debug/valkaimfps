@@ -537,6 +537,14 @@ export function ultimoBackup(): string | null {
 }
 
 /** Garante que um arquivo antigo ou feito à mão tenha todos os campos. */
+function nomePadrao(value: string): string {
+  return value.normalize("NFD")
+    .replace(/[\\u0300-\\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
 function normalizar(bruto: Partial<ValkData>): ValkData {
   const base = dadosVazios();
   const d: ValkData = {
@@ -550,6 +558,30 @@ function normalizar(bruto: Partial<ValkData>): ValkData {
     if (!Array.isArray(d[k])) (d as unknown as Record<string, unknown[]>)[k] = [];
   }
   d.diario = d.diario.map((r) => ({ ...diaPadrao(r.date), ...r }));
+
+  // Repair the single capture shown by the user: VALOX returned the collection
+  // key "runs" instead of its exercise label. The user confirmed this run was
+  // Quick fine-tune, and its displayed score/accuracy identify the record.
+  d.valox_sessions = d.valox_sessions.map((session) => {
+    const isConfirmedQuickFineTune =
+      session.date === "2026-12-04" &&
+      session.type === "VALOX automático" &&
+      session.notes.includes("Precisão: 84.15841584158416%") &&
+      session.exercises.some((exercise) =>
+        nomePadrao(exercise.name) === "runs" && exercise.value === 206206
+      );
+    if (!isConfirmedQuickFineTune) return session;
+    return {
+      ...session,
+      type: "A",
+      duration: Math.max(session.duration, 8),
+      exercises: session.exercises.map((exercise) =>
+        nomePadrao(exercise.name) === "runs"
+          ? { ...exercise, name: "Quick fine-tune" }
+          : exercise
+      ),
+    };
+  });
   d.kovaaks = d.kovaaks.map((k) => ({ ...k, play_time_minutes: Number(k.play_time_minutes) || 1 }));
   d.aimlab = d.aimlab.map((a) => ({ ...a, play_time_minutes: Number(a.play_time_minutes) || 1 }));
   d.aimbeast = d.aimbeast.map((a) => ({ ...a, play_time_minutes: Number(a.play_time_minutes) || 1 }));
