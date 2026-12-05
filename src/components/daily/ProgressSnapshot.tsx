@@ -17,7 +17,6 @@ import {
   Crosshair,
   ShieldCheck,
   Swords,
-  Dumbbell,
   Flame,
   ArrowUpRight,
   ArrowDownRight,
@@ -202,9 +201,6 @@ export default function ProgressSnapshot({ selectedDate, rpgData, refreshKey, on
   const sleepAvg7 = average(sleepPrev);
   const aimTarget = today.target_aim_time || 30;
   const dmTarget = today.target_partidas;
-  const cardioTarget = today.target_cardio_minutes || 30;
-  const physicalDone = (today.cardio_minutes >= cardioTarget ? 1 : 0) + (today.workout_done ? 1 : 0);
-  const physicalTotal = today.workout_required ? 2 : 1;
 
   const daysWithData = data.filter((p) => p.has_data);
   const disciplineAvg14 = average(daysWithData.map((p) => p.discipline_score));
@@ -222,19 +218,6 @@ export default function ProgressSnapshot({ selectedDate, rpgData, refreshKey, on
       label: "Alongamento",
       value: (p) => (p.stretching_done ? 1 : 0),
       detail: (p) => (p.stretching_done ? "feito" : "pendente"),
-    },
-    {
-      label: "Físico",
-      value: (p) =>
-        ((p.cardio_minutes >= p.target_cardio_minutes ? 1 : p.cardio_minutes / (p.target_cardio_minutes || 30)) +
-          (p.workout_done ? 1 : 0)) /
-        (p.workout_required ? 2 : 1),
-      detail: (p) => `cardio ${p.cardio_minutes}min${p.workout_done ? " + musculação" : ""}`,
-    },
-    {
-      label: "Hidratação",
-      value: (p) => Math.min(1, p.water_ml / (p.water_target_ml || 2000)),
-      detail: (p) => `${(p.water_ml / 1000).toFixed(2)}L`,
     },
     {
       label: "Treino VALOX",
@@ -263,10 +246,8 @@ export default function ProgressSnapshot({ selectedDate, rpgData, refreshKey, on
     },
   ];
   const metasPerfil = getDados().metas;
-  const fisicoAtivo = metasPerfil.treino_fisico_ativo !== false;
   const heatRows = todasLinhas.filter(
-    (linha) =>
-      (linha.label !== "The Range" || metasPerfil.the_range_ativo !== false) && (linha.label !== "Físico" || fisicoAtivo),
+    (linha) => linha.label !== "The Range" || metasPerfil.the_range_ativo !== false,
   );
 
   const dayCols = `112px repeat(${data.length}, minmax(0, 1fr))`;
@@ -307,7 +288,7 @@ export default function ProgressSnapshot({ selectedDate, rpgData, refreshKey, on
       </div>
 
       {/* ── KPIs do dia vs média dos 7 dias anteriores ── */}
-      <div className={`grid grid-cols-2 ${fisicoAtivo ? "md:grid-cols-5" : "md:grid-cols-4"} gap-3`}>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <KpiTile
           icon={ShieldCheck}
           label="Disciplina"
@@ -348,17 +329,6 @@ export default function ProgressSnapshot({ selectedDate, rpgData, refreshKey, on
           deltaUnit=""
           progress={dmTarget > 0 ? today.effective_dms / dmTarget : 0}
           color="#f59e0b"
-        />
-        {fisicoAtivo && (
-        <KpiTile
-          icon={Dumbbell}
-          label="Físico"
-          value={`${physicalDone}/${physicalTotal}`}
-          sub={`cardio ${today.cardio_minutes}/${cardioTarget} min${today.workout_required ? (today.workout_done ? " · musculação ✓" : " · musculação –") : ""}`}
-          delta={deltaOf(today.cardio_minutes, previous.map((p) => p.cardio_minutes))}
-          deltaUnit=" min"
-          progress={physicalDone / physicalTotal}
-          color="#22c55e"
         />
         )}
       </div>
