@@ -63,8 +63,9 @@ function refresh() {
             const structure = Array.isArray(item.structure) && item.structure.length
               ? item.structure.join(" · ")
               : (Array.isArray(item.keys) ? item.keys.join(", ") : "(sem campos)");
-            return item.method + " " + item.path + " · " + item.kind + "\\n" + structure;
-          }).join("\\n\\n").slice(0, 2600)
+            const newline = String.fromCharCode(10);
+            return item.method + " " + item.path + " · " + item.kind + newline + structure;
+          }).join(String.fromCharCode(10) + String.fromCharCode(10)).slice(0, 2600)
         : "Nenhuma chamada recente.";
     }
 
