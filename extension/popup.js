@@ -48,7 +48,7 @@ function refresh() {
       routeNode.textContent = diag.last.method + " " + diag.last.path + " · " + diag.last.kind;
       const structure = Array.isArray(diag.last.structure) ? diag.last.structure : [];
       keysNode.textContent = structure.length
-        ? structure.join(" · ").slice(0, 900)
+        ? structure.join(" · ").slice(0, 1800)
         : (Array.isArray(diag.last.keys) && diag.last.keys.length ? diag.last.keys.join(", ") : "(sem campos no objeto)");
     } else {
       routeNode.textContent = "Aguardando acesso ao VALOX";
