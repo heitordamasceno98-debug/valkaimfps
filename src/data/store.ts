@@ -185,6 +185,8 @@ export interface ValoxTrainingSession {
   id: number;
   /** Original ValoTrack id, used to avoid importing the same session twice. */
   source_id?: string | null;
+  /** Captured VALOX run IDs merged into this daily routine session. */
+  source_ids?: string[];
   date: string;
   type: string;
   map?: string | null;
