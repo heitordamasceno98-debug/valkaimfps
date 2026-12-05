@@ -3,6 +3,7 @@ import {
   Zap,
   Activity,
   Sparkles,
+  Flame,
   Target,
   BookOpen
 } from "lucide-react";
