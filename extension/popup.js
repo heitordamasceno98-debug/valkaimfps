@@ -6,6 +6,7 @@ const candidatesNode = document.getElementById("candidates");
 const latestNode = document.getElementById("latest");
 const routeNode = document.getElementById("route");
 const keysNode = document.getElementById("keys");
+const recentNode = document.getElementById("recent");
 const errorNode = document.getElementById("error");
 
 function formatDate(value) {
@@ -53,6 +54,18 @@ function refresh() {
     } else {
       routeNode.textContent = "Aguardando acesso ao VALOX";
       keysNode.textContent = "—";
+    }
+
+    if (recentNode) {
+      const recent = Array.isArray(diag.recent) ? diag.recent.slice(0, 6) : [];
+      recentNode.textContent = recent.length
+        ? recent.map(item => {
+            const structure = Array.isArray(item.structure) && item.structure.length
+              ? item.structure.join(" · ")
+              : (Array.isArray(item.keys) ? item.keys.join(", ") : "(sem campos)");
+            return item.method + " " + item.path + " · " + item.kind + "\\n" + structure;
+          }).join("\\n\\n").slice(0, 2600)
+        : "Nenhuma chamada recente.";
     }
 
     if (response.lastError) {
