@@ -40,3 +40,7 @@ button {
 }
 button:hover { background: #1677df; }
 .help { margin: 12px 1px 0 !important; color: #91a1b5; font-size: 11px !important; }
+
+.recent-details { margin-top: 8px; color: #aabbd0; font-size: 11px; }
+.recent-details summary { cursor: pointer; }
+.recent-details pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 240px; overflow: auto; color: #d2dbea; font: 10px/1.4 Arial, sans-serif; }
