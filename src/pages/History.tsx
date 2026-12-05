@@ -4,8 +4,7 @@ import {
   Trash2,
   Edit2,
   X,
-  Save,
-  ArrowRight
+  Save
 } from "lucide-react";
 import Header from "@/components/layout/Header";
 import ListaPorDia from "@/components/common/ListaPorDia";
@@ -26,18 +25,14 @@ import {
   deleteValorantMatch, 
   updateValorantMatch,
   getAnotacoes,
-  getAllThoughtRecords,
-  deleteThoughtRecord,
   type AnotacaoDia,
-  type ThoughtRecord,
   type ValorantMatchRecord,
 } from "@/api/client";
 
-type Aba = 'valorant'|'anotacoes'|'mentalidade';
+type Aba = 'valorant'|'anotacoes';
 const ABAS: { id: Aba; nome: string; ativa: string }[] = [
   { id: 'valorant', nome: 'Valorant', ativa: 'border-primary text-primary' },
   { id: 'anotacoes', nome: 'Anotações', ativa: 'border-purple-400 text-purple-400' },
-  { id: 'mentalidade', nome: 'Mentalidade', ativa: 'border-sky-400 text-sky-400' },
 ];
 
 export default function History() {
@@ -46,7 +41,6 @@ export default function History() {
   const activeTab: Aba = ABAS.some((a) => a.id === abaDaUrl) ? abaDaUrl! : 'valorant';
   const setActiveTab = (aba: Aba) => setParams(aba === 'valorant' ? {} : { aba }, { replace: true });
   const [anotacoes, setAnotacoes] = useState<AnotacaoDia[]>([]);
-  const [mentalidade, setMentalidade] = useState<ThoughtRecord[]>([]);
   
   const [valorantMatches, setValorantMatches] = useState<ValorantMatchRecord[]>([]);
   
@@ -70,8 +64,6 @@ export default function History() {
         setValorantMatches(data);
       } else if (activeTab === 'anotacoes') {
         setAnotacoes(await getAnotacoes());
-      } else if (activeTab === 'mentalidade') {
-        setMentalidade(await getAllThoughtRecords());
       }
     } catch (err) {
       console.error("Failed to fetch history", err);
@@ -88,12 +80,6 @@ export default function History() {
     await fetchData();
   };
 
-  const handleDeleteMentalidade = async (id: number) => {
-    if (!confirm("Apagar este registro de mentalidade?")) return;
-    await deleteThoughtRecord(id);
-    await fetchData();
-  };
-
   const handleSaveValorant = async () => {
     if (!editingValorant) return;
     await updateValorantMatch(editingValorant.id, editingValorant);
@@ -105,7 +91,7 @@ export default function History() {
     <div className="flex flex-col h-full overflow-hidden">
       <Header
         title="Histórico de Treinos"
-        subtitle="Partidas, treinos, anotações e mentalidade, dia a dia. Edite ou remova o que entrou errado."
+        subtitle="Partidas e anotações do dia a dia. Edite ou remova o que entrou errado."
       />
 
       <div className="p-6 max-w-6xl mx-auto w-full flex-1 overflow-hidden flex flex-col">
@@ -189,42 +175,6 @@ export default function History() {
             />
           )}
 
-          {activeTab === 'mentalidade' && (
-            <ListaPorDia
-              itens={noPeriodo(mentalidade)}
-              vazio="Nenhum registro de mentalidade nesse período. Registre no painel, em Diário de Mentalidade."
-              resumo={(dia) => `${dia.length} registro(s)`}
-              renderItem={(r) => (
-                <div key={r.id} className="bg-secondary/30 border border-border px-4 py-3 rounded-lg group flex items-start gap-3">
-                  <div className="flex-1 grid grid-cols-1 md:grid-cols-[1fr_auto_1fr_auto_1fr] gap-2 items-start text-xs">
-                    <div>
-                      <span className="block text-[10px] uppercase font-bold text-muted-foreground mb-0.5">Pensamento</span>
-                      <p className="text-rose-300 whitespace-pre-wrap break-words">{r.negative_thought}</p>
-                    </div>
-                    <ArrowRight className="hidden md:block w-3.5 h-3.5 mt-4 text-muted-foreground" />
-                    <div className="space-y-1.5">
-                      <span className="block text-[10px] uppercase font-bold text-muted-foreground">Prova</span>
-                      {r.evidence_text && <p className="text-amber-200 whitespace-pre-wrap break-words">{r.evidence_text}</p>}
-                      {r.evidence_image_url && (
-                        <a href={r.evidence_image_url} target="_blank" rel="noreferrer">
-                          <img src={r.evidence_image_url} alt="Prova" className="max-h-28 rounded-lg border border-border object-cover" />
-                        </a>
-                      )}
-                      {!r.evidence_text && !r.evidence_image_url && <p className="text-muted-foreground">–</p>}
-                    </div>
-                    <ArrowRight className="hidden md:block w-3.5 h-3.5 mt-4 text-muted-foreground" />
-                    <div>
-                      <span className="block text-[10px] uppercase font-bold text-muted-foreground mb-0.5">Pensamento útil</span>
-                      <p className="text-emerald-300 whitespace-pre-wrap break-words">{r.useful_thought}</p>
-                    </div>
-                  </div>
-                  <button onClick={() => handleDeleteMentalidade(r.id)} className="p-2 bg-secondary rounded hover:text-red-400 transition-colors opacity-50 group-hover:opacity-100" title="Apagar">
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              )}
-            />
-          )}
         </div>
       </div>
 
