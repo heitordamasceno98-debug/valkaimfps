@@ -1,6 +1,6 @@
 # Extensão ValkAim — Sincronização VALOX
 
-Extensão Manifest V3 para Chrome e Edge (versão 1.4.0). A extensão acompanha localmente as respostas JSON que o próprio VALOX entrega ao navegador, sem capturar ou exportar credenciais.
+Extensão Manifest V3 para Chrome e Edge (versão 1.5.0). A extensão acompanha localmente as respostas JSON que o próprio VALOX entrega ao navegador, sem capturar ou exportar credenciais.
 
 ## Instalação
 
