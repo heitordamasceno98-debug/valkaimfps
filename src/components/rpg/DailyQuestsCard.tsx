@@ -2,46 +2,29 @@ import {
   CheckCircle2,
   Circle,
   Sparkles,
-  Droplets,
-  Flame,
   Target,
   Swords,
   BookOpen,
   Gift,
-  AlertTriangle,
-  Plus
+  AlertTriangle
 } from "lucide-react";
 import type { RpgDailyQuest } from "@/api/client";
 
 interface DailyQuestsCardProps {
   quests: RpgDailyQuest[];
   allCompleted: boolean;
-  workoutDone?: boolean;
-  onQuickAddWater?: () => void;
-  onQuickToggleCardio?: () => void;
-  onQuickToggleWorkout?: () => void;
-  onOpenWorkoutModal?: () => void;
 }
 
 export default function DailyQuestsCard({
   quests,
-  allCompleted,
-  workoutDone,
-  onQuickAddWater,
-  onQuickToggleCardio,
-  onQuickToggleWorkout,
-  onOpenWorkoutModal
+  allCompleted
 }: DailyQuestsCardProps) {
   const completedCount = quests.filter((q) => q.completed).length;
-  const totalQuests = quests.length || 5;
+  const totalQuests = quests.length;
   const progressPercent = Math.round((completedCount / totalQuests) * 100);
 
   const getQuestIcon = (iconName: string) => {
     switch (iconName) {
-      case "Droplets":
-        return Droplets;
-      case "Flame":
-        return Flame;
       case "Target":
         return Target;
       case "Swords":
@@ -136,9 +119,7 @@ export default function DailyQuestsCard({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <span className={`text-sm font-bold truncate ${quest.completed ? "text-emerald-300 line-through opacity-90" : "text-foreground"}`}>
-                      {quest.title === "Aguí de Puí"
-                        ? "Hidratação"
-                        : quest.title.replace(" (Anotações & Leitura)", "")}
+                      {quest.title.replace(" (Anotações & Leitura)", "")}
                     </span>
                     <span className="text-[10px] font-mono px-1.5 py-0.5 rounded border border-white/10 bg-white/5 text-muted-foreground">
                       {quest.category}
@@ -195,55 +176,6 @@ export default function DailyQuestsCard({
                 <div className="text-right sm:hidden">
                   <span className="text-xs font-mono font-bold text-rose-400">{rawPercent}%</span>
                 </div>
-
-                {/* Quick action buttons */}
-                {quest.id === "quest_water" && onQuickAddWater && !quest.completed && (
-                  <button
-                    onClick={onQuickAddWater}
-                    className="flex items-center gap-1 text-[11px] font-mono font-semibold px-2 py-1 rounded bg-rose-500/10 border border-rose-500/30 text-rose-400 hover:bg-rose-500/20 active:scale-95 transition-all"
-                  >
-                    <Plus className="h-3 w-3" /> +250ml
-                  </button>
-                )}
-
-                {quest.id === "quest_cardio" && !quest.completed && (
-                  <div className="flex items-center gap-1.5">
-                    {onOpenWorkoutModal ? (
-                      <button
-                        onClick={onOpenWorkoutModal}
-                        className={`flex items-center gap-1 text-[11px] font-mono font-semibold px-2 py-1 rounded border transition-all active:scale-95 ${
-                          workoutDone
-                            ? "bg-purple-500/25 border-purple-500/50 text-purple-300"
-                            : "bg-purple-500/10 border-purple-500/30 text-purple-400 hover:bg-purple-500/20"
-                        }`}
-                        title="Abrir formulário e acompanhar cargas da musculação"
-                      >
-                        🏋️ {workoutDone ? "Musculação ✓" : "+ Treino Força"}
-                      </button>
-                    ) : onQuickToggleWorkout ? (
-                      <button
-                        onClick={onQuickToggleWorkout}
-                        className={`flex items-center gap-1 text-[11px] font-mono font-semibold px-2 py-1 rounded border transition-all active:scale-95 ${
-                          workoutDone
-                            ? "bg-purple-500/25 border-purple-500/50 text-purple-300"
-                            : "bg-purple-500/10 border-purple-500/30 text-purple-400 hover:bg-purple-500/20"
-                        }`}
-                        title="Musculação concluída / pendente"
-                      >
-                        🏋️ {workoutDone ? "Musculação ✓" : "+ Musculação"}
-                      </button>
-                    ) : null}
-                    {onQuickToggleCardio && (
-                      <button
-                        onClick={onQuickToggleCardio}
-                        className="flex items-center gap-1 text-[11px] font-mono font-semibold px-2 py-1 rounded bg-orange-500/10 border border-orange-500/30 text-orange-400 hover:bg-orange-500/20 active:scale-95 transition-all"
-                        title="Alternar conclusão de cardio (esteira)"
-                      >
-                        🏃 Esteira
-                      </button>
-                    )}
-                  </div>
-                )}
 
                 {quest.completed ? (
                   <div className={`flex items-center gap-1.5 text-xs font-mono font-bold px-2.5 py-1 rounded-md border ${
