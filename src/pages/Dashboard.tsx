@@ -13,6 +13,7 @@ import {
   Moon,
   Zap,
   BookOpen,
+  RotateCcw,
   RefreshCw,
   Loader2
 } from "lucide-react";
@@ -31,6 +32,7 @@ import {
   playGoalAchievedSound,
   playLevelUpSound
 } from "@/lib/soundEffects";
+import { getDados } from "@/data/store";
 import { configHenrik, sincronizarHenrik } from "@/data/henrikdev";
 import StatusWindow from "@/components/rpg/StatusWindow";
 import DailyQuestsCard from "@/components/rpg/DailyQuestsCard";
