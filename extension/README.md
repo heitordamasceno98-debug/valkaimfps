@@ -1,10 +1,10 @@
 # Extensão ValkAim — Sincronização VALOX
 
-Extensão Manifest V3 para Chrome e Edge (versão 1.4.0). A extensão acompanha localmente as respostas JSON que o próprio VALOX entrega ao navegador, sem capturar ou exportar credenciais.
+Extensão Manifest V3 para Chrome e Edge (versão 1.5.0). A extensão acompanha localmente as respostas JSON que o próprio VALOX entrega ao navegador, sem capturar ou exportar credenciais.
 
 ## Instalação
 
-1. Remova a versão antiga da extensão e extraia o ZIP da versão 1.4.0.
+1. Remova a versão antiga da extensão e extraia o ZIP da versão 1.5.0.
 2. Abra `chrome://extensions` (ou `edge://extensions`).
 3. Ative o **Modo do desenvolvedor**.
 4. Clique em **Carregar sem compactação** e selecione a pasta que contém `manifest.json`.
@@ -22,6 +22,6 @@ Extensão Manifest V3 para Chrome e Edge (versão 1.4.0). A extensão acompanha 
 
 ## Diagnóstico
 
-O endpoint `run-history/workshop-summary` devolve um envelope com `code`, `data`, `msg` e `local`. O painel mostra caminhos internos como `data...`, nomes de campos e tipos de dados, para que o formato real de cada execução possa ser mapeado sem expor os valores privados. A versão 1.4.0 rejeita rótulos genéricos como `Exercício VALOX` em vez de gravá-los como nome do exercício.
+O endpoint `run-history/workshop-summary` devolve um envelope com `code`, `data`, `msg` e `local`. O painel mostra caminhos internos como `data...`, nomes de campos e tipos de dados, para que o formato real de cada execução possa ser mapeado sem expor os valores privados. A versão 1.5.0 rejeita rótulos genéricos como `runs`/`results` e tenta obter o nome nos campos específicos, em objetos de exercício/tarefa/workshop e no título da página.
 
 Os formatos privados da API do VALOX ainda precisam ser confirmados com uma resposta real da conta. Se os registros estiverem em outro endpoint ou usarem identificadores que precisem de uma tabela de nomes, o mapeamento poderá ser ajustado a partir do diagnóstico.
