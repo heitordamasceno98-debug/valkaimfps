@@ -8,7 +8,7 @@ import {
   type ValoxTrainingSession,
 } from "./store";
 
-export type RoutineKey = "A" | "B" | "C";
+export type RoutineKey = "A" | "B" | "C" | "D";
 
 export const MAPAS_VALOX = ["Treino livre", "Ascent", "Split", "Haven", "Summit", "Lotus", "Abyss", "Corrode", "Bind", "Sunset"] as const;
 export const HABILIDADES_VALOX = ["Pre-aim", "Angle holding", "Anti-flash", "Outro"] as const;
@@ -49,6 +49,16 @@ export const ROTINAS_VALOX: Record<RoutineKey, {
       { name: "Smooth aim control", minutes: 6 },
       { name: "TRACKING / KOzzy Tracking practice", minutes: 6 },
       { name: "DESTINY bot duel V2 / Gun training combination v1", minutes: 7 },
+    ],
+  },
+  D: {
+    title: "Duelos 1x1 e leitura de strafe",
+    focus: "Ganhar o primeiro tiro contra ADAD: manter o crosshair na linha da cabeça, ler a troca de direção e disparar após estabilizar. Não espelhe o movimento do adversário no automático. Comece no nível Platina e avance quando estiver consistente.",
+    minutes: 25,
+    exercises: [
+      { name: "Strafe Duel", minutes: 12 },
+      { name: "Peek practice", minutes: 7 },
+      { name: "Bot lateral segurando ângulo", minutes: 6 },
     ],
   },
 };
