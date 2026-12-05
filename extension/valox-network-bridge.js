@@ -83,7 +83,7 @@
     "valox", "exercicio", "exercicio valox", "exercise", "exercise valox", "name", "title",
     "exercise name", "drill name", "activity name", "workshop name", "scenario", "task",
     "treino", "treinamento", "workshop", "activity", "history", "run history",
-    "workshop summary", "summary", "sync", "result", "resultado",
+    "workshop summary", "summary", "sync", "result", "results", "resultado", "run", "runs", "items", "records", "entries", "scores", "data", "list", "sessions", "tasks", "exercises",
     "resultado valox", "aimlab", "leaderboard", "unknown", "undefined"
   ]);
   function usefulExerciseName(value) {
@@ -104,6 +104,19 @@
     for (const wanted of keys) {
       const value = getField(obj, [wanted]);
       const label = usefulExerciseName(value);
+      if (label) return label;
+    }
+    return null;
+  }
+
+  function findNestedExerciseName(obj) {
+    if (!obj || typeof obj !== "object" || Array.isArray(obj)) return null;
+    const containers = ["exercise", "drill", "task", "workshop", "scenario", "activity"];
+    for (const key of containers) {
+      const nested = getField(obj, [key]);
+      if (!nested || typeof nested !== "object" || Array.isArray(nested)) continue;
+      const label = findUsefulField(nested, SPECIFIC_NAME_KEYS) ||
+        findUsefulField(nested, ["displayname", "displaytitle", "title", "name"]);
       if (label) return label;
     }
     return null;
@@ -145,6 +158,7 @@
     const scoreField = findScore(obj);
     if (!scoreField) return null;
     let name = findUsefulField(obj, SPECIFIC_NAME_KEYS);
+    if (!name) name = findNestedExerciseName(obj);
     if (!name) name = findUsefulField(obj, GENERIC_NAME_KEYS);
     if (!name) {
       for (let i = ancestors.length - 1; i >= 0 && !name; i--) {
@@ -152,6 +166,7 @@
       }
     }
     if (!name && contextName) name = usefulExerciseName(contextName);
+    if (!name) name = usefulExerciseName(document.title);
     // Do not save a score under a generic page/API label. Missing names should
     // remain visible in diagnostics until the real VALOX field is mapped.
     if (!name || name.length < 3 || /^\d+$/.test(name)) return null;
@@ -197,7 +212,7 @@
         if (candidate) found.push(candidate);
       }
       const nextAncestors = Array.isArray(value) ? ancestors : ancestors.concat([value]);
-      const genericKeys = new Set(["data", "result", "results", "items", "records", "sessions", "exercises", "history", "payload", "response", "account", "user", "profile", "local", "msg", "code"]);
+      const genericKeys = new Set(["data", "result", "results", "items", "records", "entries", "runs", "run", "tasks", "scores", "sessions", "exercises", "history", "payload", "response", "account", "user", "profile", "local", "msg", "code"]);
       for (const [key, child] of Object.entries(value)) {
         if (!child || typeof child !== "object") continue;
         const normalizedKey = keyNorm(key);
@@ -241,7 +256,7 @@
         } else {
           paths.push(childPath + ":" + typeof child);
         }
-        if (paths.length >= 70) break;
+        if (paths.length >= 140) break;
       }
     }
     const root = Array.isArray(data) ? "array" : data && typeof data === "object" ? "object" : typeof data;
