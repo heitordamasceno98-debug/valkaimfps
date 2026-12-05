@@ -5,16 +5,20 @@
     "score_value", "points_earned", "result_score", "total_score",
     "total_points", "bestscore", "best_score"
   ]);
-  const NAME_KEYS = [
-    "exercisename", "exercise_name", "exercise", "exercisetitle", "exercise_title",
-    "drillname", "drill_name", "drill", "activityname", "activity_name",
+  // Prefer fields that explicitly identify the exercise/workshop.
+  // Generic fields such as "name" and "title" are considered only after
+  // checking that their values are not placeholders (e.g. "Exercício VALOX").
+  const SPECIFIC_NAME_KEYS = [
+    "exercisename", "exercise_name", "exercisetitle", "exercise_title",
+    "drillname", "drill_name", "activityname", "activity_name",
     "workshopname", "workshop_name", "workshoptitle", "workshop_title",
     "scenename", "scene_name", "scenetitle", "scene_title",
     "aimlabname", "aimlab_name", "aimlabtitle", "aimlab_title",
     "scenarioname", "scenario_name", "challengename", "challenge_name",
     "templatename", "template_name", "displayname", "display_name",
-    "displaytitle", "display_title", "title", "name"
+    "displaytitle", "display_title", "taskname", "task_name"
   ];
+  const GENERIC_NAME_KEYS = ["exercise", "drill", "activity", "workshop", "title", "name"];
   const ANCESTOR_NAME_KEYS = [
     "exercisename", "exercise_name", "workshopname", "workshop_name",
     "workshoptitle", "workshop_title", "scenename", "scene_name",
@@ -23,7 +27,6 @@
     "challengename", "challenge_name", "templatename", "template_name",
     "displayname", "display_name", "displaytitle", "display_title"
   ];
-  const GENERIC_NAME_KEYS = ["exercise", "drill", "title", "name"];
   const NON_LABEL_CONTEXT_KEYS = new Set([
     "id", "code", "score", "points", "totalscore", "totalpoints", "highscore",
     "date", "createdat", "created_at", "completedat", "completed_at",
@@ -76,6 +79,34 @@
     if (typeof value === "number" && Number.isFinite(value)) return String(value);
     return null;
   }
+  const GENERIC_LABELS = new Set([
+    "valox", "exercicio", "exercicio valox", "exercise", "exercise valox",
+    "treino", "treinamento", "workshop", "history", "run history",
+    "workshop summary", "summary", "sync", "result", "resultado",
+    "resultado valox", "aimlab", "leaderboard", "unknown", "undefined"
+  ]);
+  function usefulExerciseName(value) {
+    const label = stringValue(value);
+    if (!label) return null;
+    const normalized = label.normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+    if (!normalized || GENERIC_LABELS.has(normalized)) return null;
+    if (/^(exercicio|exercise)(?: valox)?$/.test(normalized)) return null;
+    if (/^(?:id|run|result|session|workshop) ?[0-9]+$/.test(normalized)) return null;
+    return label;
+  }
+  function findUsefulField(obj, keys) {
+    if (!obj || typeof obj !== "object" || Array.isArray(obj)) return null;
+    for (const wanted of keys) {
+      const value = getField(obj, [wanted]);
+      const label = usefulExerciseName(value);
+      if (label) return label;
+    }
+    return null;
+  }
   function safeDate(value) {
     if (typeof value === "number" && value > 1000000000) {
       const date = new Date(value < 100000000000 ? value * 1000 : value);
@@ -112,17 +143,17 @@
   function candidateFromObject(obj, ancestors, path, contextName, allowLeaderboardSubmission) {
     const scoreField = findScore(obj);
     if (!scoreField) return null;
-    let name = stringValue(getField(obj, NAME_KEYS));
+    let name = findUsefulField(obj, SPECIFIC_NAME_KEYS);
+    if (!name) name = findUsefulField(obj, GENERIC_NAME_KEYS);
     if (!name) {
       for (let i = ancestors.length - 1; i >= 0 && !name; i--) {
-        name = stringValue(getField(ancestors[i], ANCESTOR_NAME_KEYS));
+        name = findUsefulField(ancestors[i], ANCESTOR_NAME_KEYS);
       }
     }
-    const pathLooksLikeExercise = /exercise|drill|training|result|session|attempt|score|history|progress/i.test(path) || Boolean(allowLeaderboardSubmission);
-    if (!name && contextName) name = stringValue(contextName);
-    // Never synthesize a generic exercise title: it hides a schema mismatch
-    // and creates misleading duplicate "Exercício VALOX" sessions.
-    if (!name || name.length < 3 || /^\d+$/.test(name) || /^(valox|history|workshop summary|summary|run history)$/i.test(name)) return null;
+    if (!name && contextName) name = usefulExerciseName(contextName);
+    // Do not save a score under a generic page/API label. Missing names should
+    // remain visible in diagnostics until the real VALOX field is mapped.
+    if (!name || name.length < 3 || /^\d+$/.test(name)) return null;
 
     const id = stringValue(getField(obj, ID_KEYS));
     const map = stringValue(getField(obj, MAP_KEYS));
@@ -174,7 +205,8 @@
           !genericKeys.has(normalizedKey) &&
           !NON_LABEL_CONTEXT_KEYS.has(normalizedKey) &&
           key.length <= 60 &&
-          !/^[a-f0-9-]{16,}$/i.test(key);
+          !/^[a-f0-9-]{16,}$/i.test(key) &&
+          usefulExerciseName(key);
         const nextContext = looksLikeExerciseKey ? key.replace(/[_-]+/g, " ").trim() : contextName;
         walk(child, nextAncestors, depth + 1, nextContext);
       }
@@ -186,7 +218,7 @@
     const paths = [];
     const visited = new WeakSet();
     function walk(value, path, depth) {
-      if (!value || typeof value !== "object" || depth > 4 || paths.length >= 70) return;
+      if (!value || typeof value !== "object" || depth > 7 || paths.length >= 140) return;
       if (visited.has(value)) return;
       visited.add(value);
       if (Array.isArray(value)) {
@@ -217,7 +249,7 @@
       root: root,
       count: Array.isArray(data) ? data.length : 0,
       keys: data && typeof data === "object"
-        ? Object.keys(data).slice(0, 60)
+        ? Object.keys(data).slice(0, 80)
         : [],
       structure: paths
     };
