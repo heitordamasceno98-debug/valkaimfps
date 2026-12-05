@@ -1,6 +1,6 @@
 # ValkAim
 
-Painel pessoal de treino e acompanhamento para VALORANT, com módulo de treinamento VALOX, rotinas A/B/C, registro de pontuação por exercício, histórico, recordes, mediana das últimas sessões, partidas, diário e acompanhamento de hábitos.
+Painel pessoal de treino e acompanhamento para VALORANT, com módulo de treinamento VALOX, rotinas A/B/C/D, registro de pontuação por exercício, histórico, recordes, mediana das últimas sessões, partidas, diário e acompanhamento de hábitos.
 
 **Seus dados ficam no seu navegador.** O ValkAim é um site estático: não tem servidor, login nem banco de dados online. Você pode baixar seus dados em um backup JSON e carregá-los em outro navegador ou computador.
 
@@ -11,6 +11,7 @@ Acesse **VALOX** no menu para usar as rotinas:
 - **A — Precisão e primeiro tiro:** Quick fine-tune, Accurate recognition, Move Counter-strafe Sheriff practice e Quick-paced target confirmation.
 - **B — Duelos e ângulos:** Peek practice, Strafe Duel e Bot lateral segurando ângulo.
 - **C — Mira dinâmica:** Flick practice range, Smooth aim control, TRACKING / KOzzy Tracking practice e DESTINY bot duel V2 / Gun training combination v1.
+- **D — Duelos 1x1 e leitura de strafe:** Strafe Duel (12 min, comece no Platina), Peek practice (7 min) e Bot lateral segurando ângulo (6 min).
 
 Ao registrar uma sessão, informe a pontuação exibida pelo exercício. O ValkAim mantém pontuação separada do tempo de sessão. Na aba **Evolução**, cada exercício mostra a última pontuação, recorde pessoal e mediana das últimas cinco sessões registradas com o mesmo nome.
 

@@ -169,7 +169,7 @@ export default function Valox() {
 
         <div className="flex gap-2 overflow-x-auto border-b border-border">
           {([
-            ["rotina", "Rotina A/B/C"],
+            ["rotina", "Rotina A/B/C/D"],
             ["registrar", "Registrar sessão"],
             ["historico", "Histórico"],
             ["evolucao", "Evolução"],
@@ -187,7 +187,7 @@ export default function Valox() {
               Prioridade técnica: confirmar visualmente o alvo, interromper o movimento antes do disparo e limpar um ângulo por vez. Use as pontuações em condições semelhantes para comparar evolução.
             </div>
             <div className="grid gap-4 lg:grid-cols-3">
-              {(["A", "B", "C"] as RoutineKey[]).map((key) => {
+              {(["A", "B", "C", "D"] as RoutineKey[]).map((key) => {
                 const item = ROTINAS_VALOX[key];
                 return (
                   <article key={key} className="flex flex-col rounded-2xl border border-border bg-card p-5">
@@ -264,7 +264,7 @@ export default function Valox() {
               <textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Ex.: confirmei os alvos antes do tiro; ainda estou abrindo muitos ângulos juntos..." className="w-full rounded-lg border border-border bg-secondary px-3 py-2 text-sm text-foreground" />
             </label>
             <div className="flex flex-wrap gap-2">
-              {(["A", "B", "C"] as RoutineKey[]).map((key) => <button key={key} onClick={() => escolherRotina(key)} className={`rounded-lg border px-3 py-2 text-xs font-bold ${routine === key ? "border-primary bg-primary/10 text-primary" : "border-border bg-secondary text-muted-foreground"}`}>Rotina {key}</button>)}
+              {(["A", "B", "C", "D"] as RoutineKey[]).map((key) => <button key={key} onClick={() => escolherRotina(key)} className={`rounded-lg border px-3 py-2 text-xs font-bold ${routine === key ? "border-primary bg-primary/10 text-primary" : "border-border bg-secondary text-muted-foreground"}`}>Rotina {key}</button>)}
               <button onClick={salvar} className="ml-auto rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground">Salvar sessão</button>
             </div>
           </section>
