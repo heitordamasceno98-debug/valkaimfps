@@ -105,6 +105,7 @@ export default function Valox() {
 
   const salvar = () => {
     const exercises: ValoxExerciseResult[] = selectedRoutine.exercises
+      .filter((exercise) => exercise.trackScore !== false)
       .map((exercise) => {
         const raw = scores[exercise.name]?.trim();
         if (!raw) return null;
@@ -169,7 +170,7 @@ export default function Valox() {
 
         <div className="flex gap-2 overflow-x-auto border-b border-border">
           {([
-            ["rotina", "Rotina A/B/C/D"],
+            ["rotina", "Rotina A/B/C"],
             ["registrar", "Registrar sessão"],
             ["historico", "Histórico"],
             ["evolucao", "Evolução"],
@@ -184,10 +185,10 @@ export default function Valox() {
         {aba === "rotina" && (
           <section className="space-y-4">
             <div className="rounded-xl border border-border bg-secondary/20 p-4 text-sm text-muted-foreground">
-              Prioridade técnica: confirmar visualmente o alvo, interromper o movimento antes do disparo e limpar um ângulo por vez. Use as pontuações em condições semelhantes para comparar evolução.
+              Treinamento pós-ranqueadas: escolha a rotina conforme o foco do dia. Cada bloco dura 35 minutos. O tempo de Revisão faz parte da rotina, mas não exige pontuação.
             </div>
             <div className="grid gap-4 lg:grid-cols-3">
-              {(["A", "B", "C", "D"] as RoutineKey[]).map((key) => {
+              {(["A", "B", "C"] as RoutineKey[]).map((key) => {
                 const item = ROTINAS_VALOX[key];
                 return (
                   <article key={key} className="flex flex-col rounded-2xl border border-border bg-card p-5">
@@ -249,10 +250,15 @@ export default function Valox() {
               </label>
             </div>
             <div className="space-y-3">
-              <div><h3 className="font-semibold">Pontuação por exercício</h3><p className="text-xs text-muted-foreground">Informe o mapa, a localização e a habilidade usados no VALOX. Pontuações só serão comparadas dentro do mesmo contexto.</p></div>
-              {selectedRoutine.exercises.map((exercise) => (
-                <label key={exercise.name} className="flex flex-col gap-1 rounded-xl border border-border bg-secondary/20 p-3 sm:flex-row sm:items-center sm:justify-between">
+              <div><h3 className="font-semibold">Pontuação por exercício</h3><p className="text-xs text-muted-foreground">Informe a pontuação dos exercícios. Os blocos de Revisão aparecem no roteiro, mas são registrados nas anotações, sem pontuação.</p></div>
+              {selectedRoutine.exercises.map((exercise) => exercise.trackScore === false ? (
+                <div key={exercise.name} className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-border bg-secondary/10 p-3">
                   <span className="text-sm font-medium">{exercise.name}</span>
+                  <span className="shrink-0 text-xs text-muted-foreground">{exercise.minutes} min · sem pontuação</span>
+                </div>
+              ) : (
+                <label key={exercise.name} className="flex flex-col gap-1 rounded-xl border border-border bg-secondary/20 p-3 sm:flex-row sm:items-center sm:justify-between">
+                  <span className="text-sm font-medium">{exercise.name}<span className="ml-2 text-xs font-normal text-muted-foreground">{exercise.minutes} min</span></span>
                   <span className="flex items-center gap-2">
                     <input type="number" min="0" step="1" inputMode="numeric" placeholder="Pontuação" value={scores[exercise.name] ?? ""} onChange={(e) => setScores((old) => ({ ...old, [exercise.name]: e.target.value }))} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-right text-sm sm:w-40" />
                     <Trophy className="h-4 w-4 shrink-0 text-amber-500" />
@@ -264,7 +270,7 @@ export default function Valox() {
               <textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Ex.: confirmei os alvos antes do tiro; ainda estou abrindo muitos ângulos juntos..." className="w-full rounded-lg border border-border bg-secondary px-3 py-2 text-sm text-foreground" />
             </label>
             <div className="flex flex-wrap gap-2">
-              {(["A", "B", "C", "D"] as RoutineKey[]).map((key) => <button key={key} onClick={() => escolherRotina(key)} className={`rounded-lg border px-3 py-2 text-xs font-bold ${routine === key ? "border-primary bg-primary/10 text-primary" : "border-border bg-secondary text-muted-foreground"}`}>Rotina {key}</button>)}
+              {(["A", "B", "C"] as RoutineKey[]).map((key) => <button key={key} onClick={() => escolherRotina(key)} className={`rounded-lg border px-3 py-2 text-xs font-bold ${routine === key ? "border-primary bg-primary/10 text-primary" : "border-border bg-secondary text-muted-foreground"}`}>Rotina {key}</button>)}
               <button onClick={salvar} className="ml-auto rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground">Salvar sessão</button>
             </div>
           </section>

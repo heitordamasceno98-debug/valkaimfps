@@ -8,7 +8,7 @@ import {
   type ValoxTrainingSession,
 } from "./store";
 
-export type RoutineKey = "A" | "B" | "C" | "D";
+export type RoutineKey = "A" | "B" | "C";
 
 export const MAPAS_VALOX = ["Treino livre", "Ascent", "Split", "Haven", "Summit", "Lotus", "Abyss", "Corrode", "Bind", "Sunset"] as const;
 export const HABILIDADES_VALOX = ["Pre-aim", "Angle holding", "Anti-flash", "Outro"] as const;
@@ -17,48 +17,43 @@ export const ROTINAS_VALOX: Record<RoutineKey, {
   title: string;
   focus: string;
   minutes: number;
-  exercises: { name: string; minutes: number }[];
+  exercises: { name: string; minutes: number; trackScore?: boolean }[];
 }> = {
   A: {
-    title: "Precisão e primeiro tiro",
-    focus: "Confirmar o alvo, parar antes do disparo e corrigir o counter-strafe.",
-    minutes: 21,
+    title: "Pré-mira e ângulos",
+    focus: "Altura da mira, pré-mira e isolamento de ângulos.",
+    minutes: 35,
     exercises: [
-      { name: "Quick fine-tune", minutes: 5 },
-      { name: "Accurate recognition", minutes: 5 },
-      { name: "Move Counter-strafe Sheriff practice", minutes: 7 },
-      { name: "Quick-paced target confirmation", minutes: 4 },
+      { name: "Pre-Aim Bind", minutes: 8 },
+      { name: "Pre-Aim Sunset", minutes: 8 },
+      { name: "Peek practice", minutes: 8 },
+      { name: "Quick fine-tune", minutes: 7 },
+      { name: "Revisão", minutes: 4, trackScore: false },
     ],
   },
   B: {
-    title: "Duelos e ângulos",
-    focus: "Isolar duelos, limpar um ângulo por vez e segurar o crosshair na altura correta.",
-    minutes: 21,
+    title: "Reação e primeiro disparo",
+    focus: "Antecipação, reação, primeiro disparo e controle dos duelos.",
+    minutes: 35,
     exercises: [
-      { name: "Peek practice", minutes: 7 },
-      { name: "Strafe Duel", minutes: 6 },
-      { name: "Bot lateral segurando ângulo", minutes: 8 },
+      { name: "Pre-Aim Bind ou Sunset", minutes: 8 },
+      { name: "Boaster — Angle Holding (Easy + Hard)", minutes: 10 },
+      { name: "Quick-paced target confirmation", minutes: 8 },
+      { name: "Strafe Duel", minutes: 7 },
+      { name: "Revisão", minutes: 2, trackScore: false },
     ],
   },
   C: {
-    title: "Mira dinâmica",
-    focus: "Controlar flicks, tracking e transições sem perder a precisão.",
-    minutes: 26,
+    title: "Controle e duelos",
+    focus: "Controle mecânico, precisão após o movimento e continuidade dos duelos.",
+    minutes: 35,
     exercises: [
-      { name: "Flick practice range", minutes: 7 },
-      { name: "Smooth aim control", minutes: 6 },
-      { name: "TRACKING / KOzzy Tracking practice", minutes: 6 },
-      { name: "DESTINY bot duel V2 / Gun training combination v1", minutes: 7 },
-    ],
-  },
-  D: {
-    title: "Duelos 1x1 e leitura de strafe",
-    focus: "Ganhar o primeiro tiro contra ADAD: manter o crosshair na linha da cabeça, ler a troca de direção e disparar após estabilizar. Não espelhe o movimento do adversário no automático. Comece no nível Platina e avance quando estiver consistente.",
-    minutes: 25,
-    exercises: [
-      { name: "Strafe Duel", minutes: 12 },
-      { name: "Peek practice", minutes: 7 },
-      { name: "Bot lateral segurando ângulo", minutes: 6 },
+      { name: "Pre-Aim — outros mapas", minutes: 8 },
+      { name: "Move Counter-strafe Sheriff practice", minutes: 7 },
+      { name: "Accurate recognition", minutes: 6 },
+      { name: "Fire in reposition!", minutes: 5 },
+      { name: "DESTINY — Guangxi bot duel V2", minutes: 7 },
+      { name: "Revisão", minutes: 2, trackScore: false },
     ],
   },
 };
