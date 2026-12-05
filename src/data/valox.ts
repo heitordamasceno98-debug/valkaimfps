@@ -66,6 +66,24 @@ function texto(v: unknown): string {
   return v === null || v === undefined ? "" : String(v);
 }
 
+function nomeNormalizado(value: string): string {
+  return value.normalize("NFD")
+    .replace(/[\\u0300-\\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function rotinaDoExercicio(name: string): RoutineKey | null {
+  const normalized = nomeNormalizado(name);
+  for (const key of ["A", "B", "C"] as RoutineKey[]) {
+    if (ROTINAS_VALOX[key].exercises.some((exercise) =>
+      nomeNormalizado(exercise.name) === normalized
+    )) return key;
+  }
+  return null;
+}
+
 function normalizarExercicio(raw: Record<string, unknown>): ValoxExerciseResult | null {
   const name = texto(raw.name).trim();
   const value = numero(raw.value);
@@ -228,17 +246,16 @@ export function importarResultadoValoxAutomatico(raw: unknown): {
   const captureId = texto(payload.captureId).trim();
   const name = texto(parsed.name || parsed.exerciseName).trim();
   const value = numero(parsed.score);
-  const normalizedName = name.normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
+  const normalizedName = nomeNormalizado(name);
   const genericNames = new Set([
-    "valox", "exercicio", "exercicio valox", "exercise", "exercise valox", "name", "title",
-    "exercise name", "drill name", "activity name", "workshop name", "scenario", "task",
-    "treino", "treinamento", "workshop", "activity", "history", "run history",
-    "workshop summary", "summary", "sync", "result", "resultado",
-    "resultado valox", "aimlab", "leaderboard", "unknown", "undefined"
+    "valox", "exercicio", "exercicio valox", "exercise", "exercise valox",
+    "name", "title", "exercise name", "drill name", "activity name",
+    "workshop name", "scenario", "task", "run", "runs", "treino",
+    "treinamento", "workshop", "activity", "history", "run history",
+    "workshop summary", "summary", "sync", "result", "results",
+    "resultado", "resultado valox", "aimlab", "leaderboard",
+    "unknown", "undefined", "items", "records", "entries", "scores",
+    "data", "list", "sessions", "tasks", "exercises"
   ]);
   const genericName = !normalizedName || genericNames.has(normalizedName) ||
     /^(exercicio|exercise)(?: valox)?$/.test(normalizedName);
@@ -253,35 +270,7 @@ export function importarResultadoValoxAutomatico(raw: unknown): {
   }
 
   const sourceId = "valox-extension:" + captureId;
-  const existing = getDados().valox_sessions.find((session) => session.source_id === sourceId);
-  if (existing) {
-    const hasGenericExercise = existing.exercises.some((exercise) => {
-      const label = exercise.name.normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, " ")
-        .trim();
-      return genericNames.has(label) || /^(exercicio|exercise)(?: valox)?$/.test(label);
-    });
-    if (hasGenericExercise) {
-      alterar((d) => {
-        const session = d.valox_sessions.find((item) => item.source_id === sourceId);
-        if (!session) return;
-        session.exercises = session.exercises.map((exercise) => {
-          const label = exercise.name.normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, " ")
-            .trim();
-          return genericNames.has(label) || /^(exercicio|exercise)(?: valox)?$/.test(label)
-            ? { ...exercise, name }
-            : exercise;
-        });
-      });
-      return { status: "duplicate", message: "Nome do exercício corrigido no histórico." };
-    }
-    return { status: "duplicate", message: "Esse resultado já estava no histórico." };
-  }
+  const routineKey = rotinaDoExercicio(name);
   const capturedAt = new Date(texto(payload.capturedAt));
   const date = Number.isNaN(capturedAt.getTime())
     ? hojeISO()
@@ -302,27 +291,116 @@ export function importarResultadoValoxAutomatico(raw: unknown): {
     : {};
   const metricLine = (label: string, key: string, suffix: string) => {
     const metricValue = numero(metrics[key]);
-    return metricValue === null ? "" : `${label}: ${metricValue}${suffix}`;
+    return metricValue === null ? "" : label + ": " + metricValue + suffix;
   };
-  const notes = [
+  const captureNote = [
     "Resultado capturado automaticamente pela extensão ValkAim.",
-    durationSeconds !== null ? `Tempo do exercício: ${durationSeconds}s.` : "",
+    durationSeconds !== null ? "Tempo do exercício: " + durationSeconds + "s." : "",
     metricLine("Precisão", "accuracyPercent", "%"),
     metricLine("Tempo médio para eliminar", "averageTimeToKillMs", " ms"),
     metricLine("Precisão do primeiro tiro", "firstShotAccuracyPercent", "%"),
     metricLine("Flick overshoot", "flickOvershootPercent", "%"),
   ].filter(Boolean).join("\n");
 
-  const session = alterar((d) => {
+  let sessionId: number | undefined;
+  let status: "saved" | "duplicate" = "saved";
+  let message = routineKey
+    ? "Pontuação adicionada à Rotina " + routineKey + "."
+    : "Resultado VALOX adicionado ao histórico.";
+
+  alterar((d) => {
+    const alreadySaved = d.valox_sessions.find((session) =>
+      session.source_id === sourceId || (session.source_ids ?? []).includes(sourceId)
+    );
+
+    if (alreadySaved) {
+      const hasGenericExercise = alreadySaved.exercises.some((exercise) =>
+        genericNames.has(nomeNormalizado(exercise.name))
+      );
+      if (hasGenericExercise) {
+        alreadySaved.exercises = alreadySaved.exercises.map((exercise) =>
+          genericNames.has(nomeNormalizado(exercise.name))
+            ? { name, value, unit: "pontuação", kind: "score" }
+            : exercise
+        );
+        if (routineKey) {
+          alreadySaved.type = routineKey;
+          const plannedMinutes = ROTINAS_VALOX[routineKey].exercises
+            .filter((exercise) => alreadySaved.exercises.some((item) =>
+              nomeNormalizado(item.name) === nomeNormalizado(exercise.name)
+            ))
+            .reduce((sum, exercise) => sum + exercise.minutes, 0);
+          alreadySaved.duration = Math.max(alreadySaved.duration, plannedMinutes);
+        }
+        status = "duplicate";
+        message = "Nome corrigido e associado à Rotina " + (routineKey || "VALOX") + ".";
+      } else {
+        status = "duplicate";
+        message = "Esse resultado já estava no histórico.";
+      }
+      sessionId = alreadySaved.id;
+      return;
+    }
+
+    // Exact exercise-name matches are grouped into the corresponding routine
+    // session on the same date. This also allows a VALOX result to complete
+    // the matching score field in a manually-created routine session.
+    const routineSession = routineKey
+      ? d.valox_sessions
+          .filter((session) => session.date === date && session.type === routineKey)
+          .sort((a, b) => b.id - a.id)[0]
+      : undefined;
+
+    if (routineSession && routineKey) {
+      const exerciseIndex = routineSession.exercises.findIndex((exercise) =>
+        nomeNormalizado(exercise.name) === normalizedName
+      );
+      const result: ValoxExerciseResult = {
+        name,
+        value,
+        unit: "pontuação",
+        kind: "score",
+      };
+      if (exerciseIndex >= 0) routineSession.exercises[exerciseIndex] = result;
+      else routineSession.exercises.push(result);
+
+      const ids = new Set([
+        ...(routineSession.source_ids ?? []),
+        ...(routineSession.source_id ? [routineSession.source_id] : []),
+        sourceId,
+      ]);
+      routineSession.source_ids = [...ids];
+      routineSession.source_id = routineSession.source_id || sourceId;
+      routineSession.map = routineSession.map || texto(parsed.map).trim() || null;
+      routineSession.location = routineSession.location || texto(parsed.location).trim() || null;
+      routineSession.skill = routineSession.skill || texto(parsed.skill).trim() || null;
+      const loggedNames = new Set(routineSession.exercises.map((exercise) => nomeNormalizado(exercise.name)));
+      const plannedMinutes = ROTINAS_VALOX[routineKey].exercises
+        .filter((exercise) => loggedNames.has(nomeNormalizado(exercise.name)))
+        .reduce((sum, exercise) => sum + exercise.minutes, 0);
+      routineSession.duration = Math.max(routineSession.duration, plannedMinutes, duration);
+      if (captureNote && !routineSession.notes.includes(captureNote)) {
+        routineSession.notes = [routineSession.notes, captureNote].filter(Boolean).join("\n\n");
+      }
+      sessionId = routineSession.id;
+      return;
+    }
+
+    const plannedMinutes = routineKey
+      ? ROTINAS_VALOX[routineKey].exercises.find((exercise) =>
+          nomeNormalizado(exercise.name) === normalizedName
+        )?.minutes ?? 0
+      : 0;
     const novo: ValoxTrainingSession = {
       id: novoId(),
       source_id: sourceId,
+      source_ids: [sourceId],
       date,
-      type: "VALOX automático",
+      type: routineKey || "VALOX automático",
       map: texto(parsed.map).trim() || null,
       location: texto(parsed.location).trim() || null,
       skill: texto(parsed.skill).trim() || null,
-      duration: Number(duration.toFixed(2)),
+      duration: Math.max(plannedMinutes, Number(duration.toFixed(2))),
       energy: "Não informado",
       exercises: [{
         name,
@@ -333,15 +411,11 @@ export function importarResultadoValoxAutomatico(raw: unknown): {
       ranked: null,
       error: "",
       focus: "",
-      notes,
+      notes: captureNote,
     };
     d.valox_sessions.push(novo);
-    return novo;
+    sessionId = novo.id;
   });
 
-  return {
-    status: "saved",
-    sessionId: session.id,
-    message: "Resultado VALOX adicionado ao histórico.",
-  };
+  return { status, sessionId, message };
 }
