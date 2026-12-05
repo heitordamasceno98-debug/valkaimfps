@@ -56,12 +56,10 @@ import { analisarBackupValoTrack, importarBackupValoTrack } from "@/data/valox";
 type Aviso = { tipo: "ok" | "erro"; texto: string } | null;
 
 const CAMPOS_METAS: { chave: keyof Metas; rotulo: string; dica: string; passo: number }[] = [
-  { chave: "target_water_ml", rotulo: "Água (ml)", dica: "Padrão: 3000 ml", passo: 250 },
   { chave: "target_aim_minutes", rotulo: "Treino VALOX (min)", dica: "Duração total das sessões registradas no VALOX", passo: 5 },
   { chave: "target_dms", rotulo: "Deathmatches por dia", dica: "DM e ranqueada contam igual; 0 = não acompanho", passo: 1 },
   { chave: "target_comp_matches", rotulo: "Ranqueadas por dia", dica: "Somam com as DMs na meta de partidas; 0 = não acompanho", passo: 1 },
   { chave: "target_vod_minutes", rotulo: "VOD / estudo (min)", dica: "Revisão de partida ou leitura", passo: 5 },
-  { chave: "target_cardio_minutes", rotulo: "Cardio (min)", dica: "Esteira, bike, caminhada", passo: 5 },
 ];
 
 function contar(d: ValkData) {
@@ -70,8 +68,6 @@ function contar(d: ValkData) {
     ["sessões VALOX", d.valox_sessions.length],
     ["partidas", d.partidas.length],
     ["testes de reação", d.reacao.length],
-    ["registros de mentalidade", d.mentalidade.length],
-    ["treinos de força", d.treino_forca.length],
   ] as const;
 }
 
@@ -493,7 +489,7 @@ export default function Settings() {
               </label>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {CAMPOS_METAS.filter((c) => c.chave !== "target_cardio_minutes" || metas.treino_fisico_ativo !== false).map((c) => (
+              {CAMPOS_METAS.map((c) => (
                 <label key={c.chave} className="space-y-1 bg-secondary/30 p-3 rounded-xl border border-border text-xs font-semibold">
                   <span className="flex items-center gap-1.5">
                     <Target className="w-3.5 h-3.5 text-primary" /> {c.rotulo}
@@ -522,21 +518,6 @@ export default function Settings() {
                 <span className="block text-muted-foreground mt-0.5">
                   Bot drills, strafe shooting e recoil control no Valorant. Desmarcado, ele some do painel e não conta na
                   disciplina.
-                </span>
-              </span>
-            </label>
-            <label className="flex items-start gap-2.5 bg-secondary/30 p-3 rounded-xl border border-border text-xs cursor-pointer">
-              <input
-                type="checkbox"
-                className="mt-0.5"
-                checked={metas.treino_fisico_ativo !== false}
-                onChange={(e) => setMetas({ ...metas, treino_fisico_ativo: e.target.checked })}
-              />
-              <span>
-                <span className="font-semibold">Acompanho meus treinos físicos</span>
-                <span className="block text-muted-foreground mt-0.5">
-                  Cardio todo dia e musculação de segunda a sexta. Desmarcado, o Condicionamento Físico some do painel e não
-                  conta na disciplina nem no XP. O que você já registrou continua salvo.
                 </span>
               </span>
             </label>
