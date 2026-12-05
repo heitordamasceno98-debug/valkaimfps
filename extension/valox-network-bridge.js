@@ -125,7 +125,7 @@
   function findPageExerciseName() {
     const heading = document.querySelector("h1")?.textContent || "";
     const titleParts = String(document.title || "")
-      .split(/\\s+(?:\\||–|—|·|:|-)\\s+/)
+      .split(/\s+(?:\||–|—|·|:|-)\s+/)
       .reverse();
     for (const candidate of [heading, ...titleParts, document.title || ""]) {
       const label = usefulExerciseName(candidate);
