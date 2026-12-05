@@ -270,7 +270,7 @@ export default function Valox() {
               <textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Ex.: confirmei os alvos antes do tiro; ainda estou abrindo muitos ângulos juntos..." className="w-full rounded-lg border border-border bg-secondary px-3 py-2 text-sm text-foreground" />
             </label>
             <div className="flex flex-wrap gap-2">
-              {(["A", "B", "C", "D"] as RoutineKey[]).map((key) => <button key={key} onClick={() => escolherRotina(key)} className={`rounded-lg border px-3 py-2 text-xs font-bold ${routine === key ? "border-primary bg-primary/10 text-primary" : "border-border bg-secondary text-muted-foreground"}`}>Rotina {key}</button>)}
+              {(["A", "B", "C"] as RoutineKey[]).map((key) => <button key={key} onClick={() => escolherRotina(key)} className={`rounded-lg border px-3 py-2 text-xs font-bold ${routine === key ? "border-primary bg-primary/10 text-primary" : "border-border bg-secondary text-muted-foreground"}`}>Rotina {key}</button>)}
               <button onClick={salvar} className="ml-auto rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground">Salvar sessão</button>
             </div>
           </section>
