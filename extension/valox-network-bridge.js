@@ -121,6 +121,18 @@
     }
     return null;
   }
+
+  function findPageExerciseName() {
+    const heading = document.querySelector("h1")?.textContent || "";
+    const titleParts = String(document.title || "")
+      .split(/\\s+(?:\\||–|—|·|:|-)\\s+/)
+      .reverse();
+    for (const candidate of [heading, ...titleParts, document.title || ""]) {
+      const label = usefulExerciseName(candidate);
+      if (label) return label;
+    }
+    return null;
+  }
   function safeDate(value) {
     if (typeof value === "number" && value > 1000000000) {
       const date = new Date(value < 100000000000 ? value * 1000 : value);
@@ -166,7 +178,7 @@
       }
     }
     if (!name && contextName) name = usefulExerciseName(contextName);
-    if (!name) name = usefulExerciseName(document.title);
+    if (!name) name = findPageExerciseName();
     // Do not save a score under a generic page/API label. Missing names should
     // remain visible in diagnostics until the real VALOX field is mapped.
     if (!name || name.length < 3 || /^\d+$/.test(name)) return null;
