@@ -234,8 +234,9 @@ export function importarResultadoValoxAutomatico(raw: unknown): {
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
   const genericNames = new Set([
-    "valox", "exercicio", "exercicio valox", "exercise", "exercise valox",
-    "treino", "treinamento", "workshop", "history", "run history",
+    "valox", "exercicio", "exercicio valox", "exercise", "exercise valox", "name", "title",
+    "exercise name", "drill name", "activity name", "workshop name", "scenario", "task",
+    "treino", "treinamento", "workshop", "activity", "history", "run history",
     "workshop summary", "summary", "sync", "result", "resultado",
     "resultado valox", "aimlab", "leaderboard", "unknown", "undefined"
   ]);
@@ -251,7 +252,7 @@ export function importarResultadoValoxAutomatico(raw: unknown): {
     };
   }
 
-  const sourceId = \`valox-extension:\${captureId}\`;
+  const sourceId = "valox-extension:" + captureId;
   const existing = getDados().valox_sessions.find((session) => session.source_id === sourceId);
   if (existing) {
     const hasGenericExercise = existing.exercises.some((exercise) => {
