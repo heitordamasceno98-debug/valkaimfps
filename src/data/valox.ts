@@ -226,18 +226,61 @@ export function importarResultadoValoxAutomatico(raw: unknown): {
     ? payload.parsed as Record<string, unknown>
     : {};
   const captureId = texto(payload.captureId).trim();
-  const name = texto(parsed.name || parsed.exerciseName || payload.pageTitle).trim();
+  const name = texto(parsed.name || parsed.exerciseName).trim();
   const value = numero(parsed.score);
+  const normalizedName = name.normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+  const genericNames = new Set([
+    "valox", "exercicio", "exercicio valox", "exercise", "exercise valox",
+    "treino", "treinamento", "workshop", "history", "run history",
+    "workshop summary", "summary", "sync", "result", "resultado",
+    "resultado valox", "aimlab", "leaderboard", "unknown", "undefined"
+  ]);
+  const genericName = !normalizedName || genericNames.has(normalizedName) ||
+    /^(exercicio|exercise)(?: valox)?$/.test(normalizedName);
 
-  if (!captureId || !name || value === null || value < 0) {
-    return { status: "invalid", message: "Não foi possível identificar exercício e pontuação." };
+  if (!captureId || !name || genericName || value === null || value < 0) {
+    return {
+      status: "invalid",
+      message: genericName
+        ? "Pontuação recebida, mas o nome real do exercício não foi identificado. O ValkAim não vai salvar com um título genérico."
+        : "Não foi possível identificar exercício e pontuação.",
+    };
   }
 
-  const sourceId = `valox-extension:${captureId}`;
-  if (getDados().valox_sessions.some((session) => session.source_id === sourceId)) {
+  const sourceId = \`valox-extension:\${captureId}\`;
+  const existing = getDados().valox_sessions.find((session) => session.source_id === sourceId);
+  if (existing) {
+    const hasGenericExercise = existing.exercises.some((exercise) => {
+      const label = exercise.name.normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+      return genericNames.has(label) || /^(exercicio|exercise)(?: valox)?$/.test(label);
+    });
+    if (hasGenericExercise) {
+      alterar((d) => {
+        const session = d.valox_sessions.find((item) => item.source_id === sourceId);
+        if (!session) return;
+        session.exercises = session.exercises.map((exercise) => {
+          const label = exercise.name.normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, " ")
+            .trim();
+          return genericNames.has(label) || /^(exercicio|exercise)(?: valox)?$/.test(label)
+            ? { ...exercise, name }
+            : exercise;
+        });
+      });
+      return { status: "duplicate", message: "Nome do exercício corrigido no histórico." };
+    }
     return { status: "duplicate", message: "Esse resultado já estava no histórico." };
   }
-
   const capturedAt = new Date(texto(payload.capturedAt));
   const date = Number.isNaN(capturedAt.getTime())
     ? hojeISO()
