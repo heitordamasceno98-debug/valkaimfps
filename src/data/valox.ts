@@ -8,7 +8,7 @@ import {
   type ValoxTrainingSession,
 } from "./store";
 
-export type RoutineKey = "A" | "B" | "C" | "M";
+export type RoutineKey = "M";
 
 export const MAPAS_VALOX = ["Treino livre", "Ascent", "Split", "Haven", "Summit", "Lotus", "Abyss", "Corrode", "Bind", "Sunset"] as const;
 export const HABILIDADES_VALOX = ["Pre-aim", "Angle holding", "Anti-flash", "Outro"] as const;
@@ -17,60 +17,25 @@ export const ROTINAS_VALOX: Record<RoutineKey, {
   title: string;
   focus: string;
   minutes: number;
-  exercises: { name: string; minutes: number; trackScore?: boolean }[];
+  exercises: { name: string; minutes: number; trackScore?: boolean; alternate?: string }[];
 }> = {
-  A: {
-    title: "Pré-mira e ângulos",
-    focus: "Altura da mira, pré-mira e isolamento de ângulos.",
-    minutes: 35,
-    exercises: [
-      { name: "Pre-Aim Bind", minutes: 9 },
-      { name: "Pre-Aim Sunset", minutes: 9 },
-      { name: "Peek practice", minutes: 9 },
-      { name: "Quick fine-tune", minutes: 8 },
-    ],
-  },
-  B: {
-    title: "Reação e primeiro disparo",
-    focus: "Antecipação, reação, primeiro disparo e controle dos duelos.",
-    minutes: 35,
-    exercises: [
-      { name: "Pre-Aim Bind ou Sunset", minutes: 8 },
-      { name: "Boaster — Angle Holding (Easy + Hard)", minutes: 11 },
-      { name: "Quick-paced target confirmation", minutes: 8 },
-      { name: "Strafe Duel", minutes: 8 },
-    ],
-  },
-  C: {
-    title: "Controle e duelos",
-    focus: "Controle mecânico, precisão após o movimento, duelos e tracking contínuo.",
-    minutes: 35,
-    exercises: [
-      { name: "Pre-Aim — outros mapas", minutes: 7 },
-      { name: "Move Counter-strafe Sheriff practice", minutes: 6 },
-      { name: "Accurate recognition", minutes: 5 },
-      { name: "Fire in reposition!", minutes: 5 },
-      { name: "DESTINY — Guangxi bot duel V2", minutes: 7 },
-      { name: "TRACKING / KOzzy Tracking practice", minutes: 5 },
-    ],
-  },
   M: {
-    title: "Mira completa",
-    focus: "Precisão, microajuste, flick, confirmação do disparo, tracking, counter-strafe e reação em ângulos.",
+    title: "Desenvolvimento mecânico — rotina diária",
+    focus: "Aquecimento, microajuste, flick, confirmação do disparo, counter-strafe, tracking e controle de ângulos.",
     minutes: 38,
     exercises: [
-      { name: "quick-aim-shoot", minutes: 3 },
-      { name: "Basic Tracking Practice", minutes: 2 },
+      { name: "Quick-Aim-Shoot", minutes: 3 },
+      { name: "Basic Tracking Practice (Easy)", minutes: 2 },
       { name: "Micro-Adjustment", minutes: 4 },
       { name: "3-Target Fast Micro-Adjust", minutes: 3 },
       { name: "One-Tap Headshot Line", minutes: 3 },
       { name: "Mid-Range Flick Training", minutes: 3 },
       { name: "2-Target Horizontal Flick", minutes: 2 },
       { name: "Crosshair Confirmation Drill", minutes: 3 },
-      { name: "Moving Counter-Strafe Sheriff Drill", minutes: 5 },
-      { name: "Strafe Together (Strafe Duel)", minutes: 3 },
+      { name: "Moving Counter-Strafe Sheriff Drill", minutes: 5, alternate: "Counter-Strafe Rhythm & Shot" },
+      { name: "Strafe Together", minutes: 3 },
       { name: "Bind – KOzzy Tracking", minutes: 3 },
-      { name: "All-Around Angle Hold v1", minutes: 4 },
+      { name: "All-Around Angle Hold v1", minutes: 4, alternate: "Guangxi Step Bot Solo V4" },
     ],
   },
 };
@@ -95,9 +60,11 @@ function nomeNormalizado(value: string): string {
 
 function rotinaDoExercicio(name: string): RoutineKey | null {
   const normalized = nomeNormalizado(name);
-  for (const key of ["A", "B", "C", "M"] as RoutineKey[]) {
+  for (const key of Object.keys(ROTINAS_VALOX) as RoutineKey[]) {
     if (ROTINAS_VALOX[key].exercises.some((exercise) =>
-      nomeNormalizado(exercise.name) === normalized
+      [exercise.name, exercise.alternate].filter(Boolean).some((candidate) =>
+        nomeNormalizado(candidate as string) === normalized
+      )
     )) return key;
   }
   return null;
@@ -346,7 +313,8 @@ export function importarResultadoValoxAutomatico(raw: unknown): {
           alreadySaved.type = routineKey;
           const plannedMinutes = ROTINAS_VALOX[routineKey].exercises
             .filter((exercise) => alreadySaved.exercises.some((item) =>
-              nomeNormalizado(item.name) === nomeNormalizado(exercise.name)
+              nomeNormalizado(item.name) === nomeNormalizado(exercise.name) ||
+              Boolean(exercise.alternate && nomeNormalizado(item.name) === nomeNormalizado(exercise.alternate))
             ))
             .reduce((sum, exercise) => sum + exercise.minutes, 0);
           alreadySaved.duration = Math.max(alreadySaved.duration, plannedMinutes);
@@ -395,7 +363,10 @@ export function importarResultadoValoxAutomatico(raw: unknown): {
       routineSession.skill = routineSession.skill || texto(parsed.skill).trim() || null;
       const loggedNames = new Set(routineSession.exercises.map((exercise) => nomeNormalizado(exercise.name)));
       const plannedMinutes = ROTINAS_VALOX[routineKey].exercises
-        .filter((exercise) => loggedNames.has(nomeNormalizado(exercise.name)))
+        .filter((exercise) =>
+          loggedNames.has(nomeNormalizado(exercise.name)) ||
+          Boolean(exercise.alternate && loggedNames.has(nomeNormalizado(exercise.alternate)))
+        )
         .reduce((sum, exercise) => sum + exercise.minutes, 0);
       routineSession.duration = Math.max(routineSession.duration, plannedMinutes, duration);
       if (captureNote && !routineSession.notes.includes(captureNote)) {
@@ -407,7 +378,8 @@ export function importarResultadoValoxAutomatico(raw: unknown): {
 
     const plannedMinutes = routineKey
       ? ROTINAS_VALOX[routineKey].exercises.find((exercise) =>
-          nomeNormalizado(exercise.name) === normalizedName
+          nomeNormalizado(exercise.name) === normalizedName ||
+          Boolean(exercise.alternate && nomeNormalizado(exercise.alternate) === normalizedName)
         )?.minutes ?? 0
       : 0;
     const novo: ValoxTrainingSession = {

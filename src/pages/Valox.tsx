@@ -170,7 +170,7 @@ export default function Valox() {
 
         <div className="flex gap-2 overflow-x-auto border-b border-border">
           {([
-            ["rotina", "Rotinas A/B/C/M"],
+            ["rotina", "Rotina diária"],
             ["registrar", "Registrar sessão"],
             ["historico", "Histórico"],
             ["evolucao", "Evolução"],
@@ -185,42 +185,38 @@ export default function Valox() {
         {aba === "rotina" && (
           <section className="space-y-4">
             <div className="rounded-xl border border-border bg-secondary/20 p-4 text-sm text-muted-foreground">
-              As rotinas A/B/C continuam disponíveis. A rotina M é sua rotina personalizada de mira, com 38 minutos e 12 cenários. Registre as pontuações no VALOX para acompanhar a evolução.
+              Esta é sua única rotina VALOX: 38 minutos todos os dias. As variações indicadas substituem o exercício principal naquela sessão e não aumentam o tempo total.
             </div>
-            <div className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-4">
-              {(["A", "B", "C", "M"] as RoutineKey[]).map((key) => {
-                const item = ROTINAS_VALOX[key];
-                return (
-                  <article key={key} className="flex flex-col rounded-2xl border border-border bg-card p-5">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <div className="text-xs font-bold uppercase tracking-wider text-primary">Rotina {key}</div>
-                        <h2 className="mt-1 text-lg font-bold">{item.title}</h2>
-                      </div>
-                      <span className="rounded-lg bg-secondary px-2.5 py-1 text-xs font-semibold">{item.minutes} min</span>
+            <article className="mx-auto flex max-w-3xl flex-col rounded-2xl border border-primary/40 bg-card p-5">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <div className="text-xs font-bold uppercase tracking-wider text-primary">Rotina diária</div>
+                  <h2 className="mt-1 text-lg font-bold">Desenvolvimento mecânico</h2>
+                </div>
+                <span className="rounded-lg bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">38 min</span>
+              </div>
+              <p className="mt-3 text-sm text-muted-foreground">{selectedRoutine.focus}</p>
+              <div className="my-4 space-y-3">
+                {selectedRoutine.exercises.map((exercise) => (
+                  <div key={exercise.name} className="flex items-start justify-between gap-3 border-b border-border/60 pb-2 last:border-0">
+                    <div>
+                      <div className="text-sm font-medium">{exercise.name}</div>
+                      {exercise.alternate && <div className="mt-1 text-xs text-muted-foreground">Alternativa: {exercise.alternate}</div>}
                     </div>
-                    <p className="mt-3 min-h-12 text-sm text-muted-foreground">{item.focus}</p>
-                    <div className="my-4 space-y-3">
-                      {item.exercises.map((exercise) => (
-                        <div key={exercise.name} className="flex items-start justify-between gap-3 border-b border-border/60 pb-2 last:border-0">
-                          <span className="text-sm">{exercise.name}</span>
-                          <span className="shrink-0 text-xs font-semibold text-muted-foreground">{exercise.minutes} min</span>
-                        </div>
-                      ))}
-                    </div>
-                    <button onClick={() => abrirRegistro(key)} className="mt-auto flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground hover:bg-primary/90">
-                      <Crosshair className="h-4 w-4" /> Registrar rotina {key}
-                    </button>
-                  </article>
-                );
-              })}
-            </div>
+                    <span className="shrink-0 text-xs font-semibold text-muted-foreground">{exercise.minutes} min</span>
+                  </div>
+                ))}
+              </div>
+              <button onClick={() => abrirRegistro("M")} className="mt-auto flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground hover:bg-primary/90">
+                <Crosshair className="h-4 w-4" /> Registrar treino de hoje
+              </button>
+            </article>
           </section>
         )}
 
         {aba === "registrar" && (
           <section className="mx-auto max-w-3xl space-y-4 rounded-2xl border border-border bg-card p-4 sm:p-6">
-            <div className="flex items-center gap-2"><Crosshair className="h-5 w-5 text-primary" /><h2 className="text-lg font-bold">Registrar rotina {routine} — {selectedRoutine.title}</h2></div>
+            <div className="flex items-center gap-2"><Crosshair className="h-5 w-5 text-primary" /><h2 className="text-lg font-bold">Registrar rotina diária — {selectedRoutine.title}</h2></div>
             <div className="grid gap-3 sm:grid-cols-3">
               <label className="space-y-1 text-xs font-semibold text-muted-foreground">Data
                 <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-full rounded-lg border border-border bg-secondary px-3 py-2 text-sm text-foreground" />
@@ -250,7 +246,7 @@ export default function Valox() {
               </label>
             </div>
             <div className="space-y-3">
-              <div><h3 className="font-semibold">Pontuação por exercício</h3><p className="text-xs text-muted-foreground">Informe a pontuação dos exercícios. Os blocos de Revisão aparecem no roteiro, mas são registrados nas anotações, sem pontuação.</p></div>
+              <div><h3 className="font-semibold">Pontuação por exercício</h3><p className="text-xs text-muted-foreground">Informe a pontuação de cada cenário realizado. Use a alternativa indicada no roteiro no lugar do cenário principal quando quiser variar o estímulo.</p></div>
               {selectedRoutine.exercises.map((exercise) => exercise.trackScore === false ? (
                 <div key={exercise.name} className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-border bg-secondary/10 p-3">
                   <span className="text-sm font-medium">{exercise.name}</span>
@@ -258,7 +254,7 @@ export default function Valox() {
                 </div>
               ) : (
                 <label key={exercise.name} className="flex flex-col gap-1 rounded-xl border border-border bg-secondary/20 p-3 sm:flex-row sm:items-center sm:justify-between">
-                  <span className="text-sm font-medium">{exercise.name}<span className="ml-2 text-xs font-normal text-muted-foreground">{exercise.minutes} min</span></span>
+                  <span className="text-sm font-medium">{exercise.name}{exercise.alternate && <span className="ml-2 text-xs font-normal text-muted-foreground">· alternativa: {exercise.alternate}</span>}<span className="ml-2 text-xs font-normal text-muted-foreground">{exercise.minutes} min</span></span>
                   <span className="flex items-center gap-2">
                     <input type="number" min="0" step="1" inputMode="numeric" placeholder="Pontuação" value={scores[exercise.name] ?? ""} onChange={(e) => setScores((old) => ({ ...old, [exercise.name]: e.target.value }))} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-right text-sm sm:w-40" />
                     <Trophy className="h-4 w-4 shrink-0 text-amber-500" />
@@ -270,7 +266,7 @@ export default function Valox() {
               <textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Ex.: confirmei os alvos antes do tiro; ainda estou abrindo muitos ângulos juntos..." className="w-full rounded-lg border border-border bg-secondary px-3 py-2 text-sm text-foreground" />
             </label>
             <div className="flex flex-wrap gap-2">
-              {(["A", "B", "C"] as RoutineKey[]).map((key) => <button key={key} onClick={() => escolherRotina(key)} className={`rounded-lg border px-3 py-2 text-xs font-bold ${routine === key ? "border-primary bg-primary/10 text-primary" : "border-border bg-secondary text-muted-foreground"}`}>Rotina {key}</button>)}
+              <span className="self-center text-xs font-semibold text-muted-foreground">Rotina diária · 38 min</span>
               <button onClick={salvar} className="ml-auto rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground">Salvar sessão</button>
             </div>
           </section>
@@ -282,7 +278,7 @@ export default function Valox() {
               <div className="rounded-2xl border border-dashed border-border p-10 text-center">
                 <History className="mx-auto h-8 w-8 text-muted-foreground" />
                 <h2 className="mt-3 font-semibold">Nenhuma sessão registrada</h2>
-                <p className="mt-1 text-sm text-muted-foreground">Importe seu backup ValoTrack em Dados e ajustes ou registre uma rotina A/B/C.</p>
+                <p className="mt-1 text-sm text-muted-foreground">Registre a rotina diária ou importe um backup ValoTrack em Dados e ajustes.</p>
               </div>
             ) : [...sessions].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id).map((session) => (
               <article key={session.id} className="rounded-2xl border border-border bg-card p-4">
