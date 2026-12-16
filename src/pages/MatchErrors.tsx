@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, CheckCircle2, ClipboardList, Plus, Target, Trash2, TrendingUp } from "lucide-react";
 import Header from "@/components/layout/Header";
 import { aoMudar, hojeISO } from "@/data/store";
-import type { FrequenciaErroPartida, RegistroErroPartida, RevisaoPartida, StatusErroPartida } from "@/data/store";
+import type { FrequenciaErroPartida, RevisaoPartida, StatusErroPartida } from "@/data/store";
 import { atualizarStatusErroPartida, excluirRevisaoPartida, historicoRevisoesPartida, pesoFrequenciaErro, salvarRevisaoPartida, type NovoErroPartida } from "@/data/errosPartida";
 
 const MAPAS=["Abyss","Ascent","Bind","Breeze","Corrode","Haven","Icebox","Lotus","Pearl","Split","Sunset","Outro"];
