@@ -185,7 +185,7 @@ export default function Valox() {
         {aba === "rotina" && (
           <section className="space-y-4">
             <div className="rounded-xl border border-border bg-secondary/20 p-4 text-sm text-muted-foreground">
-              Esta é sua única rotina VALOX: 38 minutos todos os dias. As variações indicadas substituem o exercício principal naquela sessão e não aumentam o tempo total.
+              Esta é sua única rotina VALOX: 31 minutos todos os dias. As variações indicadas substituem o exercício principal naquela sessão e não aumentam o tempo total.
             </div>
             <article className="mx-auto flex max-w-3xl flex-col rounded-2xl border border-primary/40 bg-card p-5">
               <div className="flex items-start justify-between gap-3">
@@ -193,7 +193,7 @@ export default function Valox() {
                   <div className="text-xs font-bold uppercase tracking-wider text-primary">Rotina diária</div>
                   <h2 className="mt-1 text-lg font-bold">Desenvolvimento mecânico</h2>
                 </div>
-                <span className="rounded-lg bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">38 min</span>
+                <span className="rounded-lg bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">31 min</span>
               </div>
               <p className="mt-3 text-sm text-muted-foreground">{selectedRoutine.focus}</p>
               <div className="my-4 space-y-3">
@@ -266,7 +266,7 @@ export default function Valox() {
               <textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Ex.: confirmei os alvos antes do tiro; ainda estou abrindo muitos ângulos juntos..." className="w-full rounded-lg border border-border bg-secondary px-3 py-2 text-sm text-foreground" />
             </label>
             <div className="flex flex-wrap gap-2">
-              <span className="self-center text-xs font-semibold text-muted-foreground">Rotina diária · 38 min</span>
+              <span className="self-center text-xs font-semibold text-muted-foreground">Rotina diária · 31 min</span>
               <button onClick={salvar} className="ml-auto rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground">Salvar sessão</button>
             </div>
           </section>

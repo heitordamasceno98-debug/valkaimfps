@@ -21,20 +21,17 @@ export const ROTINAS_VALOX: Record<RoutineKey, {
 }> = {
   M: {
     title: "Desenvolvimento mecânico — rotina diária",
-    focus: "Aquecimento, microajuste, flick, confirmação do disparo, counter-strafe, tracking e controle de ângulos.",
-    minutes: 38,
+    focus: "Aquecimento, microajuste, flick, confirmação do disparo, counter-strafe e controle de ângulos.",
+    minutes: 31,
     exercises: [
       { name: "Quick-Aim-Shoot", minutes: 3 },
-      { name: "Basic Tracking Practice (Easy)", minutes: 2 },
       { name: "Micro-Adjustment", minutes: 4 },
       { name: "3-Target Fast Micro-Adjust", minutes: 3 },
       { name: "One-Tap Headshot Line", minutes: 3 },
       { name: "Mid-Range Flick Training", minutes: 3 },
-      { name: "2-Target Horizontal Flick", minutes: 2 },
       { name: "Crosshair Confirmation Drill", minutes: 3 },
       { name: "Moving Counter-Strafe Sheriff Drill", minutes: 5, alternate: "Counter-Strafe Rhythm & Shot" },
       { name: "Strafe Together", minutes: 3 },
-      { name: "Bind – KOzzy Tracking", minutes: 3 },
       { name: "All-Around Angle Hold v1", minutes: 4, alternate: "Guangxi Step Bot Solo V4" },
     ],
   },
