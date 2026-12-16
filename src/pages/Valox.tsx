@@ -71,13 +71,13 @@ function resultadosPorExercicio(sessions: ValoxTrainingSession[]) {
 
 export default function Valox() {
   const [aba, setAba] = useState<Aba>("rotina");
-  const [routine, setRoutine] = useState<RoutineKey>("A");
+  const [routine, setRoutine] = useState<RoutineKey>("M");
   const [date, setDate] = useState(hojeISO());
   const [energy, setEnergy] = useState("Normal");
   const [mapa, setMapa] = useState<string>("Treino livre");
   const [location, setLocation] = useState("");
   const [skill, setSkill] = useState<string>("Outro");
-  const [duration, setDuration] = useState(String(ROTINAS_VALOX.A.minutes));
+  const [duration, setDuration] = useState(String(ROTINAS_VALOX.M.minutes));
   const [scores, setScores] = useState<Record<string, string>>({});
   const [notes, setNotes] = useState("");
   const [notice, setNotice] = useState("");
@@ -170,7 +170,7 @@ export default function Valox() {
 
         <div className="flex gap-2 overflow-x-auto border-b border-border">
           {([
-            ["rotina", "Rotina A/B/C"],
+            ["rotina", "Rotinas A/B/C/M"],
             ["registrar", "Registrar sessão"],
             ["historico", "Histórico"],
             ["evolucao", "Evolução"],
@@ -185,10 +185,10 @@ export default function Valox() {
         {aba === "rotina" && (
           <section className="space-y-4">
             <div className="rounded-xl border border-border bg-secondary/20 p-4 text-sm text-muted-foreground">
-              Treinamento pós-ranqueadas: escolha a rotina conforme o foco do dia. Cada bloco dura 35 minutos. O tempo de Revisão faz parte da rotina, mas não exige pontuação.
+              As rotinas A/B/C continuam disponíveis. A rotina M é sua rotina personalizada de mira, com 38 minutos e 12 cenários. Registre as pontuações no VALOX para acompanhar a evolução.
             </div>
-            <div className="grid gap-4 lg:grid-cols-3">
-              {(["A", "B", "C"] as RoutineKey[]).map((key) => {
+            <div className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-4">
+              {(["A", "B", "C", "M"] as RoutineKey[]).map((key) => {
                 const item = ROTINAS_VALOX[key];
                 return (
                   <article key={key} className="flex flex-col rounded-2xl border border-border bg-card p-5">

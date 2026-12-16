@@ -8,7 +8,7 @@ import {
   type ValoxTrainingSession,
 } from "./store";
 
-export type RoutineKey = "A" | "B" | "C";
+export type RoutineKey = "A" | "B" | "C" | "M";
 
 export const MAPAS_VALOX = ["Treino livre", "Ascent", "Split", "Haven", "Summit", "Lotus", "Abyss", "Corrode", "Bind", "Sunset"] as const;
 export const HABILIDADES_VALOX = ["Pre-aim", "Angle holding", "Anti-flash", "Outro"] as const;
@@ -54,6 +54,25 @@ export const ROTINAS_VALOX: Record<RoutineKey, {
       { name: "TRACKING / KOzzy Tracking practice", minutes: 5 },
     ],
   },
+  M: {
+    title: "Mira completa",
+    focus: "Precisão, microajuste, flick, confirmação do disparo, tracking, counter-strafe e reação em ângulos.",
+    minutes: 38,
+    exercises: [
+      { name: "quick-aim-shoot", minutes: 3 },
+      { name: "Basic Tracking Practice", minutes: 2 },
+      { name: "Micro-Adjustment", minutes: 4 },
+      { name: "3-Target Fast Micro-Adjust", minutes: 3 },
+      { name: "One-Tap Headshot Line", minutes: 3 },
+      { name: "Mid-Range Flick Training", minutes: 3 },
+      { name: "2-Target Horizontal Flick", minutes: 2 },
+      { name: "Crosshair Confirmation Drill", minutes: 3 },
+      { name: "Moving Counter-Strafe Sheriff Drill", minutes: 5 },
+      { name: "Strafe Together (Strafe Duel)", minutes: 3 },
+      { name: "Bind – KOzzy Tracking", minutes: 3 },
+      { name: "All-Around Angle Hold v1", minutes: 4 },
+    ],
+  },
 };
 
 function numero(v: unknown): number | null {
@@ -76,7 +95,7 @@ function nomeNormalizado(value: string): string {
 
 function rotinaDoExercicio(name: string): RoutineKey | null {
   const normalized = nomeNormalizado(name);
-  for (const key of ["A", "B", "C"] as RoutineKey[]) {
+  for (const key of ["A", "B", "C", "M"] as RoutineKey[]) {
     if (ROTINAS_VALOX[key].exercises.some((exercise) =>
       nomeNormalizado(exercise.name) === normalized
     )) return key;

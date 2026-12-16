@@ -69,6 +69,7 @@ const LISTAS_COM_ID = [
   "aimlab",
   "aimbeast",
   "partidas",
+  "erros_partida",
   "reacao",
   "mentalidade",
   "treino_forca",

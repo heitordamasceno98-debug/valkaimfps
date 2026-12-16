@@ -5,6 +5,7 @@ import Dashboard from "@/pages/Dashboard";
 import History from "@/pages/History";
 import Settings from "@/pages/Settings";
 import Valox from "@/pages/Valox";
+import MatchErrors from "@/pages/MatchErrors";
 import { importarResultadoValoxAutomatico } from "@/data/valox";
 
 function ValoxExtensionBridge() {
@@ -51,6 +52,7 @@ export default function App() {
           <Route index element={<Dashboard />} />
           <Route path="history" element={<History />} />
           <Route path="valox" element={<Valox />} />
+          <Route path="errors" element={<MatchErrors />} />
           <Route path="settings" element={<Settings />} />
         </Route>
       </Routes>

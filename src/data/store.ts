@@ -112,6 +112,31 @@ export interface Partida {
   match_id?: string;
 }
 
+export type StatusErroPartida = "Pendente" | "Em treino" | "Resolvido";
+export type FrequenciaErroPartida = "1 vez" | "2–3 vezes" | "4+ vezes";
+
+export interface RegistroErroPartida {
+  chave: string;
+  categoria: string;
+  titulo: string;
+  contexto: string;
+  frequencia: FrequenciaErroPartida;
+  prioridade: "Alta" | "Média" | "Baixa";
+  acao: string;
+  status: StatusErroPartida;
+}
+
+export interface RevisaoPartida {
+  id: number;
+  date: string;
+  map: string;
+  agent: string;
+  result: "Vitória" | "Derrota" | "Empate" | "Não informado";
+  rr: string;
+  erros: RegistroErroPartida[];
+  created_at: string;
+}
+
 export interface SessaoReacao {
   id: number;
   date: string;
@@ -211,6 +236,7 @@ export interface ValkData {
   aimlab: AimlabRun[];
   aimbeast: AimbeastRun[];
   partidas: Partida[];
+  erros_partida: RevisaoPartida[];
   reacao: SessaoReacao[];
   mentalidade: RegistroMentalidade[];
   treino_forca: TreinoForca[];
@@ -298,6 +324,7 @@ export function dadosVazios(): ValkData {
     aimlab: [],
     aimbeast: [],
     partidas: [],
+    erros_partida: [],
     reacao: [],
     mentalidade: [],
     treino_forca: [],
@@ -554,7 +581,7 @@ function normalizar(bruto: Partial<ValkData>): ValkData {
     versao: VERSAO,
     metas: { ...base.metas, ...(bruto.metas ?? {}) },
   };
-  for (const k of ["diario", "kovaaks", "aimlab", "aimbeast", "partidas", "reacao", "mentalidade", "treino_forca", "aquecimento", "valox_sessions"] as const) {
+  for (const k of ["diario", "kovaaks", "aimlab", "aimbeast", "partidas", "erros_partida", "reacao", "mentalidade", "treino_forca", "aquecimento", "valox_sessions"] as const) {
     if (!Array.isArray(d[k])) (d as unknown as Record<string, unknown[]>)[k] = [];
   }
   d.diario = d.diario.map((r) => ({ ...diaPadrao(r.date), ...r }));
@@ -590,7 +617,7 @@ function normalizar(bruto: Partial<ValkData>): ValkData {
   d.treino_forca = d.treino_forca.map((t) => ({ ...t, exercises: Array.isArray(t.exercises) ? t.exercises : [] }));
   const maior = Math.max(
     0,
-    ...[d.kovaaks, d.aimlab, d.aimbeast, d.partidas, d.reacao, d.mentalidade, d.treino_forca, d.aquecimento, d.valox_sessions].flatMap((l) =>
+    ...[d.kovaaks, d.aimlab, d.aimbeast, d.partidas, d.erros_partida, d.reacao, d.mentalidade, d.treino_forca, d.aquecimento, d.valox_sessions].flatMap((l) =>
       (l as { id: number }[]).map((x) => Number(x.id) || 0),
     ),
   );
@@ -662,6 +689,7 @@ export function juntarEm(d: ValkData, novo: ValkData): number {
   juntar(d.aimlab, novo.aimlab, (x) => `${x.task_name}|${x.date}|${x.score}`);
   juntar(d.aimbeast, novo.aimbeast, (x) => x.chave || `${x.scenario_name}|${x.date}|${x.score}`);
   juntar(d.partidas, novo.partidas, (x) => x.match_id ?? `${x.date}|${x.match_type}|${x.id}`);
+  juntar(d.erros_partida, novo.erros_partida, (x) => `${x.date}|${x.map}|${x.agent}|${x.created_at}`);
   juntar(d.reacao, novo.reacao, (x) => `${x.date}|${x.attempts_ms.join(",")}`);
   juntar(d.mentalidade, novo.mentalidade, (x) => `${x.date}|${x.negative_thought}`);
   juntar(d.treino_forca, novo.treino_forca, (x) => x.date);
@@ -726,6 +754,7 @@ export const AREAS_CSV: { chave: keyof ValkData; nome: string }[] = [
   { chave: "aimlab", nome: "Aim Lab" },
   { chave: "aimbeast", nome: "Aimbeast" },
   { chave: "partidas", nome: "Partidas" },
+  { chave: "erros_partida", nome: "Erros de partida" },
   { chave: "reacao", nome: "Teste de reação" },
   { chave: "mentalidade", nome: "Mentalidade" },
   { chave: "treino_forca", nome: "Treino de força" },

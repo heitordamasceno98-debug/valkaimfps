@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { formatarSono, horasDeSono } from "@/lib/utils";
 import { Link } from "react-router-dom";
 import {
   CheckCircle2,
@@ -10,9 +9,8 @@ import {
   ChevronLeft,
   ChevronRight,
   CalendarDays,
-  Moon,
   Zap,
-  BookOpen,
+  ClipboardList,
   RotateCcw,
   RefreshCw,
   Loader2
@@ -86,8 +84,6 @@ export default function Dashboard() {
     discipline_score: 0
   });
 
-  const [vodNotesInput, setVodNotesInput] = useState("");
-
   // ── Solo Leveling RPG State ──
   const [rpgData, setRpgData] = useState<RpgStatusResponse | null>(null);
   const [isRpgLoading, setIsRpgLoading] = useState<boolean>(true);
@@ -137,14 +133,12 @@ export default function Dashboard() {
           await resetWarmupScenarios();
           const refreshed = await getDailySummary(selectedDate);
           setSummary(refreshed);
-          setVodNotesInput(refreshed.vod_notes || "");
           return;
         } catch (recoverErr) {
           console.warn("Falha na auto-recuperação de cenários RAMP:", recoverErr);
         }
       }
       setSummary(data);
-      setVodNotesInput(data.vod_notes || "");
     } catch (err) {
       console.error("Erro ao buscar resumo diário:", err);
     }
@@ -199,59 +193,6 @@ export default function Dashboard() {
       await fetchRpgStatus();
     } catch (err) {
       console.error("Erro ao adicionar tempo de mira:", err);
-    }
-  };
-
-  // VOD time additions
-  const handleAddVodTime = async (minutes: number) => {
-    playTactilePop();
-    const newVal = summary.vod_review_minutes + minutes;
-    try {
-      await updateDailyHabits(selectedDate, { vod_review_minutes: newVal });
-      await fetchSummary();
-      await fetchRpgStatus();
-    } catch (err) {
-      console.error("Erro ao adicionar tempo de VOD:", err);
-    }
-  };
-
-  const handleSaveVodNotes = async () => {
-    try {
-      await updateDailyHabits(selectedDate, { vod_notes: vodNotesInput });
-      await fetchSummary();
-      alert("Anotações salvas com sucesso no banco de dados!");
-    } catch (err) {
-      console.error("Erro ao salvar anotações de VOD:", err);
-    }
-  };
-
-  const handleRegisterReading = async () => {
-    if (!vodNotesInput.trim()) {
-      alert("Por favor, digite no campo abaixo o que você leu (livro, artigo ou tema) para registrar a leitura!");
-      return;
-    }
-    try {
-      // Registra a leitura atribuindo 30 minutos de estudo/aprendizado para o dia (sem gravar o texto no banco)
-      const newMinutes = Math.max(summary.vod_review_minutes || 0, 30);
-      await updateDailyHabits(selectedDate, { vod_review_minutes: newMinutes });
-      await fetchSummary();
-      await fetchRpgStatus();
-      playGoalAchievedSound();
-      alert("📖 Leitura registrada com sucesso! +30m de aprendizado contabilizados no Sistema. (O texto não foi gravado no banco de anotações conforme solicitado).");
-    } catch (err) {
-      console.error("Erro ao registrar leitura:", err);
-    }
-  };
-
-  const handleSetSleep = async (hours: number) => {
-    try {
-      playTactilePop();
-      setSummary(prev => ({ ...prev, sleep_hours: hours }));
-      await updateDailyHabits(selectedDate, { sleep_hours: hours });
-      await fetchSummary();
-      await fetchRpgStatus();
-    } catch (err) {
-      console.error("Erro ao salvar horas de sono:", err);
     }
   };
 
@@ -330,8 +271,6 @@ export default function Dashboard() {
   // Meta 0 no perfil = não acompanha aquele tipo; o contador só aparece se já houver partida no dia
   const mostrarDm = summary.target_dms > 0 || summary.dms_played > 0 || summary.target_comp_matches === 0;
   const mostrarComp = summary.target_comp_matches > 0 || summary.comp_played > 0 || summary.target_dms === 0;
-
-  const vodPercent = Math.min(100, Math.round((summary.vod_review_minutes / (summary.target_vod_minutes || 30)) * 100));
 
   const questsVisiveis = (rpgData?.daily_quests ?? []).filter((quest) => quest.id !== "quest_water" && quest.id !== "quest_cardio");
 
@@ -577,114 +516,30 @@ export default function Dashboard() {
 
         </div>
 
-        {/* ── Section: Fisiologia, Sono & Disposição ──────────────────── */}
+        {/* ── Mobilidade e preparação ── */}
         <section className="bg-card border border-border p-5 rounded-2xl space-y-4">
           <h3 className="font-semibold text-foreground flex items-center gap-2">
-            <Zap className="w-5 h-5 text-amber-400" /> Corpo & Descanso
+            <Zap className="w-5 h-5 text-amber-400" /> Mobilidade e preparação
           </h3>
-          {/* Alongamento & Fisioterapia (Linha Superior Completa) */}
           <StretchingRoutineCard
             isDone={summary.stretching_done}
             isToday={isToday}
             selectedDate={selectedDate}
-            onToggle={() => isToday && handleToggleHabit('stretching_done')}
+            onToggle={() => isToday && handleToggleHabit("stretching_done")}
           />
+        </section>
 
-          {/* Sono e Treino Físico (Linha Inferior em 2 Colunas; só Sono quando o treino físico está desligado no perfil) */}
-          <div className="grid grid-cols-1 gap-4">
-            
-            {/* Sono */}
-            <div className="p-4 rounded-xl border border-border bg-secondary/40 flex flex-col justify-between space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="p-2 rounded-lg bg-indigo-500/10 text-indigo-400">
-                    <Moon className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <div className="text-sm font-semibold text-foreground">Sono & Descanso</div>
-                    <div className="text-xs text-muted-foreground">Recuperação da noite anterior</div>
-                  </div>
-                </div>
-                {summary.sleep_hours && summary.sleep_hours > 0 ? (
-                  <span className={`text-[11px] font-bold px-2 py-0.5 rounded ${
-                    summary.sleep_hours >= 7.5 ? 'bg-indigo-500/20 text-indigo-300' : 'bg-amber-500/20 text-amber-300'
-                  }`}>
-                    {summary.sleep_hours >= 8 ? 'Excelente 🌙' : summary.sleep_hours >= 7 ? 'Bom' : 'Abaixo da meta'}
-                  </span>
-                ) : null}
-              </div>
-
-              <div className="flex items-center justify-between pt-1">
-                <span className="text-xs text-muted-foreground">Tempo dormido:</span>
-                {isToday ? (
-                  <div className="flex items-center gap-1.5">
-                    <input
-                      type="number"
-                      min="0"
-                      max="16"
-                      inputMode="numeric"
-                      aria-label="Horas de sono"
-                      value={summary.sleep_hours ? Math.floor(Math.round(summary.sleep_hours * 60) / 60) : ""}
-                      placeholder="8"
-                      onChange={(e) => {
-                        const h = Math.max(0, Math.min(16, parseInt(e.target.value) || 0));
-                        const m = Math.round((summary.sleep_hours ?? 0) * 60) % 60;
-                        handleSetSleep(horasDeSono(h, m));
-                      }}
-                      className="w-14 bg-card border border-border rounded-lg px-2 py-1 text-sm text-center font-bold text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-                    />
-                    <span className="text-xs font-mono text-muted-foreground">h</span>
-                    <input
-                      type="number"
-                      min="0"
-                      max="59"
-                      step="5"
-                      inputMode="numeric"
-                      aria-label="Minutos de sono"
-                      value={summary.sleep_hours ? Math.round(summary.sleep_hours * 60) % 60 : ""}
-                      placeholder="0"
-                      onChange={(e) => {
-                        const m = Math.max(0, Math.min(59, parseInt(e.target.value) || 0));
-                        const h = Math.floor(Math.round((summary.sleep_hours ?? 0) * 60) / 60);
-                        handleSetSleep(horasDeSono(h, m));
-                      }}
-                      className="w-14 bg-card border border-border rounded-lg px-2 py-1 text-sm text-center font-bold text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-                    />
-                    <span className="text-xs font-mono text-muted-foreground">min</span>
-                  </div>
-                ) : (
-                  <span className="text-sm font-bold text-foreground font-mono">{formatarSono(summary.sleep_hours)}</span>
-                )}
-              </div>
-
-              {isToday ? (
-                <div className="flex items-center gap-1.5 pt-2 border-t border-border/40">
-                  <span className="text-[10px] text-muted-foreground font-mono">Atalhos:</span>
-                  {[6.5, 7.0, 7.5, 8.0, 8.5].map((h) => (
-                    <button
-                      key={h}
-                      type="button"
-                      onClick={() => handleSetSleep(h)}
-                      className={`flex-1 py-1 text-[10px] font-bold rounded-md transition-colors ${
-                        summary.sleep_hours === h 
-                          ? 'bg-indigo-500/30 text-indigo-300 border border-indigo-500/40' 
-                          : 'bg-card/60 hover:bg-secondary text-muted-foreground hover:text-foreground'
-                      }`}
-                    >
-                      {formatarSono(h)}
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-[10px] text-muted-foreground font-mono pt-1">
-                  Meta diária ideal: 8h
-                </div>
-              )}
+        <section className="rounded-2xl border border-amber-500/25 bg-card p-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <ClipboardList className="h-5 w-5 text-amber-400" />
+            <div>
+              <h3 className="font-semibold text-foreground">Erros das partidas</h3>
+              <p className="text-xs text-muted-foreground">Registre o que aconteceu nos duelos e acompanhe seus pontos recorrentes de melhoria.</p>
             </div>
-
-
-
           </div>
+          <Link to="/errors" className="inline-flex items-center rounded-lg bg-amber-500/10 px-4 py-2.5 text-sm font-bold text-amber-400 hover:bg-amber-500/20">
+            Registrar erros e acompanhar evolução →
+          </Link>
         </section>
 
         {/* ── Treinamento VALOX ── */}
@@ -921,70 +776,7 @@ export default function Dashboard() {
           </div>
         </section>
 
-        {/* ── Section: Anotações Diárias & Aprendizados ─────────────── */}
-        <section className="bg-card border border-border p-5 rounded-2xl space-y-4">
-          <div className="flex flex-wrap justify-between items-start sm:items-center gap-2">
-            <div>
-              <h3 className="font-semibold text-foreground flex items-center gap-2">
-                <BookOpen className="w-5 h-5 text-purple-400" /> Anotações Diárias & Aprendizados
-              </h3>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Reflexões, lições do dia e validação de leitura diária ·{" "}
-                <Link to="/history?aba=anotacoes" className="font-semibold text-purple-400 hover:underline">
-                  Ver anotações anteriores →
-                </Link>
-              </p>
-            </div>
-            <div className="flex items-center gap-3">
-              <span className="text-xs font-bold text-purple-400">
-                {Math.round(summary.vod_review_minutes)} / {summary.target_vod_minutes} min ({vodPercent}%)
-              </span>
-              {isToday && (
-                <div className="flex gap-1.5">
-                  <button onClick={() => handleAddVodTime(15)} className="px-2.5 py-1 bg-purple-500/10 text-purple-400 hover:bg-purple-500/20 text-xs font-bold rounded-lg transition-colors">
-                    +15m
-                  </button>
-                  <button onClick={() => handleAddVodTime(30)} className="px-2.5 py-1 bg-purple-500/10 text-purple-400 hover:bg-purple-500/20 text-xs font-bold rounded-lg transition-colors">
-                    +30m
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
 
-          <div className="space-y-3">
-            <textarea
-              disabled={!isToday}
-              value={vodNotesInput}
-              onChange={(e) => setVodNotesInput(e.target.value)}
-              placeholder="Digite suas anotações, insights do dia ou descreva o que você leu (ex: Livro lido, artigo tático, conceitos de jogo...)"
-              className="w-full bg-secondary/40 text-foreground border border-border rounded-xl p-3 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-primary/50 min-h-[90px] resize-y"
-            />
-            {isToday && (
-              <div className="flex flex-wrap justify-between items-center gap-2 text-[11px] text-muted-foreground">
-                <span>Escolha como deseja registrar:</span>
-                <div className="flex items-center gap-2">
-                  <button 
-                    type="button"
-                    onClick={handleRegisterReading} 
-                    className="px-3 py-1.5 bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-purple-300 font-bold rounded-lg transition-colors flex items-center gap-1.5 shadow-sm active:scale-95"
-                    title="Valida a leitura diária e contabiliza +30 min no Sistema RPG sem salvar o texto no banco de anotações"
-                  >
-                    📖 Registrar Leitura
-                  </button>
-                  <button 
-                    type="button"
-                    onClick={handleSaveVodNotes} 
-                    className="px-3 py-1.5 bg-secondary hover:bg-secondary/80 border border-border text-foreground font-semibold rounded-lg transition-colors flex items-center gap-1.5 active:scale-95"
-                    title="Salva o texto digitado permanentemente no banco de dados"
-                  >
-                    💾 Salvar Anotações
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        </section>
 
       </div>
       </div>
